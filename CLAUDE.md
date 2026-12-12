@@ -61,7 +61,7 @@ This is also my portfolio project and the way I am learning React and Next.js. I
 - Validate all user input on the server with Zod (from phase 3).
 - Check authorization on the server, never only in the UI or the proxy.
 - Secrets live in environment variables. Never commit `.env` files.
-- Brand: colors ivory, linen, oak, brass, sage, terracotta, burgundy and espresso; fonts Cormorant Garamond (titles and logo), Source Serif 4 (article body) and Jost (UI). The look is warm, calm and editorial: no pure white, no pure black, no heavy shadows.
+- Brand: colors ivory, linen, oak, brass, sage, terracotta, burgundy, espresso and cocoa. Fonts: Pinyon Script (`font-script`) for the logo, the "With love, Any" signature and single highlighted words; Cormorant Garamond (`font-display`) for titles, menus, labels and buttons, with labels in spaced uppercase; Source Serif 4 (`font-serif`) for article text. Never use the script font for paragraphs, buttons, menus or forms, and keep it at about 28 px or larger. The look is warm, calm and editorial: no pure white, no pure black, no heavy shadows.
 
 ## Commits
 
