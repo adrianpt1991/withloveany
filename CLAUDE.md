@@ -50,7 +50,9 @@ Approved design: `docs/design/README.md` and the screenshots next to it. Follow 
 - `src/app/[locale]/`: public pages (from step 1.8)
 - `src/app/studio/`: private panel (phase 3)
 - `src/components/`: UI components; `src/components/ui/` holds the primitives
-- `src/lib/`: data access and helpers. Pages never query the database directly; they call functions in `src/lib/`
+- `src/lib/`: data access and helpers. Pages never query the database directly; they call functions in `src/lib/` (`posts.ts`, `taxonomy.ts`), which are server-only
+- `src/lib/content/`: content model types (posts, taxonomy, Tiptap rich text) and pure helpers such as reading time
+- `src/content/sample/`: sample posts and taxonomy for phase 1; the database replaces them in phase 2
 - `src/db/`: Drizzle schema and client (phase 2)
 - `messages/`: UI translations (`en.json`, `es.json`)
 - `docs/`: concept document and design references

@@ -1,0 +1,157 @@
+import type { Locale } from "next-intl";
+import type { Season } from "@/config/site";
+
+// Rich text: the exact shape of Tiptap's JSON document.
+// Every node is discriminated by its `type` field.
+
+export type TextMark =
+  { type: "bold" } | { type: "italic" } | { type: "link"; attrs: { href: string } };
+
+export type TextNode = {
+  type: "text";
+  text: string;
+  marks?: TextMark[];
+};
+
+// Tiptap omits `content` when a paragraph or heading is empty.
+export type ParagraphNode = {
+  type: "paragraph";
+  content?: TextNode[];
+};
+
+export type HeadingNode = {
+  type: "heading";
+  attrs: { level: 2 | 3 };
+  content?: TextNode[];
+};
+
+export type ListItemNode = {
+  type: "listItem";
+  content: (ParagraphNode | BulletListNode | OrderedListNode)[];
+};
+
+export type BulletListNode = {
+  type: "bulletList";
+  content: ListItemNode[];
+};
+
+export type OrderedListNode = {
+  type: "orderedList";
+  attrs?: { start: number };
+  content: ListItemNode[];
+};
+
+// Rendered as the pull quote.
+export type BlockquoteNode = {
+  type: "blockquote";
+  content: ParagraphNode[];
+};
+
+export type HorizontalRuleNode = {
+  type: "horizontalRule";
+};
+
+// An image file and its intrinsic size, as next/image needs it.
+// Alt text lives wherever the locale is known.
+export type ImageFile = {
+  src: string;
+  width: number;
+  height: number;
+};
+
+export type ImageNode = {
+  type: "image";
+  attrs: ImageFile & { alt: string; caption?: string };
+};
+
+export type YoutubeNode = {
+  type: "youtube";
+  attrs: { videoId: string };
+};
+
+export type BlockNode =
+  | ParagraphNode
+  | HeadingNode
+  | BulletListNode
+  | OrderedListNode
+  | BlockquoteNode
+  | HorizontalRuleNode
+  | ImageNode
+  | YoutubeNode;
+
+export type RichTextDoc = {
+  type: "doc";
+  content: BlockNode[];
+};
+
+// Taxonomy: rooms, categories and tags are data, editable from /studio.
+// Each term has a stable key plus a name and a slug per locale.
+
+export type TermTranslation = {
+  name: string;
+  slug: string;
+};
+
+export type TaxonomyTerm = {
+  key: string;
+  translations: Record<Locale, TermTranslation>;
+};
+
+export type Room = TaxonomyTerm;
+export type Category = TaxonomyTerm;
+export type Tag = TaxonomyTerm;
+
+export type LocalizedTerm = {
+  key: string;
+  name: string;
+  slug: string;
+};
+
+// Posts: shared fields on Post, per-locale fields on PostTranslation.
+
+export type PostStatus = "draft" | "scheduled" | "published";
+
+export type PostTranslation = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  coverAlt: string;
+  content: RichTextDoc;
+  seoTitle?: string;
+  seoDescription?: string;
+};
+
+export type Post = {
+  id: string;
+  type: "article";
+  status: PostStatus;
+  coverImage: ImageFile;
+  // null means the post belongs to all year.
+  season: Season | null;
+  roomKeys: string[];
+  categoryKey: string;
+  tagKeys: string[];
+  // ISO 8601 date-time, e.g. "2026-11-28T09:00:00Z".
+  publishedAt: string;
+  translations: Partial<Record<Locale, PostTranslation>>;
+};
+
+// A post flattened for one locale: what pages receive.
+export type LocalizedPost = {
+  id: string;
+  type: Post["type"];
+  season: Season | null;
+  publishedAt: string;
+  coverImage: ImageFile & { alt: string };
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: RichTextDoc;
+  seoTitle?: string;
+  seoDescription?: string;
+  // Minutes.
+  readingTime: number;
+  rooms: LocalizedTerm[];
+  category: LocalizedTerm;
+  tags: LocalizedTerm[];
+};
