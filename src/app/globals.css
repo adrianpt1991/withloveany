@@ -21,7 +21,7 @@
 }
 
 @theme inline {
-  --font-script: var(--font-pinyon-script);
-  --font-display: var(--font-cormorant);
-  --font-serif: var(--font-source-serif);
+  --font-script: var(--font-pinyon-script), cursive;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
 }
