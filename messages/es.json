@@ -45,5 +45,15 @@
     "description": "Quizá cambió de sitio, o quizá nunca existió. Volvamos a un lugar conocido.",
     "home": "Volver al inicio",
     "journal": "Leer el diario"
+  },
+  "Seasons": {
+    "spring": "Primavera",
+    "summer": "Verano",
+    "autumn": "Otoño",
+    "winter": "Invierno y fiestas"
+  },
+  "Article": {
+    "byline": "Por Any",
+    "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}"
   }
 }

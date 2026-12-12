@@ -1,6 +1,6 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/ui/container";
+import { ArticleHeader } from "@/components/article/article-header";
 import { routing } from "@/i18n/routing";
 import { getAllPostParams, getPostBySlug } from "@/lib/posts";
 
@@ -36,10 +36,10 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/journ
   }
 
   return (
-    <main className="py-16">
-      <Container>
-        <h1 className="text-5xl">{post.title}</h1>
-      </Container>
+    <main className="pb-16">
+      <article>
+        <ArticleHeader post={post} />
+      </article>
     </main>
   );
 }

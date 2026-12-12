@@ -45,5 +45,15 @@
     "description": "Perhaps it moved, or perhaps it never existed. Let's take you somewhere familiar.",
     "home": "Back home",
     "journal": "Read the journal"
+  },
+  "Seasons": {
+    "spring": "Spring",
+    "summer": "Summer",
+    "autumn": "Autumn",
+    "winter": "Winter & Holidays"
+  },
+  "Article": {
+    "byline": "By Any",
+    "readingTime": "{minutes, plural, one {# min read} other {# min read}}"
   }
 }
