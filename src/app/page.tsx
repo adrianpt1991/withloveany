@@ -14,7 +14,7 @@ export default function Home() {
         inspired by the seasons
       </p>
 
-      <p className="mt-8 max-w-md font-serif text-lg leading-relaxed text-linen">
+      <p className="mt-8 max-w-md text-lg leading-relaxed text-linen">
         A journal of seasonal decor and quiet, lived-in interiors is on its way.
       </p>
 
