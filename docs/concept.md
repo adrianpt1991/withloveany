@@ -17,17 +17,17 @@ Referencias: Medium para la experiencia de lectura e interacción; las revistas 
 
 La fase de concepto cerró nueve decisiones; cada una fija una parte de la arquitectura.
 
-| Tema | Decisión | Consecuencia |
-| --- | --- | --- |
-| Idioma | Inglés al lanzar; español preparado desde el día 1 | Rutas, textos de interfaz y contenido traducibles |
-| Reacciones | ♡ "Me encanta" + Guardar | Sin claps; cada lector arma su colección de guardados |
-| Panel de edición | Propio, con el editor Tiptap | Más trabajo y más valor de portafolio que un CMS |
-| Monetización | Ninguna por ahora | El plan gratuito de Vercel sirve; Pro y dominio propio si escala |
-| Newsletter | Resumen periódico, semanal o mensual | Borrador automático que el admin revisa y envía |
-| Tipos de contenido | Solo artículos | Un campo `type` deja sitio a formatos futuros |
-| Marca | Withlove by Any (withloveany) | withloveany.vercel.app al inicio, withloveany.com después |
-| Vídeo | Insertado desde YouTube, nunca alojado | Sin coste de vídeo; suma vistas al canal |
-| Dirección visual | Paleta aprobada el 11 dic 2026; serif con caligrafía (opción A) el 12 dic 2026 | Detalle en Dirección visual e identidad |
+| Tema               | Decisión                                                                       | Consecuencia                                                     |
+| ------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Idioma             | Inglés al lanzar; español preparado desde el día 1                             | Rutas, textos de interfaz y contenido traducibles                |
+| Reacciones         | ♡ "Me encanta" + Guardar                                                       | Sin claps; cada lector arma su colección de guardados            |
+| Panel de edición   | Propio, con el editor Tiptap                                                   | Más trabajo y más valor de portafolio que un CMS                 |
+| Monetización       | Ninguna por ahora                                                              | El plan gratuito de Vercel sirve; Pro y dominio propio si escala |
+| Newsletter         | Resumen periódico, semanal o mensual                                           | Borrador automático que el admin revisa y envía                  |
+| Tipos de contenido | Solo artículos                                                                 | Un campo `type` deja sitio a formatos futuros                    |
+| Marca              | Withlove by Any (withloveany)                                                  | withloveany.vercel.app al inicio, withloveany.com después        |
+| Vídeo              | Insertado desde YouTube, nunca alojado                                         | Sin coste de vídeo; suma vistas al canal                         |
+| Dirección visual   | Paleta aprobada el 11 dic 2026; serif con caligrafía (opción A) el 12 dic 2026 | Detalle en Dirección visual e identidad                          |
 
 ## Alcance del MVP
 
@@ -60,19 +60,19 @@ El MVP es un blog en inglés donde Any publica artículos desde su propio panel,
 
 Hay tres roles con cuenta (lector, editor y admin), todos con login de Google; los visitantes sin cuenta pueden leer y suscribirse.
 
-| Acción | Visitante | Lector | Editor | Admin |
-| --- | --- | --- | --- | --- |
-| Leer artículos | Sí | Sí | Sí | Sí |
-| Suscribirse a la newsletter | Sí | Sí | Sí | Sí |
-| Comentar, dar ♡ y guardar | — | Sí | Sí | Sí |
-| Ver sus guardados y comentarios | — | Sí | Sí | Sí |
-| Crear, editar y programar artículos | — | — | Sí | Sí |
-| Subir imágenes | — | — | Sí | Sí |
-| Moderar comentarios | — | — | Sí | Sí |
-| Gestionar temporadas, espacios y categorías | — | — | Sí | Sí |
-| Revisar y enviar la newsletter | — | — | — | Sí |
-| Asignar roles a usuarios | — | — | — | Sí |
-| Cambiar la temporada activa y los ajustes | — | — | — | Sí |
+| Acción                                      | Visitante | Lector | Editor | Admin |
+| ------------------------------------------- | --------- | ------ | ------ | ----- |
+| Leer artículos                              | Sí        | Sí     | Sí     | Sí    |
+| Suscribirse a la newsletter                 | Sí        | Sí     | Sí     | Sí    |
+| Comentar, dar ♡ y guardar                   | —         | Sí     | Sí     | Sí    |
+| Ver sus guardados y comentarios             | —         | Sí     | Sí     | Sí    |
+| Crear, editar y programar artículos         | —         | —      | Sí     | Sí    |
+| Subir imágenes                              | —         | —      | Sí     | Sí    |
+| Moderar comentarios                         | —         | —      | Sí     | Sí    |
+| Gestionar temporadas, espacios y categorías | —         | —      | Sí     | Sí    |
+| Revisar y enviar la newsletter              | —         | —      | —      | Sí    |
+| Asignar roles a usuarios                    | —         | —      | —      | Sí    |
+| Cambiar la temporada activa y los ajustes   | —         | —      | —      | Sí    |
 
 - Todo usuario nuevo entra como lector. Solo un admin asciende a editor o admin.
 - El primer admin se define en la configuración del despliegue (una variable de entorno con su email).
@@ -105,7 +105,7 @@ El producto tiene cuatro bloques: lectura, interacción, newsletter y el panel /
 - Doble confirmación por correo y baja en un clic.
 - Cada suscriptor guarda su idioma.
 - Resumen periódico: una tarea programada arma un borrador con los artículos nuevos, el admin lo revisa en /studio y lo envía con Resend.
-- Nombre por decidir: *Letters from Home* o *The Sunday Letter*.
+- Nombre por decidir: _Letters from Home_ o _The Sunday Letter_.
 
 **Panel /studio**
 
@@ -121,12 +121,12 @@ El producto tiene cuatro bloques: lectura, interacción, newsletter y el panel /
 
 Cada artículo lleva una temporada, uno o más espacios, una categoría y etiquetas libres; la temporada es el eje que distingue a la marca.
 
-| Eje | Valores iniciales | Para qué sirve |
-| --- | --- | --- |
-| Temporada | Spring, Summer, Autumn, Winter & Holidays, All year | Portada de temporada, color de acento, filtros |
-| Espacio | Living room, Kitchen, Dining, Bedroom, Entryway, Outdoor | Sección "Explore by room" y filtros |
-| Categoría | Seasonal styling, Tablescapes, Organization, Timeless finds, Room refresh | Navegación principal |
-| Etiquetas | Libres (candles, hydrangeas, linen…) | Búsqueda y artículos relacionados |
+| Eje       | Valores iniciales                                                         | Para qué sirve                                 |
+| --------- | ------------------------------------------------------------------------- | ---------------------------------------------- |
+| Temporada | Spring, Summer, Autumn, Winter & Holidays, All year                       | Portada de temporada, color de acento, filtros |
+| Espacio   | Living room, Kitchen, Dining, Bedroom, Entryway, Outdoor                  | Sección "Explore by room" y filtros            |
+| Categoría | Seasonal styling, Tablescapes, Organization, Timeless finds, Room refresh | Navegación principal                           |
+| Etiquetas | Libres (candles, hydrangeas, linen…)                                      | Búsqueda y artículos relacionados              |
 
 - Los valores se editan desde el panel y cada uno tiene nombre y slug por idioma.
 - Organization y Timeless finds salen de los temas del canal de YouTube: interiores atemporales, piezas con carácter, organización y decoración de temporada.
@@ -140,20 +140,20 @@ Todo es una sola app Next.js 16 en TypeScript, desplegada en Vercel, más cuatro
 
 Lectores y Any usan la misma app; las Server Actions hablan con la base de datos, el login, las imágenes y el correo. Los vídeos de YouTube e Instagram se cargan en el navegador, sin pasar por el servidor.
 
-| Pieza | Elección | Motivo |
-| --- | --- | --- |
-| Framework | Next.js 16 (App Router) + TypeScript | Frontend y backend en un solo proyecto y un solo lenguaje |
-| Estilos | Tailwind CSS; shadcn/ui solo en /studio | La parte pública lleva diseño editorial propio |
-| Base de datos | Postgres en Neon, desde el Marketplace de Vercel | Plan gratuito e integración directa con Vercel |
-| ORM | Drizzle + drizzle-kit | Tipos de TypeScript desde la tabla hasta la interfaz |
-| Login | Better Auth con Google y plugin de roles | Librería dentro de la propia app, sin servicio externo de pago |
-| Idiomas | next-intl | Rutas por idioma y traducciones en servidor y cliente |
-| Editor | Tiptap | Editor de texto enriquecido para React con bloques propios |
-| Imágenes | Cloudinary o Vercel Blob + next/image | Proveedor por decidir |
-| Email | Resend + React Email | Plantillas de correo escritas en React |
-| Antispam | Cloudflare Turnstile + límite de frecuencia | Protege comentarios y newsletter |
-| Tareas programadas | Vercel Cron | Arma el borrador del resumen |
-| Tests | Vitest + Playwright | Lógica y flujos clave |
+| Pieza              | Elección                                         | Motivo                                                         |
+| ------------------ | ------------------------------------------------ | -------------------------------------------------------------- |
+| Framework          | Next.js 16 (App Router) + TypeScript             | Frontend y backend en un solo proyecto y un solo lenguaje      |
+| Estilos            | Tailwind CSS; shadcn/ui solo en /studio          | La parte pública lleva diseño editorial propio                 |
+| Base de datos      | Postgres en Neon, desde el Marketplace de Vercel | Plan gratuito e integración directa con Vercel                 |
+| ORM                | Drizzle + drizzle-kit                            | Tipos de TypeScript desde la tabla hasta la interfaz           |
+| Login              | Better Auth con Google y plugin de roles         | Librería dentro de la propia app, sin servicio externo de pago |
+| Idiomas            | next-intl                                        | Rutas por idioma y traducciones en servidor y cliente          |
+| Editor             | Tiptap                                           | Editor de texto enriquecido para React con bloques propios     |
+| Imágenes           | Cloudinary o Vercel Blob + next/image            | Proveedor por decidir                                          |
+| Email              | Resend + React Email                             | Plantillas de correo escritas en React                         |
+| Antispam           | Cloudflare Turnstile + límite de frecuencia      | Protege comentarios y newsletter                               |
+| Tareas programadas | Vercel Cron                                      | Arma el borrador del resumen                                   |
+| Tests              | Vitest + Playwright                              | Lógica y flujos clave                                          |
 
 ## Internacionalización
 
@@ -177,53 +177,53 @@ El sitio tiene dos zonas: la parte pública, traducible, y el panel /studio, sol
 
 **Parte pública** (en español, las mismas rutas bajo /es/)
 
-| Ruta | Página | Contenido |
-| --- | --- | --- |
-| / | Portada | Hero de la temporada, últimos artículos, explorar por espacio, lo último de YouTube, newsletter |
-| /journal | Journal | Todos los artículos con filtros |
-| /journal/\[slug\] | Artículo | Artículo, ♡, Guardar, compartir, comentarios, relacionados |
-| /seasons/\[slug\] | Temporada | Artículos de esa temporada |
-| /rooms/\[slug\] | Espacio | Artículos de ese espacio |
-| /categories/\[slug\] | Categoría | Artículos de esa categoría |
-| /search | Búsqueda | Resultados por texto (v1) |
-| /about | Sobre Any | Su historia y enlaces a redes |
-| /newsletter | Newsletter | Suscripción, confirmación y baja |
-| /account | Cuenta | Perfil, guardados y comentarios propios |
-| /sign-in | Entrar | Login con Google |
-| /privacy, /terms, /cookies | Legales | Textos legales |
+| Ruta                       | Página     | Contenido                                                                                       |
+| -------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| /                          | Portada    | Hero de la temporada, últimos artículos, explorar por espacio, lo último de YouTube, newsletter |
+| /journal                   | Journal    | Todos los artículos con filtros                                                                 |
+| /journal/\[slug\]          | Artículo   | Artículo, ♡, Guardar, compartir, comentarios, relacionados                                      |
+| /seasons/\[slug\]          | Temporada  | Artículos de esa temporada                                                                      |
+| /rooms/\[slug\]            | Espacio    | Artículos de ese espacio                                                                        |
+| /categories/\[slug\]       | Categoría  | Artículos de esa categoría                                                                      |
+| /search                    | Búsqueda   | Resultados por texto (v1)                                                                       |
+| /about                     | Sobre Any  | Su historia y enlaces a redes                                                                   |
+| /newsletter                | Newsletter | Suscripción, confirmación y baja                                                                |
+| /account                   | Cuenta     | Perfil, guardados y comentarios propios                                                         |
+| /sign-in                   | Entrar     | Login con Google                                                                                |
+| /privacy, /terms, /cookies | Legales    | Textos legales                                                                                  |
 
 **Panel /studio**
 
-| Ruta | Página | Acceso |
-| --- | --- | --- |
-| /studio | Escritorio | Editor, admin |
-| /studio/posts | Artículos: borrador, programado, publicado | Editor, admin |
-| /studio/posts/\[id\] | Editor Tiptap con pestañas de idioma y SEO | Editor, admin |
-| /studio/media | Biblioteca de imágenes | Editor, admin |
-| /studio/comments | Moderación de comentarios | Editor, admin |
-| /studio/taxonomy | Temporadas, espacios, categorías y etiquetas | Editor, admin |
-| /studio/newsletter | Suscriptores, borradores y envíos | Admin |
-| /studio/users | Usuarios y roles | Admin |
-| /studio/settings | Temporada activa y enlaces a redes | Admin |
+| Ruta                 | Página                                       | Acceso        |
+| -------------------- | -------------------------------------------- | ------------- |
+| /studio              | Escritorio                                   | Editor, admin |
+| /studio/posts        | Artículos: borrador, programado, publicado   | Editor, admin |
+| /studio/posts/\[id\] | Editor Tiptap con pestañas de idioma y SEO   | Editor, admin |
+| /studio/media        | Biblioteca de imágenes                       | Editor, admin |
+| /studio/comments     | Moderación de comentarios                    | Editor, admin |
+| /studio/taxonomy     | Temporadas, espacios, categorías y etiquetas | Editor, admin |
+| /studio/newsletter   | Suscriptores, borradores y envíos            | Admin         |
+| /studio/users        | Usuarios y roles                             | Admin         |
+| /studio/settings     | Temporada activa y enlaces a redes           | Admin         |
 
 ## Modelo de datos
 
 Los datos viven en Postgres (Neon) y se definen con Drizzle; lo común de un artículo va en posts y lo que cambia por idioma en post\_translations.
 
-| Tabla | Campos clave | Notas |
-| --- | --- | --- |
-| users, sessions, accounts | id, name, email, image, role, locale | Las crea Better Auth; role = reader, editor o admin |
-| posts | id, author\_id, type, status, cover\_media\_id, season\_id, category\_id, published\_at, scheduled\_at | type = article; status = draft, scheduled o published |
-| post\_translations | post\_id, locale, title, slug, excerpt, content, seo\_title, seo\_description, reading\_time | content = JSON de Tiptap; única por (post\_id, locale); slug único por idioma |
-| seasons, rooms, categories, tags | id, key, accent\_color (solo seasons) | Nombre y slug en tablas \*\_translations |
-| post\_rooms, post\_tags | post\_id, room\_id / tag\_id | Relaciones muchos a muchos |
-| media | id, url, width, height, focal\_point, uploaded\_by | Texto alternativo por idioma |
-| comments | id, post\_id, user\_id, parent\_id, body, locale, status | parent\_id permite un solo nivel; status = visible u hidden |
-| reactions | user\_id, post\_id, created\_at | Una por (user\_id, post\_id): el ♡ |
-| bookmarks | user\_id, post\_id, created\_at | Una por (user\_id, post\_id): Guardar |
-| subscribers | id, email, locale, status, confirm\_token, confirmed\_at | Independiente de users; status = pending, active o unsubscribed |
-| newsletter\_issues | id, locale, status, subject, post\_ids, sent\_at | status = draft o sent |
-| settings | active\_season\_id, social\_links | Una sola fila de configuración |
+| Tabla                            | Campos clave                                                                                           | Notas                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| users, sessions, accounts        | id, name, email, image, role, locale                                                                   | Las crea Better Auth; role = reader, editor o admin                           |
+| posts                            | id, author\_id, type, status, cover\_media\_id, season\_id, category\_id, published\_at, scheduled\_at | type = article; status = draft, scheduled o published                         |
+| post\_translations               | post\_id, locale, title, slug, excerpt, content, seo\_title, seo\_description, reading\_time           | content = JSON de Tiptap; única por (post\_id, locale); slug único por idioma |
+| seasons, rooms, categories, tags | id, key, accent\_color (solo seasons)                                                                  | Nombre y slug en tablas \*\_translations                                      |
+| post\_rooms, post\_tags          | post\_id, room\_id / tag\_id                                                                           | Relaciones muchos a muchos                                                    |
+| media                            | id, url, width, height, focal\_point, uploaded\_by                                                     | Texto alternativo por idioma                                                  |
+| comments                         | id, post\_id, user\_id, parent\_id, body, locale, status                                               | parent\_id permite un solo nivel; status = visible u hidden                   |
+| reactions                        | user\_id, post\_id, created\_at                                                                        | Una por (user\_id, post\_id): el ♡                                            |
+| bookmarks                        | user\_id, post\_id, created\_at                                                                        | Una por (user\_id, post\_id): Guardar                                         |
+| subscribers                      | id, email, locale, status, confirm\_token, confirmed\_at                                               | Independiente de users; status = pending, active o unsubscribed               |
+| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                       | status = draft o sent                                                         |
+| settings                         | active\_season\_id, social\_links                                                                      | Una sola fila de configuración                                                |
 
 Las migraciones se generan con drizzle-kit y viven en el repositorio, junto al código.
 
@@ -241,38 +241,38 @@ La dirección es "editorial a la luz de las velas": fondo marfil, fotos grandes 
 
 **Paleta base**
 
-| Color | Hex | Uso |
-| --- | --- | --- |
-| Ivory | #F8F4EE | Fondo general |
-| Linen | #EDE5DA | Superficies, tarjetas, bloques de newsletter |
-| Oak | #B08B62 | Detalles cálidos, ilustraciones |
-| Brass | #B8955A | Líneas finas, iconos, subrayados |
-| Sage | #8E9B84 | Secundario, etiquetas |
-| Terracotta | #B5694A | Acento de otoño secundario |
-| Burgundy | #7A2232 | Acento de otoño, botón ♡ |
-| Espresso | #2F2924 | Texto principal |
-| Cocoa | #4A3B32 | Bloques oscuros: footer, newsletter, hero de invierno |
+| Color      | Hex     | Uso                                                   |
+| ---------- | ------- | ----------------------------------------------------- |
+| Ivory      | #F8F4EE | Fondo general                                         |
+| Linen      | #EDE5DA | Superficies, tarjetas, bloques de newsletter          |
+| Oak        | #B08B62 | Detalles cálidos, ilustraciones                       |
+| Brass      | #B8955A | Líneas finas, iconos, subrayados                      |
+| Sage       | #8E9B84 | Secundario, etiquetas                                 |
+| Terracotta | #B5694A | Acento de otoño secundario                            |
+| Burgundy   | #7A2232 | Acento de otoño, botón ♡                              |
+| Espresso   | #2F2924 | Texto principal                                       |
+| Cocoa      | #4A3B32 | Bloques oscuros: footer, newsletter, hero de invierno |
 
 **Acento por temporada** (el admin elige la temporada activa en /studio)
 
-| Temporada | Acento | Secundario |
-| --- | --- | --- |
-| Spring | Blush #D8A7A0 | Sage #8E9B84 |
-| Summer | Coastal blue #7C97AB | Linen #EDE5DA |
-| Autumn | Burgundy #7A2232 | Terracotta #B5694A |
-| Winter & Holidays | Evergreen #2F4A3A | Brass #B8955A |
+| Temporada         | Acento               | Secundario         |
+| ----------------- | -------------------- | ------------------ |
+| Spring            | Blush #D8A7A0        | Sage #8E9B84       |
+| Summer            | Coastal blue #7C97AB | Linen #EDE5DA      |
+| Autumn            | Burgundy #7A2232     | Terracotta #B5694A |
+| Winter & Holidays | Evergreen #2F4A3A    | Brass #B8955A      |
 
 **Tipografía** (Google Fonts, todas con acentos del español)
 
-| Uso | Fuente |
-| --- | --- |
-| Logotipo, firma y palabras destacadas | Pinyon Script |
-| Títulos, menús, etiquetas y botones | Cormorant Garamond; las etiquetas en mayúsculas espaciadas |
-| Cuerpo de los artículos | Source Serif 4 |
+| Uso                                   | Fuente                                                     |
+| ------------------------------------- | ---------------------------------------------------------- |
+| Logotipo, firma y palabras destacadas | Pinyon Script                                              |
+| Títulos, menús, etiquetas y botones   | Cormorant Garamond; las etiquetas en mayúsculas espaciadas |
+| Cuerpo de los artículos               | Source Serif 4                                             |
 
 **Uso de la caligrafía**
 
-- Sí: logotipo, firma "With love, Any", una palabra destacada en títulos de sección ("The *autumn* edit", "Letters from *home*") y el título de la newsletter.
+- Sí: logotipo, firma "With love, Any", una palabra destacada en títulos de sección ("The _autumn_ edit", "Letters from _home_") y el título de la newsletter.
 - No: párrafos, botones, menús, formularios ni frases largas.
 - Tamaño mínimo de unos 28 px; uno o dos toques por pantalla como máximo.
 
@@ -298,15 +298,15 @@ El proyecto cuesta 0 USD al mes mientras siga siendo personal y no comercial; el
 
 **Calidad:** TypeScript estricto, ESLint y Prettier; Vitest para la lógica y Playwright para los flujos clave (entrar, publicar, suscribirse).
 
-| Servicio | Plan | Coste | Límite que importa |
-| --- | --- | --- | --- |
-| Vercel | Hobby | 0 USD | [Solo uso personal y no comercial](https://vercel.com/docs/plans/hobby); [tareas programadas como máximo 1 vez al día](https://vercel.com/docs/cron-jobs/usage-and-pricing) |
-| Neon (Postgres) | Free | 0 USD | [1 GB y 100 CU-horas por proyecto](https://neon.com/faqs/free-plan-limits-and-quotas); las cuentas creadas desde Vercel siguen en un plan antiguo |
-| Resend | Free | 0 USD | [3.000 correos al mes, 100 al día; newsletter hasta 1.000 contactos](https://resend.com/docs/knowledge-base/account-quotas-and-limits) |
-| Imágenes | Por decidir | 0 USD | Límites por confirmar al elegir proveedor |
-| Google (login) | — | 0 USD | Configurar la pantalla de consentimiento de OAuth |
-| Dominio withloveany.com | Futuro | Aprox. 10–15 USD al año | Cifra aproximada; se compra cuando el blog escale |
-| Vercel Pro | Futuro | 20 USD al mes | Obligatorio si llega la monetización |
+| Servicio                | Plan        | Coste                   | Límite que importa                                                                                                                                                          |
+| ----------------------- | ----------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel                  | Hobby       | 0 USD                   | [Solo uso personal y no comercial](https://vercel.com/docs/plans/hobby); [tareas programadas como máximo 1 vez al día](https://vercel.com/docs/cron-jobs/usage-and-pricing) |
+| Neon (Postgres)         | Free        | 0 USD                   | [1 GB y 100 CU-horas por proyecto](https://neon.com/faqs/free-plan-limits-and-quotas); las cuentas creadas desde Vercel siguen en un plan antiguo                           |
+| Resend                  | Free        | 0 USD                   | [3.000 correos al mes, 100 al día; newsletter hasta 1.000 contactos](https://resend.com/docs/knowledge-base/account-quotas-and-limits)                                      |
+| Imágenes                | Por decidir | 0 USD                   | Límites por confirmar al elegir proveedor                                                                                                                                   |
+| Google (login)          | —           | 0 USD                   | Configurar la pantalla de consentimiento de OAuth                                                                                                                           |
+| Dominio withloveany.com | Futuro      | Aprox. 10–15 USD al año | Cifra aproximada; se compra cuando el blog escale                                                                                                                           |
+| Vercel Pro              | Futuro      | 20 USD al mes           | Obligatorio si llega la monetización                                                                                                                                        |
 
 ## Roadmap por fases
 
@@ -320,15 +320,15 @@ La fase 1 trabaja sin base de datos a propósito: así el aprendizaje de React l
 
 El mayor riesgo es el alcance del editor Tiptap; el resto se controla con límites claros y vigilando los planes gratuitos.
 
-| Riesgo | Efecto | Cómo se mitiga |
-| --- | --- | --- |
-| Editor Tiptap más complejo de lo previsto | Retrasa el MVP | Empezar con texto, títulos, imagen y vídeo; el resto de bloques después |
-| Curva de aprendizaje de React | Fases más lentas | Fase 0 dedicada a Next.js Learn y una fase 1 sin base de datos |
-| Comunidad hispana, blog en inglés | Menos tráfico desde YouTube | Traducir pronto los artículos con más visitas |
-| Spam en comentarios y formularios | Moderación constante | Login obligatorio, Turnstile y límite de frecuencia |
-| Una colaboración con marca lo vuelve comercial | Incumple el plan Hobby | Pasar a Vercel Pro antes de publicarla |
-| Pico de suscripciones | Resend gratis envía 100 correos al día | Vigilar el uso; pasar a un plan de pago si se acerca al límite |
-| Privacidad de lectores europeos | Requisitos de RGPD | Política de privacidad, consentimiento y analíticas sin cookies |
+| Riesgo                                         | Efecto                                 | Cómo se mitiga                                                          |
+| ---------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
+| Editor Tiptap más complejo de lo previsto      | Retrasa el MVP                         | Empezar con texto, títulos, imagen y vídeo; el resto de bloques después |
+| Curva de aprendizaje de React                  | Fases más lentas                       | Fase 0 dedicada a Next.js Learn y una fase 1 sin base de datos          |
+| Comunidad hispana, blog en inglés              | Menos tráfico desde YouTube            | Traducir pronto los artículos con más visitas                           |
+| Spam en comentarios y formularios              | Moderación constante                   | Login obligatorio, Turnstile y límite de frecuencia                     |
+| Una colaboración con marca lo vuelve comercial | Incumple el plan Hobby                 | Pasar a Vercel Pro antes de publicarla                                  |
+| Pico de suscripciones                          | Resend gratis envía 100 correos al día | Vigilar el uso; pasar a un plan de pago si se acerca al límite          |
+| Privacidad de lectores europeos                | Requisitos de RGPD                     | Política de privacidad, consentimiento y analíticas sin cookies         |
 
 **Temas abiertos**
 
