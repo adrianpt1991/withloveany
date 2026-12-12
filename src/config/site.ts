@@ -20,3 +20,8 @@ export const siteConfig: {
     pinterest: "",
   },
 };
+
+// The platforms with a URL, in display order.
+export const activeSocialPlatforms = SOCIAL_PLATFORMS.filter(
+  (platform) => siteConfig.social[platform] !== "",
+);

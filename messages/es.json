@@ -56,6 +56,11 @@
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
     "playVideo": "Reproducir vídeo",
-    "videoTitle": "Vídeo de YouTube"
+    "videoTitle": "Vídeo de YouTube",
+    "writtenBy": "Escrito por",
+    "authorName": "Any",
+    "authorBio": "Creando un hogar que se sienta más mío, estación a estación.",
+    "relatedTitle": "Más de <highlight>{season, select, spring {primavera} summer {verano} autumn {otoño} winter {invierno} other {esta temporada}}</highlight>",
+    "relatedTitleAllYear": "Más del <highlight>diario</highlight>"
   }
 }

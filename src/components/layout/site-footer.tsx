@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { SOCIAL_PLATFORMS, siteConfig } from "@/config/site";
+import { activeSocialPlatforms, siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { navItems } from "./nav-items";
 
@@ -34,8 +34,6 @@ export async function SiteFooter() {
   const t = await getTranslations("Footer");
   const tHeader = await getTranslations("Header");
   const year = await getCurrentYear();
-
-  const socialPlatforms = SOCIAL_PLATFORMS.filter((platform) => siteConfig.social[platform] !== "");
 
   return (
     <footer className="bg-cocoa text-sand">
@@ -68,7 +66,7 @@ export async function SiteFooter() {
           </FooterNav>
 
           <FooterNav label={t("follow")}>
-            {socialPlatforms.map((platform) => (
+            {activeSocialPlatforms.map((platform) => (
               <li key={platform}>
                 <a
                   href={siteConfig.social[platform]}

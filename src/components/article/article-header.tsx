@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
+import { PostLabel } from "@/components/content/post-label";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import type { LocalizedPost } from "@/lib/content/types";
 
@@ -14,14 +15,7 @@ const coverFrameStyles =
 
 export async function ArticleHeader({ post }: { post: LocalizedPost }) {
   const t = await getTranslations("Article");
-  const tSeasons = await getTranslations("Seasons");
   const format = await getFormatter();
-
-  // "Autumn · Living room", or only the room for all-year posts.
-  // The first room is the main one.
-  const label = [post.season ? tSeasons(post.season) : null, post.rooms[0]?.name]
-    .filter(Boolean)
-    .join(" · ");
 
   const date = format.dateTime(new Date(post.publishedAt), {
     year: "numeric",
@@ -33,7 +27,7 @@ export async function ArticleHeader({ post }: { post: LocalizedPost }) {
     <header className="pt-10 md:pt-16">
       <Container>
         <div className="mx-auto max-w-180 text-center">
-          <Eyebrow tone="accent">{label}</Eyebrow>
+          <PostLabel post={post} />
 
           <h1 className="mt-5 text-[2.375rem] leading-[1.15] md:text-6xl">{post.title}</h1>
 

@@ -1,7 +1,9 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ArticleClosing } from "@/components/article/article-closing";
 import { ArticleHeader, ArticleHeaderSkeleton } from "@/components/article/article-header";
+import { RelatedPosts } from "@/components/article/related-posts";
 import { RichText } from "@/components/content/rich-text";
 import { Container } from "@/components/ui/container";
 import { routing } from "@/i18n/routing";
@@ -33,7 +35,7 @@ type ArticleParams = PageProps<"/[locale]/journal/[slug]">["params"];
 // the article streams in.
 export default function ArticlePage({ params }: PageProps<"/[locale]/journal/[slug]">) {
   return (
-    <main className="pb-16">
+    <main>
       <Suspense fallback={<ArticleHeaderSkeleton />}>
         <Article params={params} />
       </Suspense>
@@ -55,12 +57,17 @@ async function Article({ params }: { params: ArticleParams }) {
   }
 
   return (
-    <article>
-      <ArticleHeader post={post} />
+    <>
+      <article className="pb-16 md:pb-20">
+        <ArticleHeader post={post} />
 
-      <Container className="mt-10 md:mt-16">
-        <RichText doc={post.content} />
-      </Container>
-    </article>
+        <Container className="mt-10 md:mt-16">
+          <RichText doc={post.content} />
+          <ArticleClosing />
+        </Container>
+      </article>
+
+      <RelatedPosts post={post} locale={locale} />
+    </>
   );
 }
