@@ -1,9 +1,13 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
+import { Divider } from "@/components/ui/divider";
 import { Link } from "@/i18n/navigation";
 import type {
   BlockNode,
+  BlockquoteNode,
   BulletListNode,
   HeadingNode,
+  ImageNode,
   ListItemNode,
   OrderedListNode,
   ParagraphNode,
@@ -20,9 +24,26 @@ import { cn } from "@/lib/utils";
 // Nodes have no id. The document never changes after it is rendered, so the
 // index is a stable key.
 
+// Drop cap on the first letter of the first paragraph, in pure CSS. The `>`
+// keeps it to paragraphs directly in the column, not those in lists or quotes.
+const dropCap = [
+  "[&>p:first-of-type]:first-letter:float-left",
+  "[&>p:first-of-type]:first-letter:mr-3",
+  "[&>p:first-of-type]:first-letter:font-script",
+  "[&>p:first-of-type]:first-letter:text-accent",
+  "[&>p:first-of-type]:first-letter:text-[4rem]",
+  "[&>p:first-of-type]:first-letter:leading-[0.9]",
+  "md:[&>p:first-of-type]:first-letter:text-[6rem]",
+].join(" ");
+
 export function RichText({ doc }: { doc: RichTextDoc }) {
   return (
-    <div className="mx-auto max-w-[40rem] text-[1.0625rem] leading-[1.75] md:text-[1.1875rem]">
+    <div
+      className={cn(
+        "mx-auto max-w-160 text-[1.0625rem] leading-[1.75] md:text-[1.1875rem]",
+        dropCap,
+      )}
+    >
       {doc.content.map((node, index) => (
         <Block key={index} node={node} />
       ))}
@@ -40,10 +61,13 @@ function Block({ node }: { node: BlockNode }) {
       return <BulletList node={node} />;
     case "orderedList":
       return <OrderedList node={node} />;
-    // Not rendered yet: images, quotes, rules and videos come next.
-    case "blockquote":
-    case "horizontalRule":
     case "image":
+      return <ImageFigure node={node} />;
+    case "blockquote":
+      return <PullQuote node={node} />;
+    case "horizontalRule":
+      return <Divider short className="mx-auto my-12" />;
+    // Not rendered yet: videos come next.
     case "youtube":
       return null;
     default:
@@ -109,6 +133,47 @@ function ListItem({ node }: { node: ListItemNode }) {
         <Block key={index} node={child} />
       ))}
     </li>
+  );
+}
+
+// On mobile the image bleeds to the screen edges; from md it fills the text
+// column. It keeps its own aspect ratio, so photos are never cropped.
+function ImageFigure({ node }: { node: ImageNode }) {
+  const { src, width, height, alt, caption } = node.attrs;
+
+  return (
+    <figure className="-mx-5 my-10 md:mx-0 md:my-12">
+      <Image
+        src={src}
+        width={width}
+        height={height}
+        alt={alt}
+        sizes="(min-width: 768px) 640px, 100vw"
+        className="h-auto w-full bg-linen"
+      />
+      {caption && (
+        <figcaption className="mt-3 px-5 text-center font-display text-base text-stone italic md:px-0">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+// The quotation marks come from CSS (open-quote / close-quote), not from the
+// data: globals.css sets “…” for English and «…» for Spanish.
+function PullQuote({ node }: { node: BlockquoteNode }) {
+  return (
+    <blockquote className="my-12 border-y border-brass px-4 py-8 text-center font-display text-2xl leading-[1.4] italic md:text-[2rem]">
+      {node.content.map((paragraph, index) => (
+        <p
+          key={index}
+          className="first:before:content-[open-quote] last:after:content-[close-quote]"
+        >
+          <InlineContent nodes={paragraph.content ?? []} />
+        </p>
+      ))}
+    </blockquote>
   );
 }
 
