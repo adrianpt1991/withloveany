@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArticleHeader } from "@/components/article/article-header";
+import { RichText } from "@/components/content/rich-text";
+import { Container } from "@/components/ui/container";
 import { routing } from "@/i18n/routing";
 import { getAllPostParams, getPostBySlug } from "@/lib/posts";
 
@@ -39,6 +41,10 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/journ
     <main className="pb-16">
       <article>
         <ArticleHeader post={post} />
+
+        <Container className="mt-10 md:mt-16">
+          <RichText doc={post.content} />
+        </Container>
       </article>
     </main>
   );
