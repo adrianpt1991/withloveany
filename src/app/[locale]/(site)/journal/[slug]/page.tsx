@@ -1,6 +1,7 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import { ArticleHeader } from "@/components/article/article-header";
+import { Suspense } from "react";
+import { ArticleHeader, ArticleHeaderSkeleton } from "@/components/article/article-header";
 import { RichText } from "@/components/content/rich-text";
 import { Container } from "@/components/ui/container";
 import { routing } from "@/i18n/routing";
@@ -24,7 +25,23 @@ export async function generateStaticParams({
   return slugs.length > 0 ? slugs : [{ slug: PLACEHOLDER_SLUG }];
 }
 
-export default async function ArticlePage({ params }: PageProps<"/[locale]/journal/[slug]">) {
+type ArticleParams = PageProps<"/[locale]/journal/[slug]">["params"];
+
+// The page never awaits `params`. The slug belongs to one URL, and reading it
+// here would tie the route's shared App Shell to that URL. Article reads it
+// inside Suspense instead: a navigation shows the skeleton straight away and
+// the article streams in.
+export default function ArticlePage({ params }: PageProps<"/[locale]/journal/[slug]">) {
+  return (
+    <main className="pb-16">
+      <Suspense fallback={<ArticleHeaderSkeleton />}>
+        <Article params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Article({ params }: { params: ArticleParams }) {
   const { locale, slug } = await params;
 
   if (!hasLocale(routing.locales, locale)) {
@@ -38,14 +55,12 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/journ
   }
 
   return (
-    <main className="pb-16">
-      <article>
-        <ArticleHeader post={post} />
+    <article>
+      <ArticleHeader post={post} />
 
-        <Container className="mt-10 md:mt-16">
-          <RichText doc={post.content} />
-        </Container>
-      </article>
-    </main>
+      <Container className="mt-10 md:mt-16">
+        <RichText doc={post.content} />
+      </Container>
+    </article>
   );
 }
