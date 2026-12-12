@@ -1,7 +1,92 @@
 @import "tailwindcss";
 
+@theme {
+  --color-*: initial;
+
+  /* Brand palette */
+  --color-ivory: #f8f4ee;
+  --color-linen: #ede5da;
+  --color-oak: #b08b62;
+  --color-brass: #b8955a;
+  --color-sage: #8e9b84;
+  --color-terracotta: #b5694a;
+  --color-burgundy: #7a2232;
+  --color-espresso: #2f2924;
+  --color-cocoa: #4a3b32;
+
+  /* Supporting tones from the approved mockups */
+  --color-stone: #6b5e52;
+  --color-sand: #e3d7c3;
+  --color-brass-light: #d9b98a;
+
+  /* Layout */
+  --container-page: 75rem;
+}
+
 @theme inline {
-  --font-script: var(--font-pinyon-script);
-  --font-display: var(--font-cormorant);
-  --font-serif: var(--font-source-serif);
+  --font-script: var(--font-pinyon-script), cursive;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+
+  --color-accent: var(--season-accent);
+  --color-accent-soft: var(--season-accent-soft);
+}
+
+@layer base {
+  :root,
+  [data-season="autumn"] {
+    --season-accent: #7a2232;
+    --season-accent-soft: #b5694a;
+  }
+
+  [data-season="winter"] {
+    --season-accent: #2f4a3a;
+    --season-accent-soft: #b8955a;
+  }
+
+  [data-season="spring"] {
+    --season-accent: #9c5b57;
+    --season-accent-soft: #8e9b84;
+  }
+
+  [data-season="summer"] {
+    --season-accent: #4f6e85;
+    --season-accent-soft: #ede5da;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-sand);
+    color: var(--color-espresso);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
