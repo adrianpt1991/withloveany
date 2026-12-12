@@ -18,6 +18,9 @@
   --color-stone: #6b5e52;
   --color-sand: #e3d7c3;
   --color-brass-light: #d9b98a;
+
+  /* Layout */
+  --container-page: 75rem;
 }
 
 @theme inline {
