@@ -54,6 +54,8 @@
   },
   "Article": {
     "byline": "By Any",
-    "readingTime": "{minutes, plural, one {# min read} other {# min read}}"
+    "readingTime": "{minutes, plural, one {# min read} other {# min read}}",
+    "playVideo": "Play video",
+    "videoTitle": "YouTube video"
   }
 }

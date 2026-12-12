@@ -54,6 +54,8 @@
   },
   "Article": {
     "byline": "Por Any",
-    "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}"
+    "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
+    "playVideo": "Reproducir vídeo",
+    "videoTitle": "Vídeo de YouTube"
   }
 }

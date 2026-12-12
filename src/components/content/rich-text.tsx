@@ -16,6 +16,7 @@ import type {
   TextNode,
 } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
+import { YoutubeEmbed } from "./youtube-embed";
 
 // Renders a Tiptap document as the article's reading column. Each node type
 // has its own component. List items render their children with Block again,
@@ -67,9 +68,12 @@ function Block({ node }: { node: BlockNode }) {
       return <PullQuote node={node} />;
     case "horizontalRule":
       return <Divider short className="mx-auto my-12" />;
-    // Not rendered yet: videos come next.
     case "youtube":
-      return null;
+      return (
+        <div className="my-10 md:my-12">
+          <YoutubeEmbed videoId={node.attrs.videoId} />
+        </div>
+      );
     default:
       return assertNever(node);
   }
