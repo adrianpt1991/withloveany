@@ -80,6 +80,16 @@
     text-wrap: pretty;
   }
 
+  /* Quotation marks for open-quote / close-quote. Browsers disagree on the
+     Spanish default, so both languages are set explicitly. */
+  blockquote {
+    quotes: "“" "”";
+  }
+
+  blockquote:lang(es) {
+    quotes: "«" "»";
+  }
+
   ::selection {
     background-color: var(--color-sand);
     color: var(--color-espresso);

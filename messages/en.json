@@ -45,5 +45,22 @@
     "description": "Perhaps it moved, or perhaps it never existed. Let's take you somewhere familiar.",
     "home": "Back home",
     "journal": "Read the journal"
+  },
+  "Seasons": {
+    "spring": "Spring",
+    "summer": "Summer",
+    "autumn": "Autumn",
+    "winter": "Winter & Holidays"
+  },
+  "Article": {
+    "byline": "By Any",
+    "readingTime": "{minutes, plural, one {# min read} other {# min read}}",
+    "playVideo": "Play video",
+    "videoTitle": "YouTube video",
+    "writtenBy": "Written by",
+    "authorName": "Any",
+    "authorBio": "Creating a home that feels more like mine, one season at a time.",
+    "relatedTitle": "More for <highlight>{season, select, spring {spring} summer {summer} autumn {autumn} winter {winter} other {this season}}</highlight>",
+    "relatedTitleAllYear": "More from the <highlight>journal</highlight>"
   }
 }

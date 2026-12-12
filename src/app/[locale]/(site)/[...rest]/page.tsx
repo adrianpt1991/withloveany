@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { siteConfig } from "@/config/site";
 
 // When a page calls notFound(), Next.js uses that page's metadata, not the
 // metadata of a nested not-found.tsx, so the 404 title is defined here.
@@ -9,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("NotFound");
 
   return {
-    title: `${t("metaTitle")} · ${siteConfig.name}`,
+    title: t("metaTitle"),
     robots: { index: false },
   };
 }

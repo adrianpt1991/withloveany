@@ -7,7 +7,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { SEASONS } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Styleguide · Withlove by Any",
+  title: "Styleguide",
   robots: { index: false, follow: false },
 };
 

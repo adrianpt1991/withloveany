@@ -66,6 +66,22 @@ export async function getRelatedPosts(
   );
 }
 
+// The slug of each translation of a published post, e.g. { en: "dried-hydrangeas" }.
+// Locales without a translation are left out.
+export async function getPostSlugs(postId: string): Promise<Partial<Record<Locale, string>>> {
+  const post = posts.find((item) => item.id === postId && isPublished(item));
+  if (!post) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    routing.locales.flatMap((locale) => {
+      const translation = post.translations[locale];
+      return translation ? [[locale, translation.slug]] : [];
+    }),
+  );
+}
+
 // Every { locale, slug } pair that has a published page, for generateStaticParams.
 export async function getAllPostParams(): Promise<{ locale: Locale; slug: string }[]> {
   return routing.locales.flatMap((locale) =>
