@@ -20,8 +20,20 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
+  // Fail the build instead of publishing canonical URLs that point to the
+  // wrong host.
+  const siteUrl = process.env.SITE_URL;
+  if (!siteUrl) {
+    throw new Error("SITE_URL is not set. Copy .env.example to .env.local.");
+  }
+
   return {
-    title: siteConfig.name,
+    // Relative URLs in metadata (canonical, hreflang, og:image) are resolved
+    // against this origin.
+    metadataBase: new URL(siteUrl),
+    // The template applies to the pages below this layout, not to the home
+    // page in this same segment, which gets the default.
+    title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
     description: t("description"),
   };
 }

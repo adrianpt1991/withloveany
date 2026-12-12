@@ -1,4 +1,6 @@
-import { hasLocale } from "next-intl";
+import type { Metadata } from "next";
+import { hasLocale, type Locale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArticleClosing } from "@/components/article/article-closing";
@@ -6,8 +8,10 @@ import { ArticleHeader, ArticleHeaderSkeleton } from "@/components/article/artic
 import { RelatedPosts } from "@/components/article/related-posts";
 import { RichText } from "@/components/content/rich-text";
 import { Container } from "@/components/ui/container";
+import { siteConfig } from "@/config/site";
+import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { getAllPostParams, getPostBySlug } from "@/lib/posts";
+import { getAllPostParams, getPostBySlug, getPostSlugs } from "@/lib/posts";
 
 // With Cache Components the build fails when generateStaticParams returns no
 // params for one of the locales. A locale without posts (Spanish, for now)
@@ -25,6 +29,69 @@ export async function generateStaticParams({
     .map(({ slug }) => ({ slug }));
 
   return slugs.length > 0 ? slugs : [{ slug: PLACEHOLDER_SLUG }];
+}
+
+// The path of an article in one locale, following the prefix rules:
+// /journal/x in English and /es/journal/x in Spanish.
+function articlePath(locale: Locale, slug: string) {
+  return getPathname({ locale, href: `/journal/${slug}` });
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/journal/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  const post = await getPostBySlug(locale, slug);
+
+  // When the page calls notFound(), Next.js keeps this page's metadata, so
+  // the 404 title is set here as well. Next.js adds the noindex tag itself.
+  if (!post) {
+    const t = await getTranslations({ locale, namespace: "NotFound" });
+    return { title: t("metaTitle") };
+  }
+
+  const canonical = articlePath(locale, post.slug);
+
+  // Only the locales the post is translated into. x-default is the version
+  // for readers whose language matches none of them: the default locale's.
+  const slugs = await getPostSlugs(post.id);
+  const languages: Record<string, string> = {};
+  for (const translationLocale of routing.locales) {
+    const translationSlug = slugs[translationLocale];
+    if (translationSlug) {
+      languages[translationLocale] = articlePath(translationLocale, translationSlug);
+    }
+  }
+  if (languages[routing.defaultLocale]) {
+    languages["x-default"] = languages[routing.defaultLocale];
+  }
+
+  return {
+    title: post.seoTitle ?? post.title,
+    description: post.seoDescription ?? post.excerpt,
+    alternates: { canonical, languages },
+    // og:title and og:description are inherited from the title (with the
+    // template applied) and the description above.
+    openGraph: {
+      type: "article",
+      url: canonical,
+      siteName: siteConfig.name,
+      publishedTime: post.publishedAt,
+      images: [
+        {
+          url: post.coverImage.src,
+          width: post.coverImage.width,
+          height: post.coverImage.height,
+          alt: post.coverImage.alt,
+        },
+      ],
+    },
+  };
 }
 
 type ArticleParams = PageProps<"/[locale]/journal/[slug]">["params"];
