@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
 export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
@@ -5,6 +6,7 @@ export default function SiteLayout({ children }: LayoutProps<"/[locale]">) {
     <>
       <SiteHeader />
       {children}
+      <SiteFooter />
     </>
   );
 }

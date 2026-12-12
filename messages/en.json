@@ -23,5 +23,19 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "byline": "by Any"
+  },
+  "Footer": {
+    "byline": "by Any",
+    "tagline": "Home interiors inspired by the seasons",
+    "explore": "Explore",
+    "follow": "Follow",
+    "info": "Info",
+    "youtube": "YouTube",
+    "instagram": "Instagram",
+    "pinterest": "Pinterest",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "copyright": "© {year} {siteName}",
+    "signature": "With love, Any"
   }
 }

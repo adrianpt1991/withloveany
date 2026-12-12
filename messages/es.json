@@ -23,5 +23,19 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "byline": "by Any"
+  },
+  "Footer": {
+    "byline": "by Any",
+    "tagline": "Interiores inspirados en las estaciones",
+    "explore": "Explorar",
+    "follow": "Sígueme",
+    "info": "Info",
+    "youtube": "YouTube",
+    "instagram": "Instagram",
+    "pinterest": "Pinterest",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "copyright": "© {year} {siteName}",
+    "signature": "With love, Any"
   }
 }
