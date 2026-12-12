@@ -37,5 +37,13 @@
     "terms": "Terms",
     "copyright": "© {year} {siteName}",
     "signature": "With love, Any"
+  },
+  "NotFound": {
+    "metaTitle": "Page not found",
+    "eyebrow": "404",
+    "title": "This page <highlight>wandered</highlight> off",
+    "description": "Perhaps it moved, or perhaps it never existed. Let's take you somewhere familiar.",
+    "home": "Back home",
+    "journal": "Read the journal"
   }
 }
