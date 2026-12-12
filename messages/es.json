@@ -19,6 +19,9 @@
     "newsletter": "Newsletter",
     "signIn": "Entrar",
     "account": "Cuenta",
+    "menu": "Menú",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
     "byline": "by Any"
   }
 }
