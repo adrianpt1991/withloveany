@@ -24,9 +24,33 @@
   --font-script: var(--font-pinyon-script), cursive;
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
+
+  --color-accent: var(--season-accent);
+  --color-accent-soft: var(--season-accent-soft);
 }
 
 @layer base {
+  :root,
+  [data-season="autumn"] {
+    --season-accent: #7a2232;
+    --season-accent-soft: #b5694a;
+  }
+
+  [data-season="winter"] {
+    --season-accent: #2f4a3a;
+    --season-accent-soft: #b8955a;
+  }
+
+  [data-season="spring"] {
+    --season-accent: #9c5b57;
+    --season-accent-soft: #8e9b84;
+  }
+
+  [data-season="summer"] {
+    --season-accent: #4f6e85;
+    --season-accent-soft: #ede5da;
+  }
+
   html {
     color-scheme: light;
   }
@@ -59,7 +83,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-burgundy);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 }
