@@ -10,6 +10,8 @@ All product decisions live in `docs/concept.md`. Read it before proposing featur
 
 This is also my portfolio project and the way I am learning React and Next.js. I have solid TypeScript experience but little React experience.
 
+Approved design: `docs/design/README.md` and the screenshots next to it. Follow them for any UI work.
+
 ## How to work with me
 
 - Reply and explain in Spanish. Code, comments, commit messages and docs inside the repo stay in English.
