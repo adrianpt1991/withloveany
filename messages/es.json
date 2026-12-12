@@ -9,5 +9,16 @@
     "intro": "Muy pronto, un diario de decoración de temporada e interiores tranquilos y vividos.",
     "youtube": "Ver en YouTube",
     "signature": "With love, Any"
+  },
+  "Header": {
+    "mainNav": "Principal",
+    "journal": "Diario",
+    "seasons": "Temporadas",
+    "rooms": "Espacios",
+    "about": "Sobre mí",
+    "newsletter": "Newsletter",
+    "signIn": "Entrar",
+    "account": "Cuenta",
+    "byline": "by Any"
   }
 }

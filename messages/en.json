@@ -9,5 +9,16 @@
     "intro": "A journal of seasonal decor and quiet, lived-in interiors is on its way.",
     "youtube": "Watch on YouTube",
     "signature": "With love, Any"
+  },
+  "Header": {
+    "mainNav": "Main",
+    "journal": "Journal",
+    "seasons": "Seasons",
+    "rooms": "Rooms",
+    "about": "About",
+    "newsletter": "Newsletter",
+    "signIn": "Sign in",
+    "account": "Account",
+    "byline": "by Any"
   }
 }
