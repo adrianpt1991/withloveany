@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { PostCard } from "@/components/content/post-card";
+import { PostGrid } from "@/components/content/post-grid";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Divider } from "@/components/ui/divider";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { SEASONS } from "@/config/site";
+import { getPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Styleguide",
@@ -26,6 +30,10 @@ const colors = [
   { name: "Espresso", hex: "#2F2924", swatch: "bg-espresso" },
 ];
 
+// A 120 px thumbnail below md, then a third of the container.
+const COMPACT_CARD_SIZES =
+  "(min-width: 1200px) 347px, (min-width: 768px) calc((100vw - 160px) / 3), 120px";
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-sand py-14">
@@ -35,7 +43,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function StyleguidePage() {
+export default async function StyleguidePage() {
+  const locale = await getLocale();
+  const posts = await getPosts({ locale, limit: 3 });
+
   return (
     <main className="py-16">
       <Container>
@@ -123,6 +134,27 @@ export default function StyleguidePage() {
             </div>
           </div>
         </Section>
+
+        {/* Empty in locales without translated posts. */}
+        {posts.length > 0 && (
+          <Section title="Post cards">
+            <div className="space-y-14">
+              <div>
+                <PostGrid posts={posts} />
+                <p className="mt-6 text-sm text-stone">PostGrid · excerpt from md</p>
+              </div>
+
+              <div>
+                <div className="grid gap-6 md:grid-cols-3 md:gap-10">
+                  {posts.map((post) => (
+                    <PostCard key={post.id} post={post} sizes={COMPACT_CARD_SIZES} compact />
+                  ))}
+                </div>
+                <p className="mt-6 text-sm text-stone">Compact · horizontal below md</p>
+              </div>
+            </div>
+          </Section>
+        )}
       </Container>
     </main>
   );

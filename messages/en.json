@@ -46,15 +46,10 @@
     "home": "Back home",
     "journal": "Read the journal"
   },
-  "Seasons": {
-    "spring": "Spring",
-    "summer": "Summer",
-    "autumn": "Autumn",
-    "winter": "Winter & Holidays"
-  },
   "Article": {
     "byline": "By Any",
     "readingTime": "{minutes, plural, one {# min read} other {# min read}}",
+    "readingTimeShort": "{minutes} min",
     "playVideo": "Play video",
     "videoTitle": "YouTube video",
     "writtenBy": "Written by",
@@ -62,5 +57,30 @@
     "authorBio": "Creating a home that feels more like mine, one season at a time.",
     "relatedTitle": "More for <highlight>{season, select, spring {spring} summer {summer} autumn {autumn} winter {winter} other {this season}}</highlight>",
     "relatedTitleAllYear": "More from the <highlight>journal</highlight>"
+  },
+  "Journal": {
+    "metaTitle": "Journal",
+    "title": "The <highlight>journal</highlight>",
+    "intro": "Seasonal styling, room tours and the small details that make a home feel lived in.",
+    "allSeasons": "All",
+    "seasonFilter": "Season",
+    "room": "Room",
+    "allRooms": "All rooms",
+    "category": "Category",
+    "allCategories": "All categories",
+    "apply": "Apply",
+    "resultCount": "{count, plural, one {# story} other {# stories}}",
+    "emptyTitle": "Nothing here <highlight>yet</highlight>",
+    "emptyFiltered": "No stories match these filters. Try another season or room.",
+    "emptyJournal": "The first stories are on their way.",
+    "clearFilters": "Clear filters"
+  },
+  "Listing": {
+    "season": "Season",
+    "room": "Room",
+    "category": "Category",
+    "seasonDescription": "{name}: seasonal styling, decor ideas and stories from the journal.",
+    "roomDescription": "{name}: decor ideas and stories from the journal.",
+    "categoryDescription": "{name}: stories and ideas from the journal."
   }
 }

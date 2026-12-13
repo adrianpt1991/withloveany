@@ -46,15 +46,10 @@
     "home": "Volver al inicio",
     "journal": "Leer el diario"
   },
-  "Seasons": {
-    "spring": "Primavera",
-    "summer": "Verano",
-    "autumn": "Otoño",
-    "winter": "Invierno y fiestas"
-  },
   "Article": {
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
+    "readingTimeShort": "{minutes} min",
     "playVideo": "Reproducir vídeo",
     "videoTitle": "Vídeo de YouTube",
     "writtenBy": "Escrito por",
@@ -62,5 +57,30 @@
     "authorBio": "Creando un hogar que se sienta más mío, estación a estación.",
     "relatedTitle": "Más de <highlight>{season, select, spring {primavera} summer {verano} autumn {otoño} winter {invierno} other {esta temporada}}</highlight>",
     "relatedTitleAllYear": "Más del <highlight>diario</highlight>"
+  },
+  "Journal": {
+    "metaTitle": "Diario",
+    "title": "El <highlight>diario</highlight>",
+    "intro": "Decoración de temporada, recorridos por la casa y esos pequeños detalles que hacen que un hogar se sienta vivido.",
+    "allSeasons": "Todas",
+    "seasonFilter": "Temporada",
+    "room": "Espacio",
+    "allRooms": "Todos los espacios",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "apply": "Aplicar",
+    "resultCount": "{count, plural, one {# artículo} other {# artículos}}",
+    "emptyTitle": "Aquí no hay nada <highlight>aún</highlight>",
+    "emptyFiltered": "Ningún artículo coincide con estos filtros. Prueba con otra temporada u otro espacio.",
+    "emptyJournal": "Los primeros artículos están en camino.",
+    "clearFilters": "Quitar filtros"
+  },
+  "Listing": {
+    "season": "Temporada",
+    "room": "Espacio",
+    "category": "Categoría",
+    "seasonDescription": "{name}: decoración de temporada, ideas y artículos del diario.",
+    "roomDescription": "{name}: ideas de decoración y artículos del diario.",
+    "categoryDescription": "{name}: artículos e ideas del diario."
   }
 }

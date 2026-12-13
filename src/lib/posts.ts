@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
 import { posts } from "@/content/sample/posts";
-import { categories, rooms, tags } from "@/content/sample/taxonomy";
+import { categories, rooms, seasons, tags } from "@/content/sample/taxonomy";
 import { routing } from "@/i18n/routing";
 import { readingTime } from "@/lib/content/reading-time";
 import type { LocalizedPost, LocalizedTerm, Post, TaxonomyTerm } from "@/lib/content/types";
@@ -101,7 +101,8 @@ function newestFirst(a: Post, b: Post): number {
 }
 
 function relatedScore(post: LocalizedPost, candidate: LocalizedPost): number {
-  const sameSeason = candidate.season === post.season;
+  // Two all-year posts (season null) compare undefined === undefined: same season.
+  const sameSeason = candidate.season?.key === post.season?.key;
   const sharesRoom = candidate.rooms.some((room) =>
     post.rooms.some((postRoom) => postRoom.key === room.key),
   );
@@ -118,7 +119,7 @@ function localizePost(post: Post, locale: Locale): LocalizedPost | null {
   return {
     id: post.id,
     type: post.type,
-    season: post.season,
+    season: post.season ? findTerm(seasons, post.season, locale) : null,
     publishedAt: post.publishedAt,
     coverImage: { ...post.coverImage, alt: translation.coverAlt },
     title: translation.title,
@@ -135,7 +136,12 @@ function localizePost(post: Post, locale: Locale): LocalizedPost | null {
 }
 
 // In phase 2 a foreign key guarantees the term exists; here we fail loudly instead.
-function findTerm(terms: TaxonomyTerm[], key: string, locale: Locale): LocalizedTerm {
+// Generic like localizeTerm, so a season comes back as a LocalizedSeason.
+function findTerm<T extends TaxonomyTerm>(
+  terms: T[],
+  key: string,
+  locale: Locale,
+): LocalizedTerm & Pick<T, "key"> {
   const term = terms.find((item) => item.key === key);
   if (!term) {
     throw new Error(`Unknown taxonomy key "${key}"`);

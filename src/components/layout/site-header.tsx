@@ -1,21 +1,24 @@
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
-import { navItems } from "./nav-items";
+import { getNavItems } from "./nav-items";
 
 const linkStyles = eyebrowStyles("inherit", "text-espresso transition-colors hover:text-accent");
 
-export function SiteHeader() {
-  const t = useTranslations("Header");
+export async function SiteHeader() {
+  const t = await getTranslations("Header");
+  const navItems = await getNavItems(await getLocale());
 
   return (
     <header className="border-b border-sand">
       <Container className="grid h-19 grid-cols-[1fr_auto_1fr] items-center lg:h-28">
         <div className="flex items-center">
-          <MobileNav />
+          {/* MobileNav is a Client Component and cannot read the taxonomy,
+              which is server-only, so it receives the items already built. */}
+          <MobileNav items={navItems} />
 
           <nav aria-label={t("mainNav")} className="hidden lg:block">
             <ul className="flex gap-8">

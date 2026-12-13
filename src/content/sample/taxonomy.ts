@@ -1,7 +1,39 @@
-import type { Category, Room, Tag } from "@/lib/content/types";
+import type { Category, Room, SeasonTerm, Tag } from "@/lib/content/types";
 
 // Sample taxonomy for phase 1. In phase 2 these values move to the database
 // and become editable from /studio.
+
+// In calendar order, the order of the journal's season filter.
+export const seasons: SeasonTerm[] = [
+  {
+    key: "spring",
+    translations: {
+      en: { name: "Spring", slug: "spring" },
+      es: { name: "Primavera", slug: "primavera" },
+    },
+  },
+  {
+    key: "summer",
+    translations: {
+      en: { name: "Summer", slug: "summer" },
+      es: { name: "Verano", slug: "verano" },
+    },
+  },
+  {
+    key: "autumn",
+    translations: {
+      en: { name: "Autumn", slug: "autumn" },
+      es: { name: "Otoño", slug: "otono" },
+    },
+  },
+  {
+    key: "winter",
+    translations: {
+      en: { name: "Winter & Holidays", slug: "winter-and-holidays" },
+      es: { name: "Invierno y fiestas", slug: "invierno-y-fiestas" },
+    },
+  },
+];
 
 export const rooms: Room[] = [
   {

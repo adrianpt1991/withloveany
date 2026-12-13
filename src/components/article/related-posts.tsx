@@ -1,24 +1,16 @@
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { PostCard } from "@/components/content/post-card";
 import { Container } from "@/components/ui/container";
+import { highlight } from "@/components/ui/highlight";
 import type { LocalizedPost } from "@/lib/content/types";
 import { getRelatedPosts } from "@/lib/posts";
 
 const TITLE_ID = "related-posts-title";
 
-// The highlighted word of the title, in the script font. Its size is relative
-// to the heading, so it keeps the proportion on every screen. The small left
-// margin keeps letters with a long left swash, like the "j" of "journal",
-// clear of the word before.
-function highlight(chunks: ReactNode) {
-  return (
-    <span className="ml-[0.1em] font-script text-[1.4em] leading-none font-normal text-accent">
-      {chunks}
-    </span>
-  );
-}
+// Compact cards: a 120 px thumbnail below md, then three columns with 40 px
+// gaps, a third of the container (1120 px at most) minus the gaps.
+const CARD_SIZES = "(min-width: 1200px) 347px, (min-width: 768px) calc((100vw - 160px) / 3), 120px";
 
 export async function RelatedPosts({ post, locale }: { post: LocalizedPost; locale: Locale }) {
   const t = await getTranslations("Article");
@@ -33,13 +25,20 @@ export async function RelatedPosts({ post, locale }: { post: LocalizedPost; loca
       <Container>
         <h2 id={TITLE_ID} className="text-center text-[2rem] md:text-4xl">
           {post.season
-            ? t.rich("relatedTitle", { season: post.season, highlight })
+            ? t.rich("relatedTitle", { season: post.season.key, highlight })
             : t.rich("relatedTitleAllYear", { highlight })}
         </h2>
 
         <div className="mt-10 grid gap-6 md:mt-12 md:grid-cols-3 md:gap-10">
           {relatedPosts.map((relatedPost) => (
-            <PostCard key={relatedPost.id} post={relatedPost} compact />
+            <PostCard
+              key={relatedPost.id}
+              post={relatedPost}
+              compact
+              sizes={CARD_SIZES}
+              showExcerpt={false}
+              showMeta={false}
+            />
           ))}
         </div>
       </Container>
