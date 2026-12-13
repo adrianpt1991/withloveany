@@ -100,7 +100,9 @@ export type TaxonomyTerm = {
 // The season keys are fixed, because the code depends on them: each one has
 // its own accent color in globals.css. Their names and slugs are data.
 export type SeasonTerm = TaxonomyTerm & { key: Season };
-export type Room = TaxonomyTerm;
+// A room's photo is its tile on the home page. null means it has no photo
+// yet (in phase 2, a nullable column), and the tile shows an empty frame.
+export type Room = TaxonomyTerm & { coverImage: ImageFile | null };
 export type Category = TaxonomyTerm;
 export type Tag = TaxonomyTerm;
 
@@ -111,6 +113,8 @@ export type LocalizedTerm = {
 };
 
 export type LocalizedSeason = LocalizedTerm & { key: Season };
+
+export type LocalizedRoom = LocalizedTerm & { coverImage: ImageFile | null };
 
 // Posts: shared fields on Post, per-locale fields on PostTranslation.
 

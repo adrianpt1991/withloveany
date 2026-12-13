@@ -30,7 +30,24 @@
       }
     },
     "latestTitle": "Lo último del <highlight>diario</highlight>",
-    "viewAll": "Ver todo"
+    "viewAll": "Ver todo",
+    "rooms": {
+      "title": "Explora por <highlight>espacio</highlight>"
+    },
+    "video": {
+      "eyebrow": "Desde el canal",
+      "title": "Recorridos por casa y decoración de <highlight>temporada</highlight>",
+      "intro": "Cada vídeo nuevo llega con su edición escrita aquí: las piezas, los detalles y las pequeñas decisiones detrás de cada espacio.",
+      "cta": "Ver en YouTube"
+    },
+    "newsletter": {
+      "title": "Cartas desde <highlight>casa</highlight>",
+      "intro": "Una carta de temporada en tu correo: artículos nuevos, las piezas que me están encantando y pequeñas ideas para tu casa.",
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "subscribe": "Suscribirme",
+      "comingSoon": "Las suscripciones abren muy pronto."
+    }
   },
   "Header": {
     "mainNav": "Principal",

@@ -30,7 +30,24 @@
       }
     },
     "latestTitle": "Latest from the <highlight>journal</highlight>",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "rooms": {
+      "title": "Explore by <highlight>room</highlight>"
+    },
+    "video": {
+      "eyebrow": "From the channel",
+      "title": "Room tours and <highlight>seasonal</highlight> styling",
+      "intro": "Every new video comes with a written edit here: the pieces, the details and the little decisions behind each room.",
+      "cta": "Watch on YouTube"
+    },
+    "newsletter": {
+      "title": "Letters from <highlight>home</highlight>",
+      "intro": "A seasonal letter in your inbox: new articles, the pieces I'm loving and small ideas for your home.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "subscribe": "Subscribe",
+      "comingSoon": "Sign-ups open soon."
+    }
   },
   "Header": {
     "mainNav": "Main",

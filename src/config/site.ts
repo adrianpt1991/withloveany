@@ -12,12 +12,16 @@ export const siteConfig: {
   // the Seasons link. Change both fields together, e.g. "winter" and 2027.
   activeSeason: Season;
   activeSeasonYear: number;
+  // The YouTube video in the home page's video block. Update it with each
+  // new video: it is the part after "v=" in the video's URL.
+  latestVideoId: string;
   // An empty URL hides the link.
   social: Record<SocialPlatform, string>;
 } = {
   name: "Withlove by Any",
   activeSeason: "autumn",
   activeSeasonYear: 2026,
+  latestVideoId: "tBnpcFHDqdI",
   social: {
     youtube: "https://www.youtube.com/@withloveany",
     instagram: "https://www.instagram.com/withlovee.any/",
