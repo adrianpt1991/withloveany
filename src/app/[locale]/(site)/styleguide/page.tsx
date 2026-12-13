@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { PostCard } from "@/components/content/post-card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Divider } from "@/components/ui/divider";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { SEASONS } from "@/config/site";
+import { getPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Styleguide",
@@ -35,7 +38,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function StyleguidePage() {
+export default async function StyleguidePage() {
+  const locale = await getLocale();
+  const posts = await getPosts({ locale, limit: 3 });
+
   return (
     <main className="py-16">
       <Container>
@@ -123,6 +129,31 @@ export default function StyleguidePage() {
             </div>
           </div>
         </Section>
+
+        {/* Empty in locales without translated posts. */}
+        {posts.length > 0 && (
+          <Section title="Post cards">
+            <div className="space-y-14">
+              <div>
+                <div className="grid gap-12 md:grid-cols-3 md:gap-10">
+                  {posts.map((post) => (
+                    <PostCard key={post.id} post={post} />
+                  ))}
+                </div>
+                <p className="mt-6 text-sm text-stone">Regular · excerpt from md</p>
+              </div>
+
+              <div>
+                <div className="grid gap-6 md:grid-cols-3 md:gap-10">
+                  {posts.map((post) => (
+                    <PostCard key={post.id} post={post} compact />
+                  ))}
+                </div>
+                <p className="mt-6 text-sm text-stone">Compact · horizontal below md</p>
+              </div>
+            </div>
+          </Section>
+        )}
       </Container>
     </main>
   );

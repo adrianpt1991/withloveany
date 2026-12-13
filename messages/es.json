@@ -55,6 +55,7 @@
   "Article": {
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
+    "readingTimeShort": "{minutes} min",
     "playVideo": "Reproducir vídeo",
     "videoTitle": "Vídeo de YouTube",
     "writtenBy": "Escrito por",

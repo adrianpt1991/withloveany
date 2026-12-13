@@ -39,7 +39,13 @@ export async function RelatedPosts({ post, locale }: { post: LocalizedPost; loca
 
         <div className="mt-10 grid gap-6 md:mt-12 md:grid-cols-3 md:gap-10">
           {relatedPosts.map((relatedPost) => (
-            <PostCard key={relatedPost.id} post={relatedPost} compact />
+            <PostCard
+              key={relatedPost.id}
+              post={relatedPost}
+              compact
+              showExcerpt={false}
+              showMeta={false}
+            />
           ))}
         </div>
       </Container>

@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
 import { PostLabel } from "@/components/content/post-label";
+import { PostMeta } from "@/components/content/post-meta";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import type { LocalizedPost } from "@/lib/content/types";
 
@@ -15,13 +16,6 @@ const coverFrameStyles =
 
 export async function ArticleHeader({ post }: { post: LocalizedPost }) {
   const t = await getTranslations("Article");
-  const format = await getFormatter();
-
-  const date = format.dateTime(new Date(post.publishedAt), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 
   return (
     <header className="pt-10 md:pt-16">
@@ -34,8 +28,7 @@ export async function ArticleHeader({ post }: { post: LocalizedPost }) {
           <p className="mt-5 text-lg text-stone italic md:text-xl">{post.excerpt}</p>
 
           <Eyebrow className="mt-6">
-            {t("byline")} · <time dateTime={post.publishedAt}>{date}</time> ·{" "}
-            {t("readingTime", { minutes: post.readingTime })}
+            {t("byline")} · <PostMeta post={post} />
           </Eyebrow>
         </div>
 
