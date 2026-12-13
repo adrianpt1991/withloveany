@@ -8,12 +8,16 @@ export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
 export const siteConfig: {
   name: string;
+  // The season featured across the site: its accent color, the home hero and
+  // the Seasons link. Change both fields together, e.g. "winter" and 2027.
   activeSeason: Season;
+  activeSeasonYear: number;
   // An empty URL hides the link.
   social: Record<SocialPlatform, string>;
 } = {
   name: "Withlove by Any",
   activeSeason: "autumn",
+  activeSeasonYear: 2026,
   social: {
     youtube: "https://www.youtube.com/@withloveany",
     instagram: "https://www.instagram.com/withlovee.any/",

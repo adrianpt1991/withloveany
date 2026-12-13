@@ -2,13 +2,35 @@
   "Metadata": {
     "description": "Interiores inspirados en las estaciones."
   },
-  "ComingSoon": {
-    "eyebrow": "Muy pronto",
-    "byline": "by Any",
-    "tagline": "Interiores<br></br>inspirados en las estaciones",
-    "intro": "Muy pronto, un diario de decoración de temporada e interiores tranquilos y vividos.",
-    "youtube": "Ver en YouTube",
-    "signature": "With love, Any"
+  "Home": {
+    "hero": {
+      "spring": {
+        "eyebrow": "Primavera {year} · La edición de temporada",
+        "title": "La edición de <highlight>primavera</highlight>",
+        "intro": "Lino fresco, ramas en flor y ventanas abiertas: maneras sencillas y luminosas de que la casa vuelva a respirar.",
+        "cta": "Leer la edición"
+      },
+      "summer": {
+        "eyebrow": "Verano {year} · La edición de temporada",
+        "title": "La edición de <highlight>verano</highlight>",
+        "intro": "Lino lavado por el sol, flores silvestres y tardes largas: ideas fáciles y ligeras para una casa que baja el ritmo con la estación.",
+        "cta": "Leer la edición"
+      },
+      "autumn": {
+        "eyebrow": "Otoño {year} · La edición de temporada",
+        "title": "La edición de <highlight>otoño</highlight>",
+        "intro": "Terciopelo burdeos, hortensias secas y luz de velas: cómo añado calidez a un hogar tranquilo y neutro cuando los días se acortan.",
+        "cta": "Leer la edición"
+      },
+      "winter": {
+        "eyebrow": "Invierno {year} · La edición de temporada",
+        "title": "La edición de <highlight>invierno</highlight>",
+        "intro": "Mantas de lana, ramas de hoja perenne y la luz cálida de una lámpara: ideas lentas y acogedoras para las noches más largas del año.",
+        "cta": "Leer la edición"
+      }
+    },
+    "latestTitle": "Lo último del <highlight>diario</highlight>",
+    "viewAll": "Ver todo"
   },
   "Header": {
     "mainNav": "Principal",

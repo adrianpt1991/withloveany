@@ -2,13 +2,35 @@
   "Metadata": {
     "description": "Home interiors inspired by the seasons."
   },
-  "ComingSoon": {
-    "eyebrow": "Coming soon",
-    "byline": "by Any",
-    "tagline": "Home interiors<br></br>inspired by the seasons",
-    "intro": "A journal of seasonal decor and quiet, lived-in interiors is on its way.",
-    "youtube": "Watch on YouTube",
-    "signature": "With love, Any"
+  "Home": {
+    "hero": {
+      "spring": {
+        "eyebrow": "Spring {year} · The seasonal edit",
+        "title": "The <highlight>spring</highlight> edit",
+        "intro": "Fresh linen, blossom branches and open windows: light, simple ways to let a home breathe again.",
+        "cta": "Read the edit"
+      },
+      "summer": {
+        "eyebrow": "Summer {year} · The seasonal edit",
+        "title": "The <highlight>summer</highlight> edit",
+        "intro": "Sun-washed linen, wild flowers and long evenings: easy, airy ideas for a home that slows down with the season.",
+        "cta": "Read the edit"
+      },
+      "autumn": {
+        "eyebrow": "Autumn {year} · The seasonal edit",
+        "title": "The <highlight>autumn</highlight> edit",
+        "intro": "Burgundy velvet, dried hydrangeas and candlelight: how I layer warmth into a calm, neutral home as the days get shorter.",
+        "cta": "Read the edit"
+      },
+      "winter": {
+        "eyebrow": "Winter {year} · The seasonal edit",
+        "title": "The <highlight>winter</highlight> edit",
+        "intro": "Wool throws, evergreen branches and warm lamplight: slow, cosy ideas for the longest nights of the year.",
+        "cta": "Read the edit"
+      }
+    },
+    "latestTitle": "Latest from the <highlight>journal</highlight>",
+    "viewAll": "View all"
   },
   "Header": {
     "mainNav": "Main",
