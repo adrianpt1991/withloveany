@@ -61,7 +61,7 @@ export function FilterSelect({ name, label, allLabel, options, value }: FilterSe
           name={name}
           value={selected}
           onChange={handleChange}
-          className="min-h-11 w-full appearance-none border border-brass/50 bg-ivory py-2 pr-8 pl-4 font-display text-base text-espresso transition-colors hover:border-espresso md:w-auto"
+          className="min-h-11 w-full appearance-none border border-stone/70 bg-ivory py-2 pr-8 pl-4 font-display text-base text-espresso transition-colors hover:border-espresso md:w-auto"
         >
           <option value="">{allLabel}</option>
           {options.map((option) => (

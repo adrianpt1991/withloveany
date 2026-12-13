@@ -8,8 +8,10 @@ import { Link } from "@/i18n/navigation";
 import { getNavItems } from "./nav-items";
 
 // The global focus ring uses the seasonal accent, which is hard to see on cocoa.
+// min-h-11 and min-w-11 give each link a 44 px touch area, even short words
+// like "Terms", without changing how it looks.
 const linkStyles =
-  "font-display text-base transition-colors hover:text-ivory focus-visible:outline-brass-light";
+  "inline-flex min-h-11 min-w-11 items-center font-display text-base transition-colors hover:text-ivory focus-visible:outline-brass-light";
 
 // With Cache Components, reading the current time while prerendering is an
 // error. Caching the read keeps the footer in the static HTML: the year is
@@ -25,7 +27,8 @@ function FooterNav({ label, children }: { label: string; children: ReactNode }) 
   return (
     <nav aria-label={label}>
       <Eyebrow tone="inherit">{label}</Eyebrow>
-      <ul className="mt-5 space-y-3">{children}</ul>
+      {/* No space between items: each link is already 44 px tall. */}
+      <ul className="mt-3">{children}</ul>
     </nav>
   );
 }
@@ -103,7 +106,10 @@ export async function SiteFooter() {
         {/* Reversed on mobile so the signature sits above the copyright, as in the mockup. */}
         <div className="mt-14 flex flex-col-reverse items-center gap-4 border-t border-brass/30 pt-8 md:flex-row md:justify-between">
           <p className="text-sm">{t("copyright", { year, siteName: siteConfig.name })}</p>
-          <p className="font-script text-4xl leading-none text-brass-light">{t("signature")}</p>
+          {/* The signature is the brand's English sign-off in every locale. */}
+          <p lang="en" className="font-script text-4xl leading-none text-brass-light">
+            {t("signature")}
+          </p>
         </div>
       </Container>
     </footer>

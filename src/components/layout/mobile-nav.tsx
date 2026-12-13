@@ -16,9 +16,10 @@ const MENU_ID = "mobile-menu";
 const iconButtonStyles =
   "flex size-11 items-center justify-center text-espresso transition-colors hover:text-accent";
 
+// min-h-11 gives each link a 44 px touch area without changing how it looks.
 const secondaryLinkStyles = eyebrowStyles(
   "inherit",
-  "text-espresso transition-colors hover:text-accent",
+  "inline-flex min-h-11 items-center text-espresso transition-colors hover:text-accent",
 );
 
 export function MobileNav({ items }: { items: NavItem[] }) {
@@ -148,7 +149,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
             </ul>
           </nav>
 
-          <div className="mt-10 flex gap-8">
+          <div className="mt-7 flex gap-8">
             <Link
               href={{ pathname: "/", hash: "newsletter" }}
               onClick={closeMenu}

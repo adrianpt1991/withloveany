@@ -35,7 +35,7 @@ export async function NewsletterSignup() {
             autoComplete="email"
             placeholder={t("emailPlaceholder")}
             aria-describedby={NOTE_ID}
-            className="min-h-12 w-full min-w-0 flex-1 border border-brass/50 bg-ivory px-4 text-base text-espresso transition-colors placeholder:text-stone hover:border-espresso"
+            className="min-h-12 w-full min-w-0 flex-1 border border-stone/70 bg-ivory px-4 text-base text-espresso transition-colors placeholder:text-stone hover:border-espresso"
           />
           <Button variant="primary" disabled aria-describedby={NOTE_ID}>
             {t("subscribe")}
