@@ -85,6 +85,13 @@
     "home": "Volver al inicio",
     "journal": "Leer el diario"
   },
+  "Error": {
+    "eyebrow": "Algo ha fallado",
+    "title": "Un pequeño <highlight>tropiezo</highlight>",
+    "description": "Esta página no se ha cargado como debería. Puede ser algo pasajero: vuelve a intentarlo o regresa al inicio.",
+    "retry": "Volver a intentar",
+    "home": "Volver al inicio"
+  },
   "Article": {
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
@@ -107,7 +114,7 @@
     "allRooms": "Todos los espacios",
     "category": "Categoría",
     "allCategories": "Todas las categorías",
-    "apply": "Aplicar",
+    "loading": "Cargando artículos…",
     "resultCount": "{count, plural, one {# artículo} other {# artículos}}",
     "emptyTitle": "Aquí no hay nada <highlight>aún</highlight>",
     "emptyFiltered": "Ningún artículo coincide con estos filtros. Prueba con otra temporada u otro espacio.",

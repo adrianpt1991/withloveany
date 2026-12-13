@@ -14,8 +14,8 @@ type FilterSelectProps = {
   value: string;
 };
 
-// A select inside the filter form (see FilterBar). Without JavaScript the
-// form's Apply button submits it. With JavaScript, a change applies at once.
+// A select inside the filter form (see FilterBar). A change applies at once:
+// it navigates to the journal with the values of every field in the form.
 export function FilterSelect({ name, label, allLabel, options, value }: FilterSelectProps) {
   const router = useRouter();
   const pathname = usePathname();

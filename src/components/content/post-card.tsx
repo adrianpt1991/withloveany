@@ -98,3 +98,34 @@ export function PostCard({
     </article>
   );
 }
+
+// A regular card while it loads: the image, the label, two title lines, the
+// excerpt (from md, like the card) and the meta. It has no text, so it is
+// hidden from screen readers.
+export function PostCardSkeleton() {
+  return (
+    <div aria-hidden="true" className="motion-safe:animate-pulse">
+      <div className="aspect-[4/5] bg-linen" />
+
+      <div className="mt-5">
+        <div className="flex h-5 items-center">
+          <div className="h-3 w-36 bg-linen" />
+        </div>
+
+        <div className="mt-2 space-y-2">
+          <div className="h-6 w-11/12 bg-linen" />
+          <div className="h-6 w-2/3 bg-linen" />
+        </div>
+
+        <div className="mt-3 hidden space-y-2 md:block">
+          <div className="h-4 w-full bg-linen" />
+          <div className="h-4 w-4/5 bg-linen" />
+        </div>
+
+        <div className="mt-3 flex h-5 items-center">
+          <div className="h-3 w-40 bg-linen" />
+        </div>
+      </div>
+    </div>
+  );
+}

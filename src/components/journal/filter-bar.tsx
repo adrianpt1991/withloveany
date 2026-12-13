@@ -1,5 +1,4 @@
 import { useLocale, useTranslations } from "next-intl";
-import { buttonStyles } from "@/components/ui/button";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { LocalizedSeason, LocalizedTerm } from "@/lib/content/types";
@@ -32,9 +31,8 @@ type FilterBarProps = {
   className?: string;
 };
 
-// Both kinds of filter work without JavaScript: the season pills are plain
-// links, and the selects belong to a GET form that the browser submits.
-// JavaScript only makes them nicer (see FilterSelect).
+// The season pills are links to the filtered journal. The selects apply
+// their change at once (see FilterSelect), reading both values from the form.
 //
 // From md, the pills and the selects share one row when they fit, as in the
 // desktop mockup. When they don't (tablets, Spanish names), the selects move
@@ -106,15 +104,40 @@ export function FilterBar({ filters, seasons, rooms, categories, className }: Fi
           options={categories.map(toOption)}
           value={filters.category ?? ""}
         />
-
-        {/* Browsers only render <noscript> content when JavaScript is off.
-            With JavaScript, each select applies its change by itself. */}
-        <noscript className="col-span-2">
-          <button type="submit" className={buttonStyles("primary", "w-full md:w-auto")}>
-            {t("apply")}
-          </button>
-        </noscript>
       </form>
+    </div>
+  );
+}
+
+// The filter bar while the journal loads: the same frame and row layout, with
+// five pills ("All" and the four seasons) and two labelled selects.
+export function FilterBarSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "flex flex-col gap-5 border-y border-sand py-5 motion-safe:animate-pulse",
+        "md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-6",
+        className,
+      )}
+    >
+      <div className="flex gap-2.5 overflow-hidden">
+        <div className="h-11 w-16 shrink-0 bg-linen" />
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="h-11 w-28 shrink-0 bg-linen" />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-4">
+        {Array.from({ length: 2 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
+            <div className="flex h-5 items-center">
+              <div className="h-3 w-14 bg-linen" />
+            </div>
+            <div className="h-11 w-full bg-linen md:w-40" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import type { LocalizedPost } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
-import { PostCard } from "./post-card";
+import { PostCard, PostCardSkeleton } from "./post-card";
+
+// Shared by the grid and its skeleton, so both lay out the cards the same way.
+const gridStyles = "grid gap-y-12 md:grid-cols-2 md:gap-x-10 md:gap-y-16 lg:grid-cols-3";
 
 // One column on mobile, two from md and three from lg, with 40 px between
 // columns. The container is 1120 px wide at most, with 40 px of padding on
@@ -33,12 +36,7 @@ export function PostGrid({
   className,
 }: PostGridProps) {
   return (
-    <ul
-      className={cn(
-        "grid gap-y-12 md:grid-cols-2 md:gap-x-10 md:gap-y-16 lg:grid-cols-3",
-        className,
-      )}
-    >
+    <ul className={cn(gridStyles, className)}>
       {posts.map((post, index) => {
         const compact = compactAfterFirst && index > 0;
 
@@ -54,5 +52,16 @@ export function PostGrid({
         );
       })}
     </ul>
+  );
+}
+
+// The grid while its posts load: `count` empty cards.
+export function PostGridSkeleton({ count, className }: { count: number; className?: string }) {
+  return (
+    <div className={cn(gridStyles, className)}>
+      {Array.from({ length: count }, (_, index) => (
+        <PostCardSkeleton key={index} />
+      ))}
+    </div>
   );
 }

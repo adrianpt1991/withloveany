@@ -85,6 +85,13 @@
     "home": "Back home",
     "journal": "Read the journal"
   },
+  "Error": {
+    "eyebrow": "Something went wrong",
+    "title": "A small <highlight>hiccup</highlight>",
+    "description": "This page didn't load as it should. It may be a passing problem: try again, or head back home.",
+    "retry": "Try again",
+    "home": "Back home"
+  },
   "Article": {
     "byline": "By Any",
     "readingTime": "{minutes, plural, one {# min read} other {# min read}}",
@@ -107,7 +114,7 @@
     "allRooms": "All rooms",
     "category": "Category",
     "allCategories": "All categories",
-    "apply": "Apply",
+    "loading": "Loading stories…",
     "resultCount": "{count, plural, one {# story} other {# stories}}",
     "emptyTitle": "Nothing here <highlight>yet</highlight>",
     "emptyFiltered": "No stories match these filters. Try another season or room.",
