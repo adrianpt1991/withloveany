@@ -63,5 +63,10 @@
     "authorBio": "Creating a home that feels more like mine, one season at a time.",
     "relatedTitle": "More for <highlight>{season, select, spring {spring} summer {summer} autumn {autumn} winter {winter} other {this season}}</highlight>",
     "relatedTitleAllYear": "More from the <highlight>journal</highlight>"
+  },
+  "Journal": {
+    "metaTitle": "Journal",
+    "title": "The <highlight>journal</highlight>",
+    "intro": "Seasonal styling, room tours and the small details that make a home feel lived in."
   }
 }

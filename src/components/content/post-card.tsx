@@ -6,11 +6,6 @@ import { cn } from "@/lib/utils";
 import { PostLabel } from "./post-label";
 import { PostMeta } from "./post-meta";
 
-// From md the cards sit in a three-column grid with 40 px gaps: a third of the
-// container (1120 px at most) minus the gaps. Below md a regular card is as
-// wide as the container, and a compact one shows a 120 px thumbnail.
-const SIZES_FROM_MD = "(min-width: 1200px) 347px, (min-width: 768px) calc((100vw - 160px) / 3)";
-
 // The title link is the card's only link. Its ::after covers the whole card,
 // so a click anywhere opens the post while the link's accessible name stays
 // the title. The focus ring is drawn on the ::after as well, so keyboard
@@ -23,20 +18,31 @@ const linkStyles = cn(
 
 type PostCardProps = {
   post: LocalizedPost;
+  // How wide the image is at each viewport width, for next/image. Only the
+  // parent knows, because it lays out the cards.
+  sizes: string;
   // Horizontal on mobile (small image beside the text), as in the home and
   // article mockups. Vertical from md, like a regular card.
   compact?: boolean;
   showExcerpt?: boolean;
   // The date and reading time.
   showMeta?: boolean;
+  // 2 when the cards sit right below the page's h1, so no level is skipped.
+  headingLevel?: 2 | 3;
 };
 
 export function PostCard({
   post,
+  sizes,
   compact = false,
   showExcerpt = true,
   showMeta = true,
+  headingLevel = 3,
 }: PostCardProps) {
+  // JSX treats a capitalized variable as a component, so <Heading> renders
+  // the tag it holds: <h2> or <h3>.
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+
   // A compact card on mobile only has room for "Nov 28 · 6 min". Elements
   // hidden with display: none are hidden from screen readers too, so only
   // one of the two versions is ever read.
@@ -68,7 +74,7 @@ export function PostCard({
           src={post.coverImage.src}
           alt=""
           fill
-          sizes={`${SIZES_FROM_MD}, ${compact ? "120px" : "calc(100vw - 40px)"}`}
+          sizes={sizes}
           className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
         />
       </div>
@@ -76,11 +82,11 @@ export function PostCard({
       <div className={cn("mt-5", compact && "mt-0 md:mt-5")}>
         <PostLabel post={post} />
 
-        <h3 className={cn("mt-2 text-2xl", compact && "text-xl md:text-2xl")}>
+        <Heading className={cn("mt-2 text-2xl", compact && "text-xl md:text-2xl")}>
           <Link href={`/journal/${post.slug}`} className={linkStyles}>
             {post.title}
           </Link>
-        </h3>
+        </Heading>
 
         {/* The mobile mockups leave the excerpt out to keep lists short. */}
         {showExcerpt && (
