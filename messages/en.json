@@ -67,6 +67,18 @@
   "Journal": {
     "metaTitle": "Journal",
     "title": "The <highlight>journal</highlight>",
-    "intro": "Seasonal styling, room tours and the small details that make a home feel lived in."
+    "intro": "Seasonal styling, room tours and the small details that make a home feel lived in.",
+    "allSeasons": "All",
+    "seasonFilter": "Season",
+    "room": "Room",
+    "allRooms": "All rooms",
+    "category": "Category",
+    "allCategories": "All categories",
+    "apply": "Apply",
+    "resultCount": "{count, plural, one {# story} other {# stories}}",
+    "emptyTitle": "Nothing here <highlight>yet</highlight>",
+    "emptyFiltered": "No stories match these filters. Try another season or room.",
+    "emptyJournal": "The first stories are on their way.",
+    "clearFilters": "Clear filters"
   }
 }

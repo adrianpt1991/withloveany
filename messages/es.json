@@ -67,6 +67,18 @@
   "Journal": {
     "metaTitle": "Diario",
     "title": "El <highlight>diario</highlight>",
-    "intro": "Decoración de temporada, recorridos por la casa y esos pequeños detalles que hacen que un hogar se sienta vivido."
+    "intro": "Decoración de temporada, recorridos por la casa y esos pequeños detalles que hacen que un hogar se sienta vivido.",
+    "allSeasons": "Todas",
+    "seasonFilter": "Temporada",
+    "room": "Espacio",
+    "allRooms": "Todos los espacios",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "apply": "Aplicar",
+    "resultCount": "{count, plural, one {# artículo} other {# artículos}}",
+    "emptyTitle": "Aquí no hay nada <highlight>aún</highlight>",
+    "emptyFiltered": "Ningún artículo coincide con estos filtros. Prueba con otra temporada u otro espacio.",
+    "emptyJournal": "Los primeros artículos están en camino.",
+    "clearFilters": "Quitar filtros"
   }
 }
