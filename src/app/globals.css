@@ -33,6 +33,8 @@
 }
 
 @layer base {
+  /* Every accent must reach 4.5:1 on ivory and on linen, because small labels
+     and links use it on both backgrounds. */
   :root,
   [data-season="autumn"] {
     --season-accent: #7a2232;
@@ -45,12 +47,12 @@
   }
 
   [data-season="spring"] {
-    --season-accent: #9c5b57;
+    --season-accent: #915551;
     --season-accent-soft: #8e9b84;
   }
 
   [data-season="summer"] {
-    --season-accent: #4f6e85;
+    --season-accent: #4b687e;
     --season-accent-soft: #ede5da;
   }
 

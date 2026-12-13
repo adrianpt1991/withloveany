@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     // Relative URLs in metadata (canonical, hreflang, og:image) are resolved
     // against this origin.
     metadataBase: new URL(siteUrl),
-    // The template applies to the pages below this layout, not to the home
-    // page in this same segment, which gets the default.
+    // Pages that set a title get the template; those that set none, like the
+    // home page, get the default.
     title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
     description: t("description"),
   };

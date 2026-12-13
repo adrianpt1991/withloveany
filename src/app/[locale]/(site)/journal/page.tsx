@@ -3,20 +3,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { PostGrid } from "@/components/content/post-grid";
 import { FilterBar } from "@/components/journal/filter-bar";
 import { JournalEmptyState } from "@/components/journal/journal-empty-state";
+import { JournalHeader } from "@/components/journal/journal-header";
 import { Container } from "@/components/ui/container";
-import { highlight } from "@/components/ui/highlight";
 import { localizedAlternates } from "@/i18n/alternates";
 import { parseJournalFilters } from "@/lib/journal-filters";
 import { getPosts } from "@/lib/posts";
 import { getCategories, getRooms, getSeasons } from "@/lib/taxonomy";
 
 // The filters live in searchParams, which only exist once a request arrives,
-// so they cannot be part of the static prerender. Reading them inside
-// <Suspense> would stream the results, and streamed HTML needs JavaScript to
-// be revealed. This page reads them at the top instead, and `instant = false`
-// allows it to render on every request and block until it is complete: the
-// HTML always carries the filtered posts, with or without JavaScript.
-export const instant = false;
+// so the posts cannot be part of the static prerender. loading.tsx, next to
+// this file, wraps the page in <Suspense>: its skeleton is the prerendered
+// shell, shown at once on a page load or a navigation from another page, and
+// the filtered posts stream in when they are ready. Streamed HTML needs
+// JavaScript to be revealed, so without it the journal shows the skeleton.
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -56,10 +55,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/[locale]
   return (
     <main className="pt-12 pb-20 md:pt-20 md:pb-28">
       <Container>
-        <header className="mx-auto max-w-160 text-center">
-          <h1 className="text-[2.625rem] md:text-6xl">{t.rich("title", { highlight })}</h1>
-          <p className="mt-5 text-lg md:text-xl">{t("intro")}</p>
-        </header>
+        <JournalHeader />
 
         <FilterBar
           filters={filters}

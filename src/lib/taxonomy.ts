@@ -2,7 +2,12 @@ import "server-only";
 import type { Locale } from "next-intl";
 import { categories, rooms, seasons } from "@/content/sample/taxonomy";
 import { routing } from "@/i18n/routing";
-import type { LocalizedSeason, LocalizedTerm, TaxonomyTerm } from "@/lib/content/types";
+import type {
+  LocalizedRoom,
+  LocalizedSeason,
+  LocalizedTerm,
+  TaxonomyTerm,
+} from "@/lib/content/types";
 
 // Phase 1 reads the sample data. In phase 2 these functions query Postgres
 // and keep the same signatures.
@@ -21,8 +26,8 @@ export async function getSeasons(locale: Locale): Promise<LocalizedSeason[]> {
   return seasons.map((season) => localizeTerm(season, locale));
 }
 
-export async function getRooms(locale: Locale): Promise<LocalizedTerm[]> {
-  return rooms.map((room) => localizeTerm(room, locale));
+export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
+  return rooms.map((room) => ({ ...localizeTerm(room, locale), coverImage: room.coverImage }));
 }
 
 export async function getCategories(locale: Locale): Promise<LocalizedTerm[]> {

@@ -30,7 +30,12 @@ Screens: home, article and journal, each for desktop (1440 px) and mobile (390 p
 | Espresso   | #2F2924 | Text, primary buttons                  |
 | Cocoa      | #4A3B32 | Dark sections: video block, footer     |
 
-Seasonal accent: Autumn #7A2232 · Winter #2F4A3A · Spring #9C5B57 · Summer #4F6E85.
+Seasonal accent: Autumn #7A2232 · Winter #2F4A3A · Spring #915551 · Summer #4B687E.
+
+- Small text in the accent color must reach 4.5:1 on ivory and on linen. Spring
+  (#9C5B57) and summer (#4F6E85) were darkened slightly for this in step 1.32.
+- Form fields (inputs, selects) use a `stone/70` border, which reaches 3:1
+  against ivory. Brass stays for hairlines and dividers.
 
 ## Layout
 

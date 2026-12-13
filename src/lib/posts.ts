@@ -40,6 +40,18 @@ export async function getPosts({
   return result.slice(0, limit);
 }
 
+// How many published posts in `locale` each room has, keyed by room key.
+// Rooms without posts are left out. In phase 2 this is one GROUP BY query.
+export async function getPostCountsByRoom(locale: Locale): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const post of await getPosts({ locale })) {
+    for (const room of post.rooms) {
+      counts[room.key] = (counts[room.key] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
 export async function getPostBySlug(locale: Locale, slug: string): Promise<LocalizedPost | null> {
   const post = posts.find((item) => isPublished(item) && item.translations[locale]?.slug === slug);
   return post ? localizePost(post, locale) : null;

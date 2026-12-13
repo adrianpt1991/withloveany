@@ -2,13 +2,52 @@
   "Metadata": {
     "description": "Home interiors inspired by the seasons."
   },
-  "ComingSoon": {
-    "eyebrow": "Coming soon",
-    "byline": "by Any",
-    "tagline": "Home interiors<br></br>inspired by the seasons",
-    "intro": "A journal of seasonal decor and quiet, lived-in interiors is on its way.",
-    "youtube": "Watch on YouTube",
-    "signature": "With love, Any"
+  "Home": {
+    "hero": {
+      "spring": {
+        "eyebrow": "Spring {year} · The seasonal edit",
+        "title": "The <highlight>spring</highlight> edit",
+        "intro": "Fresh linen, blossom branches and open windows: light, simple ways to let a home breathe again.",
+        "cta": "Read the edit"
+      },
+      "summer": {
+        "eyebrow": "Summer {year} · The seasonal edit",
+        "title": "The <highlight>summer</highlight> edit",
+        "intro": "Sun-washed linen, wild flowers and long evenings: easy, airy ideas for a home that slows down with the season.",
+        "cta": "Read the edit"
+      },
+      "autumn": {
+        "eyebrow": "Autumn {year} · The seasonal edit",
+        "title": "The <highlight>autumn</highlight> edit",
+        "intro": "Burgundy velvet, dried hydrangeas and candlelight: how I layer warmth into a calm, neutral home as the days get shorter.",
+        "cta": "Read the edit"
+      },
+      "winter": {
+        "eyebrow": "Winter {year} · The seasonal edit",
+        "title": "The <highlight>winter</highlight> edit",
+        "intro": "Wool throws, evergreen branches and warm lamplight: slow, cosy ideas for the longest nights of the year.",
+        "cta": "Read the edit"
+      }
+    },
+    "latestTitle": "Latest from the <highlight>journal</highlight>",
+    "viewAll": "View all",
+    "rooms": {
+      "title": "Explore by <highlight>room</highlight>"
+    },
+    "video": {
+      "eyebrow": "From the channel",
+      "title": "Room tours and <highlight>seasonal</highlight> styling",
+      "intro": "Every new video comes with a written edit here: the pieces, the details and the little decisions behind each room.",
+      "cta": "Watch on YouTube"
+    },
+    "newsletter": {
+      "title": "Letters from <highlight>home</highlight>",
+      "intro": "A seasonal letter in your inbox: new articles, the pieces I'm loving and small ideas for your home.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "subscribe": "Subscribe",
+      "comingSoon": "Sign-ups open soon."
+    }
   },
   "Header": {
     "mainNav": "Main",
@@ -46,6 +85,13 @@
     "home": "Back home",
     "journal": "Read the journal"
   },
+  "Error": {
+    "eyebrow": "Something went wrong",
+    "title": "A small <highlight>hiccup</highlight>",
+    "description": "This page didn't load as it should. It may be a passing problem: try again, or head back home.",
+    "retry": "Try again",
+    "home": "Back home"
+  },
   "Article": {
     "byline": "By Any",
     "readingTime": "{minutes, plural, one {# min read} other {# min read}}",
@@ -68,12 +114,17 @@
     "allRooms": "All rooms",
     "category": "Category",
     "allCategories": "All categories",
-    "apply": "Apply",
+    "loading": "Loading stories…",
     "resultCount": "{count, plural, one {# story} other {# stories}}",
     "emptyTitle": "Nothing here <highlight>yet</highlight>",
     "emptyFiltered": "No stories match these filters. Try another season or room.",
     "emptyJournal": "The first stories are on their way.",
     "clearFilters": "Clear filters"
+  },
+  "Rooms": {
+    "metaTitle": "Rooms",
+    "title": "Explore by <highlight>room</highlight>",
+    "intro": "Pick a room to find every story about it: ideas, details and seasonal touches for each corner of the home."
   },
   "Listing": {
     "season": "Season",
@@ -82,5 +133,17 @@
     "seasonDescription": "{name}: seasonal styling, decor ideas and stories from the journal.",
     "roomDescription": "{name}: decor ideas and stories from the journal.",
     "categoryDescription": "{name}: stories and ideas from the journal."
+  },
+  "About": {
+    "metaTitle": "About",
+    "metaDescription": "About Any and Withlove: a journal of seasonal decor and calm, lived-in interiors.",
+    "eyebrow": "About",
+    "title": "Hi, I'm <script>Any</script>",
+    "p1": "Welcome to my home, and to my little corner of the internet.",
+    "p2": "This journal is where I share the process of creating a home that feels more and more like mine: timeless interiors, pieces with character, organization and seasonal styling. Here you'll find the details that don't fit in a video: the pieces, the small decisions and the ideas behind each room.",
+    "p3": "If you also love spaces inspired by the seasons, and watching a home evolve over time, you're very welcome here.",
+    "cta": "Join <link>Letters from home</link> and let's live every season together.",
+    "portraitAlt": "Any in her kitchen, holding a scalloped cup and saucer, next to a white vase of burgundy hydrangeas.",
+    "follow": "Follow along"
   }
 }

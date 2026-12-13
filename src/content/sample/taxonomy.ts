@@ -38,6 +38,7 @@ export const seasons: SeasonTerm[] = [
 export const rooms: Room[] = [
   {
     key: "living-room",
+    coverImage: { src: "/images/sample/coffee-table-candles.jpg", width: 2000, height: 1131 },
     translations: {
       en: { name: "Living room", slug: "living-room" },
       es: { name: "Salón", slug: "salon" },
@@ -45,6 +46,7 @@ export const rooms: Room[] = [
   },
   {
     key: "kitchen",
+    coverImage: { src: "/images/sample/kitchen-corner.jpg", width: 1264, height: 1568 },
     translations: {
       en: { name: "Kitchen", slug: "kitchen" },
       es: { name: "Cocina", slug: "cocina" },
@@ -52,13 +54,16 @@ export const rooms: Room[] = [
   },
   {
     key: "dining",
+    coverImage: { src: "/images/sample/autumn-table-detail.jpg", width: 2000, height: 1248 },
     translations: {
       en: { name: "Dining", slug: "dining" },
       es: { name: "Comedor", slug: "comedor" },
     },
   },
   {
+    // No sample photo of a bedroom yet.
     key: "bedroom",
+    coverImage: null,
     translations: {
       en: { name: "Bedroom", slug: "bedroom" },
       es: { name: "Dormitorio", slug: "dormitorio" },
@@ -66,13 +71,16 @@ export const rooms: Room[] = [
   },
   {
     key: "entryway",
+    coverImage: { src: "/images/sample/side-table-lamp.jpg", width: 964, height: 1672 },
     translations: {
       en: { name: "Entryway", slug: "entryway" },
       es: { name: "Recibidor", slug: "recibidor" },
     },
   },
   {
+    // No sample photo of an outdoor space yet.
     key: "outdoor",
+    coverImage: null,
     translations: {
       en: { name: "Outdoor", slug: "outdoor" },
       es: { name: "Exterior", slug: "exterior" },

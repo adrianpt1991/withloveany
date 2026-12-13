@@ -2,13 +2,52 @@
   "Metadata": {
     "description": "Interiores inspirados en las estaciones."
   },
-  "ComingSoon": {
-    "eyebrow": "Muy pronto",
-    "byline": "by Any",
-    "tagline": "Interiores<br></br>inspirados en las estaciones",
-    "intro": "Muy pronto, un diario de decoración de temporada e interiores tranquilos y vividos.",
-    "youtube": "Ver en YouTube",
-    "signature": "With love, Any"
+  "Home": {
+    "hero": {
+      "spring": {
+        "eyebrow": "Primavera {year} · La edición de temporada",
+        "title": "La edición de <highlight>primavera</highlight>",
+        "intro": "Lino fresco, ramas en flor y ventanas abiertas: maneras sencillas y luminosas de que la casa vuelva a respirar.",
+        "cta": "Leer la edición"
+      },
+      "summer": {
+        "eyebrow": "Verano {year} · La edición de temporada",
+        "title": "La edición de <highlight>verano</highlight>",
+        "intro": "Lino lavado por el sol, flores silvestres y tardes largas: ideas fáciles y ligeras para una casa que baja el ritmo con la estación.",
+        "cta": "Leer la edición"
+      },
+      "autumn": {
+        "eyebrow": "Otoño {year} · La edición de temporada",
+        "title": "La edición de <highlight>otoño</highlight>",
+        "intro": "Terciopelo burdeos, hortensias secas y luz de velas: cómo añado calidez a un hogar tranquilo y neutro cuando los días se acortan.",
+        "cta": "Leer la edición"
+      },
+      "winter": {
+        "eyebrow": "Invierno {year} · La edición de temporada",
+        "title": "La edición de <highlight>invierno</highlight>",
+        "intro": "Mantas de lana, ramas de hoja perenne y la luz cálida de una lámpara: ideas lentas y acogedoras para las noches más largas del año.",
+        "cta": "Leer la edición"
+      }
+    },
+    "latestTitle": "Lo último del <highlight>diario</highlight>",
+    "viewAll": "Ver todo",
+    "rooms": {
+      "title": "Explora por <highlight>espacio</highlight>"
+    },
+    "video": {
+      "eyebrow": "Desde el canal",
+      "title": "Recorridos por casa y decoración de <highlight>temporada</highlight>",
+      "intro": "Cada vídeo nuevo llega con su edición escrita aquí: las piezas, los detalles y las pequeñas decisiones detrás de cada espacio.",
+      "cta": "Ver en YouTube"
+    },
+    "newsletter": {
+      "title": "Cartas desde <highlight>casa</highlight>",
+      "intro": "Una carta de temporada en tu correo: artículos nuevos, las piezas que me están encantando y pequeñas ideas para tu casa.",
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "subscribe": "Suscribirme",
+      "comingSoon": "Las suscripciones abren muy pronto."
+    }
   },
   "Header": {
     "mainNav": "Principal",
@@ -46,6 +85,13 @@
     "home": "Volver al inicio",
     "journal": "Leer el diario"
   },
+  "Error": {
+    "eyebrow": "Algo ha fallado",
+    "title": "Un pequeño <highlight>tropiezo</highlight>",
+    "description": "Esta página no se ha cargado como debería. Puede ser algo pasajero: vuelve a intentarlo o regresa al inicio.",
+    "retry": "Volver a intentar",
+    "home": "Volver al inicio"
+  },
   "Article": {
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
@@ -68,12 +114,17 @@
     "allRooms": "Todos los espacios",
     "category": "Categoría",
     "allCategories": "Todas las categorías",
-    "apply": "Aplicar",
+    "loading": "Cargando artículos…",
     "resultCount": "{count, plural, one {# artículo} other {# artículos}}",
     "emptyTitle": "Aquí no hay nada <highlight>aún</highlight>",
     "emptyFiltered": "Ningún artículo coincide con estos filtros. Prueba con otra temporada u otro espacio.",
     "emptyJournal": "Los primeros artículos están en camino.",
     "clearFilters": "Quitar filtros"
+  },
+  "Rooms": {
+    "metaTitle": "Espacios",
+    "title": "Explora por <highlight>espacio</highlight>",
+    "intro": "Elige un espacio y encontrarás todos sus artículos: ideas, detalles y toques de temporada para cada rincón de la casa."
   },
   "Listing": {
     "season": "Temporada",
@@ -82,5 +133,17 @@
     "seasonDescription": "{name}: decoración de temporada, ideas y artículos del diario.",
     "roomDescription": "{name}: ideas de decoración y artículos del diario.",
     "categoryDescription": "{name}: artículos e ideas del diario."
+  },
+  "About": {
+    "metaTitle": "Sobre mí",
+    "metaDescription": "Sobre Any y Withlove: un diario de decoración de temporada e interiores tranquilos y vividos.",
+    "eyebrow": "Sobre mí",
+    "title": "Hola, soy <script>Any</script>",
+    "p1": "Te doy la bienvenida a mi hogar y a este pequeño rincón de internet.",
+    "p2": "En este diario comparto el proceso de crear un hogar que se sienta cada vez más mío: interiores atemporales, piezas con carácter, organización y decoración de temporada. Aquí encontrarás los detalles que no caben en un vídeo: las piezas, las pequeñas decisiones y las ideas detrás de cada espacio.",
+    "p3": "Si a ti también te enamoran los espacios inspirados en las estaciones y ver cómo un hogar evoluciona con el tiempo, este es tu lugar.",
+    "cta": "Únete a <link>Cartas desde casa</link> y acompáñame en cada temporada.",
+    "portraitAlt": "Any en su cocina, con una taza de cerámica ondulada y su plato en las manos, junto a un jarrón blanco con hortensias burdeos.",
+    "follow": "Sígueme"
   }
 }

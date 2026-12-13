@@ -6,7 +6,11 @@ import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { getNavItems } from "./nav-items";
 
-const linkStyles = eyebrowStyles("inherit", "text-espresso transition-colors hover:text-accent");
+// min-h-11 gives each link a 44 px touch area without changing how it looks.
+const linkStyles = eyebrowStyles(
+  "inherit",
+  "inline-flex min-h-11 items-center text-espresso transition-colors hover:text-accent",
+);
 
 export async function SiteHeader() {
   const t = await getTranslations("Header");
