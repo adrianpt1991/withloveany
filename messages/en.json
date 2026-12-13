@@ -121,6 +121,11 @@
     "emptyJournal": "The first stories are on their way.",
     "clearFilters": "Clear filters"
   },
+  "Rooms": {
+    "metaTitle": "Rooms",
+    "title": "Explore by <highlight>room</highlight>",
+    "intro": "Pick a room to find every story about it: ideas, details and seasonal touches for each corner of the home."
+  },
   "Listing": {
     "season": "Season",
     "room": "Room",

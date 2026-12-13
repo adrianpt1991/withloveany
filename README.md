@@ -17,6 +17,7 @@ The public site is built and runs on sample content (six articles in `src/conten
   - rich text with headings, lists, links, images, pull quotes, rules and a drop cap;
   - YouTube videos that load the player only when the reader presses play;
   - an author box with Any's signature, and related stories.
+- **Rooms** (`/rooms`): every room with its photo and number of stories.
 - **Season, room and category pages** (`/seasons/[slug]`, `/rooms/[slug]`, `/categories/[slug]`): the stories for each term. Season pages take on that season's accent color.
 - **About** (`/about`): Any's story, portrait and social links.
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.

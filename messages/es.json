@@ -121,6 +121,11 @@
     "emptyJournal": "Los primeros artículos están en camino.",
     "clearFilters": "Quitar filtros"
   },
+  "Rooms": {
+    "metaTitle": "Espacios",
+    "title": "Explora por <highlight>espacio</highlight>",
+    "intro": "Elige un espacio y encontrarás todos sus artículos: ideas, detalles y toques de temporada para cada rincón de la casa."
+  },
   "Listing": {
     "season": "Temporada",
     "room": "Espacio",

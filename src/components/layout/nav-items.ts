@@ -19,8 +19,7 @@ export async function getNavItems(locale: Locale): Promise<NavItem[]> {
   return [
     { label: "journal", href: "/journal" },
     { label: "seasons", href: activeSeason ? `/seasons/${activeSeason.slug}` : "/journal" },
-    // There is no rooms index page yet.
-    { label: "rooms", href: "/journal" },
+    { label: "rooms", href: "/rooms" },
     { label: "about", href: "/about" },
   ];
 }
