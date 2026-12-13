@@ -121,5 +121,17 @@
     "seasonDescription": "{name}: seasonal styling, decor ideas and stories from the journal.",
     "roomDescription": "{name}: decor ideas and stories from the journal.",
     "categoryDescription": "{name}: stories and ideas from the journal."
+  },
+  "About": {
+    "metaTitle": "About",
+    "metaDescription": "About Any and Withlove: a journal of seasonal decor and calm, lived-in interiors.",
+    "eyebrow": "About",
+    "title": "Hi, I'm <script>Any</script>",
+    "p1": "Welcome to my home, and to my little corner of the internet.",
+    "p2": "This journal is where I share the process of creating a home that feels more and more like mine: timeless interiors, pieces with character, organization and seasonal styling. Here you'll find the details that don't fit in a video: the pieces, the small decisions and the ideas behind each room.",
+    "p3": "If you also love spaces inspired by the seasons, and watching a home evolve over time, you're very welcome here.",
+    "cta": "Join <link>Letters from home</link> and let's live every season together.",
+    "portraitAlt": "Any in her kitchen, holding a scalloped cup and saucer, next to a white vase of burgundy hydrangeas.",
+    "follow": "Follow along"
   }
 }
