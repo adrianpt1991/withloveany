@@ -1,15 +1,11 @@
 import { useLocale, useTranslations } from "next-intl";
 import { buttonStyles } from "@/components/ui/button";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
-import { SEASONS, type Season } from "@/config/site";
 import { getPathname, Link } from "@/i18n/navigation";
-import type { LocalizedTerm } from "@/lib/content/types";
+import type { LocalizedSeason, LocalizedTerm } from "@/lib/content/types";
 import { journalQuery, type JournalFilters } from "@/lib/journal-filters";
 import { cn } from "@/lib/utils";
 import { FilterSelect } from "./filter-select";
-
-// "All" (no season) followed by every season, in calendar order.
-const SEASON_PILLS: (Season | undefined)[] = [undefined, ...SEASONS];
 
 function pillStyles(isActive: boolean) {
   return eyebrowStyles(
@@ -29,6 +25,8 @@ function toOption(term: LocalizedTerm) {
 
 type FilterBarProps = {
   filters: JournalFilters;
+  // In calendar order, after the "All" pill.
+  seasons: LocalizedSeason[];
   rooms: LocalizedTerm[];
   categories: LocalizedTerm[];
   className?: string;
@@ -41,10 +39,15 @@ type FilterBarProps = {
 // From md, the pills and the selects share one row when they fit, as in the
 // desktop mockup. When they don't (tablets, Spanish names), the selects move
 // to a second row together, so room and category always stay side by side.
-export function FilterBar({ filters, rooms, categories, className }: FilterBarProps) {
+export function FilterBar({ filters, seasons, rooms, categories, className }: FilterBarProps) {
   const t = useTranslations("Journal");
-  const tSeasons = useTranslations("Seasons");
   const locale = useLocale();
+
+  // "All" (no season) first, then every season.
+  const pills = [
+    { season: undefined, label: t("allSeasons") },
+    ...seasons.map((season) => ({ season: season.key, label: season.name })),
+  ];
 
   return (
     <div
@@ -61,7 +64,7 @@ export function FilterBar({ filters, rooms, categories, className }: FilterBarPr
         className="-mx-5 -my-2 overflow-x-auto px-5 py-2 md:m-0 md:overflow-visible md:p-0"
       >
         <ul className="flex gap-2.5">
-          {SEASON_PILLS.map((season) => {
+          {pills.map(({ season, label }) => {
             const isActive = season === filters.season;
 
             return (
@@ -73,7 +76,7 @@ export function FilterBar({ filters, rooms, categories, className }: FilterBarPr
                   scroll={false}
                   className={pillStyles(isActive)}
                 >
-                  {season ? tSeasons(season) : t("allSeasons")}
+                  {label}
                 </Link>
               </li>
             );

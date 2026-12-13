@@ -25,7 +25,7 @@ export async function RelatedPosts({ post, locale }: { post: LocalizedPost; loca
       <Container>
         <h2 id={TITLE_ID} className="text-center text-[2rem] md:text-4xl">
           {post.season
-            ? t.rich("relatedTitle", { season: post.season, highlight })
+            ? t.rich("relatedTitle", { season: post.season.key, highlight })
             : t.rich("relatedTitleAllYear", { highlight })}
         </h2>
 

@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import type { Locale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PostGrid } from "@/components/content/post-grid";
 import { FilterBar } from "@/components/journal/filter-bar";
 import { JournalEmptyState } from "@/components/journal/journal-empty-state";
 import { Container } from "@/components/ui/container";
 import { highlight } from "@/components/ui/highlight";
-import { getPathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { localizedAlternates } from "@/i18n/alternates";
 import { parseJournalFilters } from "@/lib/journal-filters";
 import { getPosts } from "@/lib/posts";
-import { getCategories, getRooms } from "@/lib/taxonomy";
+import { getCategories, getRooms, getSeasons } from "@/lib/taxonomy";
 
 // The filters live in searchParams, which only exist once a request arrives,
 // so they cannot be part of the static prerender. Reading them inside
@@ -19,11 +17,6 @@ import { getCategories, getRooms } from "@/lib/taxonomy";
 // allows it to render on every request and block until it is complete: the
 // HTML always carries the filtered posts, with or without JavaScript.
 export const instant = false;
-
-// /journal in English and /es/journal in Spanish.
-function journalPath(locale: Locale) {
-  return getPathname({ locale, href: "/journal" });
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -34,22 +27,18 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("intro"),
     // The canonical URL has no query string, so any filtered view of the
     // journal points search engines to the full listing.
-    alternates: {
-      canonical: journalPath(locale),
-      languages: {
-        ...Object.fromEntries(
-          routing.locales.map((otherLocale) => [otherLocale, journalPath(otherLocale)]),
-        ),
-        "x-default": journalPath(routing.defaultLocale),
-      },
-    },
+    alternates: localizedAlternates(locale, () => "/journal"),
   };
 }
 
 export default async function JournalPage({ searchParams }: PageProps<"/[locale]/journal">) {
   const locale = await getLocale();
   const t = await getTranslations("Journal");
-  const [rooms, categories] = await Promise.all([getRooms(locale), getCategories(locale)]);
+  const [seasons, rooms, categories] = await Promise.all([
+    getSeasons(locale),
+    getRooms(locale),
+    getCategories(locale),
+  ]);
 
   const filters = parseJournalFilters(await searchParams, {
     roomKeys: rooms.map((room) => room.key),
@@ -74,6 +63,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/[locale]
 
         <FilterBar
           filters={filters}
+          seasons={seasons}
           rooms={rooms}
           categories={categories}
           className="mt-10 md:mt-14"

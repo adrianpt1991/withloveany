@@ -84,8 +84,8 @@ export type RichTextDoc = {
   content: BlockNode[];
 };
 
-// Taxonomy: rooms, categories and tags are data, editable from /studio.
-// Each term has a stable key plus a name and a slug per locale.
+// Taxonomy: seasons, rooms, categories and tags are data, editable from
+// /studio. Each term has a stable key plus a name and a slug per locale.
 
 export type TermTranslation = {
   name: string;
@@ -97,6 +97,9 @@ export type TaxonomyTerm = {
   translations: Record<Locale, TermTranslation>;
 };
 
+// The season keys are fixed, because the code depends on them: each one has
+// its own accent color in globals.css. Their names and slugs are data.
+export type SeasonTerm = TaxonomyTerm & { key: Season };
 export type Room = TaxonomyTerm;
 export type Category = TaxonomyTerm;
 export type Tag = TaxonomyTerm;
@@ -106,6 +109,8 @@ export type LocalizedTerm = {
   name: string;
   slug: string;
 };
+
+export type LocalizedSeason = LocalizedTerm & { key: Season };
 
 // Posts: shared fields on Post, per-locale fields on PostTranslation.
 
@@ -140,7 +145,8 @@ export type Post = {
 export type LocalizedPost = {
   id: string;
   type: Post["type"];
-  season: Season | null;
+  // null means the post belongs to all year.
+  season: LocalizedSeason | null;
   publishedAt: string;
   coverImage: ImageFile & { alt: string };
   title: string;

@@ -95,8 +95,12 @@
     color: var(--color-espresso);
   }
 
+  /* --season-accent, not --color-accent: --color-accent is declared on :root,
+     so its value is resolved there once (the active season) and inherited as
+     is. --season-accent is redefined by any [data-season] container, like
+     the season pages, so the ring follows the season of the page. */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--season-accent);
     outline-offset: 3px;
   }
 }

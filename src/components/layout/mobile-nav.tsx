@@ -7,7 +7,9 @@ import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
-import { navItems } from "./nav-items";
+// Only the type: `import type` is erased when compiling, so the server-only
+// module never reaches the browser.
+import type { NavItem } from "./nav-items";
 
 const MENU_ID = "mobile-menu";
 
@@ -19,7 +21,7 @@ const secondaryLinkStyles = eyebrowStyles(
   "text-espresso transition-colors hover:text-accent",
 );
 
-export function MobileNav() {
+export function MobileNav({ items }: { items: NavItem[] }) {
   const t = useTranslations("Header");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -131,7 +133,7 @@ export function MobileNav() {
         <Container className="py-8">
           <nav aria-label={t("mainNav")}>
             <ul className="divide-y divide-sand">
-              {navItems.map((item, index) => (
+              {items.map((item, index) => (
                 <li key={item.label}>
                   <Link
                     ref={index === 0 ? firstLinkRef : undefined}

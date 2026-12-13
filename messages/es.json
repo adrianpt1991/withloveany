@@ -46,12 +46,6 @@
     "home": "Volver al inicio",
     "journal": "Leer el diario"
   },
-  "Seasons": {
-    "spring": "Primavera",
-    "summer": "Verano",
-    "autumn": "Otoño",
-    "winter": "Invierno y fiestas"
-  },
   "Article": {
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",
@@ -80,5 +74,13 @@
     "emptyFiltered": "Ningún artículo coincide con estos filtros. Prueba con otra temporada u otro espacio.",
     "emptyJournal": "Los primeros artículos están en camino.",
     "clearFilters": "Quitar filtros"
+  },
+  "Listing": {
+    "season": "Temporada",
+    "room": "Espacio",
+    "category": "Categoría",
+    "seasonDescription": "{name}: decoración de temporada, ideas y artículos del diario.",
+    "roomDescription": "{name}: ideas de decoración y artículos del diario.",
+    "categoryDescription": "{name}: artículos e ideas del diario."
   }
 }
