@@ -1,5 +1,6 @@
 import { integer, pgTable, primaryKey, text, unique } from "drizzle-orm/pg-core";
 import { localeEnum, seasonKeyEnum } from "./enums";
+import { media } from "./media";
 
 // Taxonomy terms: seasons, rooms, categories and tags. Each term has a stable
 // `key`, used by the code, and a name and a slug per locale in its
@@ -30,6 +31,9 @@ export const seasonTranslations = pgTable(
 export const rooms = pgTable("rooms", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   key: text("key").notNull().unique(),
+  // The room's tile on the home page. null shows an empty frame, and deleting
+  // the image brings that frame back.
+  coverMediaId: integer("cover_media_id").references(() => media.id, { onDelete: "set null" }),
 });
 
 export const roomTranslations = pgTable(

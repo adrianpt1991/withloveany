@@ -1,0 +1,120 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+import type { RichTextDoc } from "@/lib/content/types";
+import { localeEnum, postStatusEnum, postTypeEnum } from "./enums";
+import { media } from "./media";
+import { categories, rooms, seasons, tags } from "./taxonomy";
+
+// Shared fields of a post. A uuid, unlike the taxonomy's integer ids, because
+// posts appear in URLs and APIs (/studio/posts/[id], reactions, bookmarks).
+//
+// A draft may be incomplete; anything else must have a cover and a category,
+// and a date for its status. The CHECK constraints guarantee it, so code that
+// reads published posts can rely on those fields.
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    type: postTypeEnum("type").notNull().default("article"),
+    status: postStatusEnum("status").notNull().default("draft"),
+    coverMediaId: integer("cover_media_id").references(() => media.id, { onDelete: "restrict" }),
+    // null means the post belongs to all year.
+    seasonId: integer("season_id").references(() => seasons.id, { onDelete: "restrict" }),
+    categoryId: integer("category_id").references(() => categories.id, { onDelete: "restrict" }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // Set by Drizzle on every update made through it, not by a database trigger.
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    check(
+      "posts_complete_unless_draft",
+      sql`${t.status} = 'draft' or (${t.coverMediaId} is not null and ${t.categoryId} is not null)`,
+    ),
+    check(
+      "posts_published_at_set",
+      sql`${t.status} <> 'published' or ${t.publishedAt} is not null`,
+    ),
+    check(
+      "posts_scheduled_at_set",
+      sql`${t.status} <> 'scheduled' or ${t.scheduledAt} is not null`,
+    ),
+    // The main listing: published posts, newest first.
+    index("posts_status_published_at_idx").on(t.status, t.publishedAt),
+  ],
+);
+
+// Per-locale fields: one row per post and locale, and a slug is unique within
+// its locale.
+export const postTranslations = pgTable(
+  "post_translations",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    locale: localeEnum("locale").notNull(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull(),
+    excerpt: text("excerpt").notNull(),
+    // Tiptap's JSON document. $type only types it in TypeScript: to Postgres it
+    // is any JSON.
+    content: jsonb("content").$type<RichTextDoc>().notNull(),
+    seoTitle: text("seo_title"),
+    seoDescription: text("seo_description"),
+    // Minutes, computed with readingTime() whenever the content is saved.
+    readingTime: integer("reading_time").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.locale] }), unique().on(t.locale, t.slug)],
+);
+
+// Many-to-many links. `position` keeps the order the editor chose: the first
+// room labels the post on its card.
+//
+// The primary key starts with post_id, so it serves "the rooms of a post". The
+// extra index serves "the posts in a room".
+export const postRooms = pgTable(
+  "post_rooms",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    roomId: integer("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "restrict" }),
+    position: smallint("position").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.roomId] }),
+    index("post_rooms_room_id_idx").on(t.roomId),
+  ],
+);
+
+export const postTags = pgTable(
+  "post_tags",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    tagId: integer("tag_id")
+      .notNull()
+      .references(() => tags.id, { onDelete: "restrict" }),
+    position: smallint("position").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.tagId] }), index("post_tags_tag_id_idx").on(t.tagId)],
+);
