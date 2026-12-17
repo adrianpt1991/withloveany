@@ -1,6 +1,4 @@
-// Relative import: drizzle-kit loads this file outside Next.js, without the
-// "@/" path alias.
-import { getNeonDevEndpointId } from "../lib/env";
+import { getNeonDevEndpointId } from "@/lib/env";
 
 // Stops a script that writes to the database (migrations, Drizzle Studio, the
 // seed) unless the connection string points to the Neon "development" branch.
