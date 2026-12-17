@@ -26,8 +26,17 @@ export function getDatabaseUrlUnpooled(): string {
   return readUrl("DATABASE_URL_UNPOOLED", ["postgres:", "postgresql:"]);
 }
 
-// Returns the value unchanged once it parses as a URL with an allowed protocol.
-function readUrl(name: string, allowedProtocols: string[]): string {
+// Compute endpoint of the Neon "development" branch, e.g. "ep-cool-rain-123456".
+// Only local scripts read it, to refuse to write to any other database.
+export function getNeonDevEndpointId(): string {
+  const value = readRequired("NEON_DEV_ENDPOINT_ID");
+  if (!/^ep-[a-z0-9-]+$/.test(value)) {
+    throw new Error('Environment variable NEON_DEV_ENDPOINT_ID must look like "ep-…".');
+  }
+  return value;
+}
+
+function readRequired(name: string): string {
   const value = process.env[name];
   if (!value) {
     throw new Error(
@@ -35,6 +44,12 @@ function readUrl(name: string, allowedProtocols: string[]): string {
         "(on Vercel: Project Settings → Environment Variables).",
     );
   }
+  return value;
+}
+
+// Returns the value unchanged once it parses as a URL with an allowed protocol.
+function readUrl(name: string, allowedProtocols: string[]): string {
+  const value = readRequired(name);
 
   let url: URL;
   try {
