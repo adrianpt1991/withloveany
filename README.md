@@ -6,7 +6,7 @@ Live site: https://withloveany.vercel.app
 
 ## What works today
 
-The public site is built and runs on sample content (six articles in `src/content/sample/`). There is no database yet.
+The public site is built and reads its content from Postgres: six sample articles and their taxonomy, loaded with `pnpm db:seed` (see Database).
 
 **Pages**
 
@@ -46,7 +46,7 @@ The header and footer already link to Sign in, Privacy and Terms; those pages co
 
 ## What comes next
 
-- A Postgres database (Neon, with Drizzle ORM) that replaces the sample content, and Google sign-in with Better Auth.
+- Google sign-in with Better Auth.
 - `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
@@ -57,7 +57,9 @@ The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. Th
 - Next.js 16 (App Router, Cache Components), React 19 and TypeScript in strict mode
 - Tailwind CSS v4, with the brand tokens in `src/app/globals.css`
 - next-intl for translations and localized routes
+- Postgres on Neon, with Drizzle ORM
 - ESLint and Prettier
+- Vitest for unit tests
 - Hosted on Vercel
 
 ## Getting started
@@ -66,13 +68,15 @@ You need Node.js 24 and pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local
+cp .env.example .env.local   # then fill in the Neon variables (see Database)
+pnpm db:migrate              # create the tables
+pnpm db:seed                 # load the sample content
 pnpm dev
 ```
 
 Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 
-`SITE_URL` in `.env.local` is required: metadata uses it to build absolute URLs, and the build fails without it.
+`.env.example` explains each variable. `SITE_URL` is required: metadata uses it to build absolute URLs, and the build fails without it. The build also reads the database, to prerender the pages.
 
 ## Scripts
 
@@ -85,6 +89,68 @@ Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 | `pnpm typecheck`    | Check TypeScript types             |
 | `pnpm format`       | Format every file with Prettier    |
 | `pnpm format:check` | Check formatting without rewriting |
+| `pnpm test`         | Run the unit tests once            |
+| `pnpm test:watch`   | Run the unit tests on every change |
+| `pnpm db:*`         | Database commands, see Database    |
+
+## Database
+
+Postgres on Neon, through Drizzle ORM. The schema lives in `src/db/schema/`; the migrations drizzle-kit generates from it live in `drizzle/` and are committed with the code.
+
+### Branches
+
+| Neon branch            | Used by                                  | Connection strings                                              |
+| ---------------------- | ---------------------------------------- | --------------------------------------------------------------- |
+| `development`          | Local development and the `db:*` scripts | `.env.local`                                                    |
+| `main`                 | Production                               | Set on Vercel by the Neon integration                           |
+| `preview/<git-branch>` | Preview deployments of that Git branch   | Created from `main` by the integration, injected at deploy time |
+
+The `db:*` scripts refuse to run against any endpoint other than `NEON_DEV_ENDPOINT_ID` (`src/db/guard.ts`).
+
+- **To work against another branch**, put its two URLs (Neon console → Connect) in `.env.local` and its endpoint ID in `NEON_DEV_ENDPOINT_ID`.
+- **To run one command against a branch on purpose**, such as production, without touching `.env.local`: paste its direct URL when asked. It is not shown and does not reach your shell history.
+
+  ```bash
+  printf 'Direct URL: '; read -rs URL; echo
+  ALLOW_NON_DEV_DATABASE=true DATABASE_URL_UNPOOLED="$URL" pnpm db:migrate
+  ```
+
+- Do not run `vercel env pull` into `.env.local`: it would replace the development URLs.
+
+### Commands
+
+| Command                            | Description                                              |
+| ---------------------------------- | -------------------------------------------------------- |
+| `pnpm db:generate --name=<change>` | Generate a migration from the schema changes             |
+| `pnpm db:migrate`                  | Apply pending migrations                                 |
+| `pnpm db:studio`                   | Browse and edit the data at https://local.drizzle.studio |
+| `pnpm db:seed`                     | Load the sample taxonomy and posts; safe to run again    |
+
+### Changing the schema
+
+1. Edit `src/db/schema/`.
+2. Run `pnpm db:generate --name=<change>` and read the SQL it writes to `drizzle/`.
+3. Run `pnpm db:migrate` to apply it to development.
+4. Commit the schema and `drizzle/` together.
+
+Two rules:
+
+- **Keep migrations backward compatible.** Production is migrated during the build, while the previous version still serves visitors. Add first; drop or rename in a later deploy, once no code uses the old column.
+- **Regenerate after a parallel migration.** drizzle-kit 0.x skips a migration older than the last one applied. If `main` gained a migration while you worked, remove yours with `pnpm exec drizzle-kit drop`, rebase and generate it again.
+
+### Deployments
+
+Vercel runs `pnpm db:migrate && pnpm build` (`vercel.json`), so every deployment migrates its own database before building: preview builds migrate their `preview/<git-branch>` branch, production builds migrate `main`. If a migration fails, the deployment stops and the previous one stays live.
+
+- The guard needs `ALLOW_NON_DEV_DATABASE=true` in the Vercel environment variables for Production and Preview.
+- Preview branches copy `main`, data included, and are deleted when their deployments expire. The Neon Free plan allows 10 branches per project: delete stale `preview/*` branches in the Neon console if you get close.
+- A new production database starts empty: migrate it and load the sample content once, with `pnpm db:migrate` and `pnpm db:seed` run against `main` as shown above.
+
+### Caching
+
+The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts` and `src/lib/taxonomy.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`) that `/studio` will invalidate when content changes.
+
+Until then, each deployment builds the pages again from the database. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
 
 ## Project structure
 
@@ -94,11 +160,15 @@ Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 | `src/components/`     | UI components, grouped by area; `ui/` holds the primitives      |
 | `src/lib/`            | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers |
 | `src/lib/content/`    | Content types (posts, taxonomy, rich text) and pure helpers     |
-| `src/content/sample/` | Sample posts and taxonomy, until the database arrives           |
+| `src/content/sample/` | Sample posts and taxonomy, the source data of `pnpm db:seed`    |
+| `src/db/`             | Drizzle schema, database client, write guard and seed script    |
+| `drizzle/`            | Migrations generated by drizzle-kit, committed                  |
 | `src/config/site.ts`  | Site settings: active season, latest video, social links        |
 | `messages/`           | UI translations (`en.json`, `es.json`)                          |
 | `docs/`               | Product concept and design references                           |
 
+Unit tests live next to the code they test, as `*.test.ts`.
+
 ## Status
 
-Work in progress. Phase 1: the public site, running on sample content. Phase 2, with the database and sign-in, comes next.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site now reads from Postgres, and sign-in comes next.

@@ -2,10 +2,13 @@ import type { Post } from "@/lib/content/types";
 
 // Sample posts for phase 1, written as Tiptap JSON. In phase 2 they move to
 // the database. Kept oldest first on purpose: callers must sort them.
+//
+// The ids are fixed: the seed script (src/db/seed.ts) upserts posts by id, so
+// changing one would add a second copy of that post to the database.
 
 export const posts: Post[] = [
   {
-    id: "post-1",
+    id: "6c1fe166-bdc8-4392-984f-6e41a35fb1d6",
     type: "article",
     status: "published",
     coverImage: { src: "/images/sample/dried-hydrangeas.jpg", width: 2000, height: 1465 },
@@ -233,7 +236,7 @@ export const posts: Post[] = [
     },
   },
   {
-    id: "post-2",
+    id: "02c9cb8d-3cce-4c23-a3ba-28d99353505a",
     type: "article",
     status: "published",
     coverImage: { src: "/images/sample/kitchen-counter-autumn.jpg", width: 2000, height: 1110 },
@@ -417,7 +420,7 @@ export const posts: Post[] = [
     },
   },
   {
-    id: "post-3",
+    id: "9a66c7a1-71b0-4e6c-bcc1-379a33f2b7bf",
     type: "article",
     status: "published",
     coverImage: { src: "/images/sample/autumn-table-detail.jpg", width: 2000, height: 1248 },
@@ -594,7 +597,7 @@ export const posts: Post[] = [
     },
   },
   {
-    id: "post-4",
+    id: "4b917822-c768-4c00-b487-31c5ef1e1a00",
     type: "article",
     status: "published",
     coverImage: { src: "/images/sample/autumn-living-room.jpg", width: 2000, height: 1117 },
@@ -735,7 +738,7 @@ export const posts: Post[] = [
     },
   },
   {
-    id: "post-5",
+    id: "9b7fbd43-4988-4ff6-bfb3-e3f76835bc76",
     type: "article",
     status: "published",
     coverImage: { src: "/images/sample/autumn-table-setting.jpg", width: 2000, height: 1140 },
@@ -914,7 +917,7 @@ export const posts: Post[] = [
     },
   },
   {
-    id: "post-6",
+    id: "5dc848e0-c386-44dc-8b12-20a9023a75aa",
     type: "article",
     status: "published",
     coverImage: { src: "/images/sample/side-table-lamp.jpg", width: 964, height: 1672 },

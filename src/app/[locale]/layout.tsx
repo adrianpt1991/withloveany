@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/i18n/routing";
+import { getSiteUrl } from "@/lib/env";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -20,17 +21,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
-  // Fail the build instead of publishing canonical URLs that point to the
-  // wrong host.
-  const siteUrl = process.env.SITE_URL;
-  if (!siteUrl) {
-    throw new Error("SITE_URL is not set. Copy .env.example to .env.local.");
-  }
-
   return {
     // Relative URLs in metadata (canonical, hreflang, og:image) are resolved
     // against this origin.
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(getSiteUrl()),
     // Pages that set a title get the template; those that set none, like the
     // home page, get the default.
     title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },

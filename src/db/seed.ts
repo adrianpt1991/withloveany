@@ -1,0 +1,368 @@
+// Copies the sample taxonomy and posts (src/content/sample/) into the database.
+//
+// Idempotent: every insert is an upsert on a natural key (a term's key, an
+// image's URL, a post's fixed id), so running it again updates the same rows
+// instead of adding new ones. Everything runs in one transaction: if any
+// statement fails, nothing is written.
+//
+// Usage: pnpm db:seed. It refuses to run unless the database is the Neon
+// "development" branch; ALLOW_NON_DEV_DATABASE=true is the explicit override.
+
+import { loadEnvConfig } from "@next/env";
+import { getTableName, inArray, sql } from "drizzle-orm";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { Pool } from "pg";
+import { posts as samplePosts } from "@/content/sample/posts";
+import * as sample from "@/content/sample/taxonomy";
+import { routing } from "@/i18n/routing";
+import { readingTime } from "@/lib/content/reading-time";
+import type { ImageFile, TaxonomyTerm } from "@/lib/content/types";
+import { getDatabaseUrlUnpooled } from "@/lib/env";
+import { assertDevelopmentDatabase } from "./guard";
+import {
+  categories,
+  categoryTranslations,
+  media,
+  mediaTranslations,
+  postRooms,
+  posts,
+  postTags,
+  postTranslations,
+  rooms,
+  roomTranslations,
+  seasons,
+  seasonTranslations,
+  tags,
+  tagTranslations,
+} from "./schema";
+
+// Next.js loads .env.local by itself; a script has to do it. The env functions
+// read process.env only when called, so the imports above are safe.
+loadEnvConfig(process.cwd());
+
+// The type of `tx` inside db.transaction(), for the helpers below.
+type Transaction = Parameters<Parameters<NodePgDatabase["transaction"]>[0]>[0];
+
+type IdsByKey = Map<string, number>;
+
+type TermIds = {
+  seasons: IdsByKey;
+  rooms: IdsByKey;
+  categories: IdsByKey;
+  tags: IdsByKey;
+};
+
+async function main() {
+  const url = getDatabaseUrlUnpooled();
+  // Before connecting: a refused run never touches the database.
+  assertDevelopmentDatabase(url);
+
+  const pool = new Pool({ connectionString: url });
+  const db = drizzle({ client: pool });
+
+  try {
+    console.log("Seeding sample content…");
+    await db.transaction(async (tx) => {
+      const mediaIds = await seedMedia(tx);
+      const termIds = await seedTaxonomy(tx, mediaIds);
+      await seedPosts(tx, mediaIds, termIds);
+    });
+    console.log("Done. Rows per table:");
+    await printCounts(db);
+  } finally {
+    // Closes the connections, so the process can exit.
+    await pool.end();
+  }
+}
+
+// Every distinct cover image, of posts and rooms, plus the alt text of post
+// covers. Images inside the content stay in the Tiptap JSON. Returns the id of
+// each URL.
+async function seedMedia(tx: Transaction): Promise<IdsByKey> {
+  const images = new Map<string, ImageFile>();
+  for (const post of samplePosts) {
+    images.set(post.coverImage.src, post.coverImage);
+  }
+  for (const room of sample.rooms) {
+    if (room.coverImage) {
+      images.set(room.coverImage.src, room.coverImage);
+    }
+  }
+
+  const rows = await tx
+    .insert(media)
+    .values([...images.values()].map(({ src, width, height }) => ({ url: src, width, height })))
+    .onConflictDoUpdate({
+      target: media.url,
+      set: { width: excluded(media.width), height: excluded(media.height) },
+    })
+    .returning({ id: media.id, url: media.url });
+  const mediaIds = new Map(rows.map((row) => [row.url, row.id]));
+
+  // Room photos have no alt text: their tiles use them as decoration.
+  await tx
+    .insert(mediaTranslations)
+    .values(
+      samplePosts.flatMap((post) =>
+        routing.locales.flatMap((locale) => {
+          const translation = post.translations[locale];
+          return translation
+            ? [{ mediaId: idOf(mediaIds, post.coverImage.src), locale, alt: translation.coverAlt }]
+            : [];
+        }),
+      ),
+    )
+    .onConflictDoUpdate({
+      target: [mediaTranslations.mediaId, mediaTranslations.locale],
+      set: { alt: excluded(mediaTranslations.alt) },
+    });
+
+  return mediaIds;
+}
+
+// The four taxonomies and their translations. On a first run the terms are
+// inserted in the order of the sample data, so ORDER BY id keeps that order.
+async function seedTaxonomy(tx: Transaction, mediaIds: IdsByKey): Promise<TermIds> {
+  // Tables with only a key get a no-op update (key = excluded.key) instead of
+  // DO NOTHING, so RETURNING also gives back the rows that already existed.
+  const seasonRows = await tx
+    .insert(seasons)
+    .values(sample.seasons.map((season) => ({ key: season.key })))
+    .onConflictDoUpdate({ target: seasons.key, set: { key: excluded(seasons.key) } })
+    .returning({ id: seasons.id, key: seasons.key });
+  const seasonIds = new Map(seasonRows.map((row) => [row.key, row.id]));
+  await tx
+    .insert(seasonTranslations)
+    .values(
+      translationRows(sample.seasons, seasonIds).map(({ termId, ...row }) => ({
+        seasonId: termId,
+        ...row,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [seasonTranslations.seasonId, seasonTranslations.locale],
+      set: { name: excluded(seasonTranslations.name), slug: excluded(seasonTranslations.slug) },
+    });
+
+  const roomRows = await tx
+    .insert(rooms)
+    .values(
+      sample.rooms.map((room) => ({
+        key: room.key,
+        coverMediaId: room.coverImage ? idOf(mediaIds, room.coverImage.src) : null,
+      })),
+    )
+    .onConflictDoUpdate({ target: rooms.key, set: { coverMediaId: excluded(rooms.coverMediaId) } })
+    .returning({ id: rooms.id, key: rooms.key });
+  const roomIds = new Map(roomRows.map((row) => [row.key, row.id]));
+  await tx
+    .insert(roomTranslations)
+    .values(
+      translationRows(sample.rooms, roomIds).map(({ termId, ...row }) => ({
+        roomId: termId,
+        ...row,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [roomTranslations.roomId, roomTranslations.locale],
+      set: { name: excluded(roomTranslations.name), slug: excluded(roomTranslations.slug) },
+    });
+
+  const categoryRows = await tx
+    .insert(categories)
+    .values(sample.categories.map((category) => ({ key: category.key })))
+    .onConflictDoUpdate({ target: categories.key, set: { key: excluded(categories.key) } })
+    .returning({ id: categories.id, key: categories.key });
+  const categoryIds = new Map(categoryRows.map((row) => [row.key, row.id]));
+  await tx
+    .insert(categoryTranslations)
+    .values(
+      translationRows(sample.categories, categoryIds).map(({ termId, ...row }) => ({
+        categoryId: termId,
+        ...row,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [categoryTranslations.categoryId, categoryTranslations.locale],
+      set: {
+        name: excluded(categoryTranslations.name),
+        slug: excluded(categoryTranslations.slug),
+      },
+    });
+
+  const tagRows = await tx
+    .insert(tags)
+    .values(sample.tags.map((tag) => ({ key: tag.key })))
+    .onConflictDoUpdate({ target: tags.key, set: { key: excluded(tags.key) } })
+    .returning({ id: tags.id, key: tags.key });
+  const tagIds = new Map(tagRows.map((row) => [row.key, row.id]));
+  await tx
+    .insert(tagTranslations)
+    .values(
+      translationRows(sample.tags, tagIds).map(({ termId, ...row }) => ({
+        tagId: termId,
+        ...row,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [tagTranslations.tagId, tagTranslations.locale],
+      set: { name: excluded(tagTranslations.name), slug: excluded(tagTranslations.slug) },
+    });
+
+  return { seasons: seasonIds, rooms: roomIds, categories: categoryIds, tags: tagIds };
+}
+
+// Posts, their translations, and their rooms and tags.
+async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) {
+  await tx
+    .insert(posts)
+    .values(
+      samplePosts.map((post) => ({
+        id: post.id,
+        type: post.type,
+        status: post.status,
+        coverMediaId: idOf(mediaIds, post.coverImage.src),
+        seasonId: post.season ? idOf(termIds.seasons, post.season) : null,
+        categoryId: idOf(termIds.categories, post.categoryKey),
+        publishedAt: new Date(post.publishedAt),
+      })),
+    )
+    .onConflictDoUpdate({
+      target: posts.id,
+      set: {
+        type: excluded(posts.type),
+        status: excluded(posts.status),
+        coverMediaId: excluded(posts.coverMediaId),
+        seasonId: excluded(posts.seasonId),
+        categoryId: excluded(posts.categoryId),
+        publishedAt: excluded(posts.publishedAt),
+        updatedAt: sql`now()`,
+      },
+    });
+
+  await tx
+    .insert(postTranslations)
+    .values(
+      samplePosts.flatMap((post) =>
+        routing.locales.flatMap((locale) => {
+          const translation = post.translations[locale];
+          if (!translation) {
+            return [];
+          }
+          return [
+            {
+              postId: post.id,
+              locale,
+              title: translation.title,
+              slug: translation.slug,
+              excerpt: translation.excerpt,
+              content: translation.content,
+              seoTitle: translation.seoTitle ?? null,
+              seoDescription: translation.seoDescription ?? null,
+              readingTime: readingTime(translation.content),
+            },
+          ];
+        }),
+      ),
+    )
+    .onConflictDoUpdate({
+      target: [postTranslations.postId, postTranslations.locale],
+      set: {
+        title: excluded(postTranslations.title),
+        slug: excluded(postTranslations.slug),
+        excerpt: excluded(postTranslations.excerpt),
+        content: excluded(postTranslations.content),
+        seoTitle: excluded(postTranslations.seoTitle),
+        seoDescription: excluded(postTranslations.seoDescription),
+        readingTime: excluded(postTranslations.readingTime),
+      },
+    });
+
+  // Links are replaced rather than upserted, so they match the sample lists
+  // exactly, including any link removed from them.
+  const postIds = samplePosts.map((post) => post.id);
+
+  await tx.delete(postRooms).where(inArray(postRooms.postId, postIds));
+  await tx.insert(postRooms).values(
+    samplePosts.flatMap((post) =>
+      post.roomKeys.map((key, position) => ({
+        postId: post.id,
+        roomId: idOf(termIds.rooms, key),
+        position,
+      })),
+    ),
+  );
+
+  await tx.delete(postTags).where(inArray(postTags.postId, postIds));
+  await tx.insert(postTags).values(
+    samplePosts.flatMap((post) =>
+      post.tagKeys.map((key, position) => ({
+        postId: post.id,
+        tagId: idOf(termIds.tags, key),
+        position,
+      })),
+    ),
+  );
+}
+
+async function printCounts(db: NodePgDatabase) {
+  const tables = [
+    seasons,
+    seasonTranslations,
+    rooms,
+    roomTranslations,
+    categories,
+    categoryTranslations,
+    tags,
+    tagTranslations,
+    media,
+    mediaTranslations,
+    posts,
+    postTranslations,
+    postRooms,
+    postTags,
+  ];
+  const counts: Record<string, number> = {};
+  for (const table of tables) {
+    counts[getTableName(table)] = await db.$count(table);
+  }
+  console.table(counts);
+}
+
+// One row per term and locale, e.g. { termId: 1, locale: "es", name: "Salón",
+// slug: "salon" }. Each caller renames termId to its own column.
+function translationRows(terms: TaxonomyTerm[], ids: IdsByKey) {
+  return terms.flatMap((term) =>
+    routing.locales.map((locale) => ({
+      termId: idOf(ids, term.key),
+      locale,
+      name: term.translations[locale].name,
+      slug: term.translations[locale].slug,
+    })),
+  );
+}
+
+// The sample data refers to terms and images by key or URL: a miss is a typo
+// in the sample data, so fail loudly.
+function idOf(ids: IdsByKey, key: string): number {
+  const id = ids.get(key);
+  if (id === undefined) {
+    throw new Error(`Unknown key "${key}" in the sample data`);
+  }
+  return id;
+}
+
+// In ON CONFLICT … DO UPDATE, `excluded` is the row that could not be inserted:
+// excluded.name is the new name. Drizzle 0.45 has no helper for it.
+function excluded(column: AnyPgColumn) {
+  return sql.raw(`excluded."${column.name}"`);
+}
+
+main().catch((error: unknown) => {
+  // Drizzle wraps database errors with the whole query and its parameters;
+  // the database's own message, in `cause`, is the useful part.
+  const reason = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  console.error("Seed failed:", reason instanceof Error ? reason.message : reason);
+  process.exitCode = 1;
+});
