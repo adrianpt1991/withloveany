@@ -1,85 +1,176 @@
 import "server-only";
+import { and, asc, eq } from "drizzle-orm";
 import type { Locale } from "next-intl";
-import { categories, rooms, seasons } from "@/content/sample/taxonomy";
+import { SEASONS, type Season } from "@/config/site";
+import { db } from "@/db";
+import {
+  categories,
+  categoryTranslations,
+  media,
+  rooms,
+  roomTranslations,
+  seasons,
+  seasonTranslations,
+} from "@/db/schema";
 import { routing } from "@/i18n/routing";
-import type {
-  LocalizedRoom,
-  LocalizedSeason,
-  LocalizedTerm,
-  TaxonomyTerm,
-} from "@/lib/content/types";
+import type { LocalizedRoom, LocalizedSeason, LocalizedTerm } from "@/lib/content/types";
 
-// Phase 1 reads the sample data. In phase 2 these functions query Postgres
-// and keep the same signatures.
-
-// Generic over the term type, so the key keeps its type: a season's key stays
-// a Season instead of widening to string.
-export function localizeTerm<T extends TaxonomyTerm>(
-  term: T,
-  locale: Locale,
-): LocalizedTerm & Pick<T, "key"> {
-  const { name, slug } = term.translations[locale];
-  return { key: term.key, name, slug };
-}
+// Seasons, rooms and categories read from Postgres, with their name and slug
+// in one locale. A term not translated into that locale is left out.
+//
+// "use cache" stores a function's result, keyed by its arguments, so the pages
+// that list terms can be prerendered (see src/lib/posts.ts).
 
 export async function getSeasons(locale: Locale): Promise<LocalizedSeason[]> {
-  return seasons.map((season) => localizeTerm(season, locale));
+  "use cache";
+  // The season_key enum sorts in calendar order.
+  return seasonsIn(locale).orderBy(asc(seasons.key));
 }
 
 export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
-  return rooms.map((room) => ({ ...localizeTerm(room, locale), coverImage: room.coverImage }));
+  "use cache";
+  return db
+    .select({
+      key: rooms.key,
+      name: roomTranslations.name,
+      slug: roomTranslations.slug,
+      // A nested object from a LEFT JOIN: Drizzle returns null when the room
+      // has no photo.
+      coverImage: { src: media.url, width: media.width, height: media.height },
+    })
+    .from(rooms)
+    .innerJoin(
+      roomTranslations,
+      and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
+    )
+    .leftJoin(media, eq(media.id, rooms.coverMediaId))
+    .orderBy(asc(rooms.id));
 }
 
 export async function getCategories(locale: Locale): Promise<LocalizedTerm[]> {
-  return categories.map((category) => localizeTerm(category, locale));
+  "use cache";
+  return categoriesIn(locale).orderBy(asc(categories.id));
 }
 
 export async function getSeasonBySlug(
   locale: Locale,
   slug: string,
 ): Promise<LocalizedSeason | null> {
-  const season = seasons.find((item) => item.translations[locale].slug === slug);
-  return season ? localizeTerm(season, locale) : null;
+  "use cache";
+  const [season] = await seasonsIn(locale).where(eq(seasonTranslations.slug, slug)).limit(1);
+  return season ?? null;
 }
 
 export async function getRoomBySlug(locale: Locale, slug: string): Promise<LocalizedTerm | null> {
-  const room = rooms.find((item) => item.translations[locale].slug === slug);
-  return room ? localizeTerm(room, locale) : null;
+  "use cache";
+  const [room] = await roomsIn(locale).where(eq(roomTranslations.slug, slug)).limit(1);
+  return room ?? null;
 }
 
 export async function getCategoryBySlug(
   locale: Locale,
   slug: string,
 ): Promise<LocalizedTerm | null> {
-  const category = categories.find((item) => item.translations[locale].slug === slug);
-  return category ? localizeTerm(category, locale) : null;
+  "use cache";
+  const [category] = await categoriesIn(locale).where(eq(categoryTranslations.slug, slug)).limit(1);
+  return category ?? null;
 }
 
 // The slug of a term in every locale, e.g. { en: "autumn", es: "otono" }, for
 // the hreflang links of its page.
 export async function getSeasonSlugs(key: string): Promise<Record<Locale, string>> {
-  return slugsByLocale(findByKey(seasons, key));
+  "use cache";
+  // Checked first: Postgres rejects a value outside the season_key enum.
+  if (!isSeason(key)) {
+    throw new Error(`Unknown taxonomy key "${key}"`);
+  }
+  const rows = await db
+    .select({ locale: seasonTranslations.locale, slug: seasonTranslations.slug })
+    .from(seasonTranslations)
+    .innerJoin(seasons, eq(seasons.id, seasonTranslations.seasonId))
+    .where(eq(seasons.key, key));
+  return slugsByLocale(key, rows);
 }
 
 export async function getRoomSlugs(key: string): Promise<Record<Locale, string>> {
-  return slugsByLocale(findByKey(rooms, key));
+  "use cache";
+  const rows = await db
+    .select({ locale: roomTranslations.locale, slug: roomTranslations.slug })
+    .from(roomTranslations)
+    .innerJoin(rooms, eq(rooms.id, roomTranslations.roomId))
+    .where(eq(rooms.key, key));
+  return slugsByLocale(key, rows);
 }
 
 export async function getCategorySlugs(key: string): Promise<Record<Locale, string>> {
-  return slugsByLocale(findByKey(categories, key));
+  "use cache";
+  const rows = await db
+    .select({ locale: categoryTranslations.locale, slug: categoryTranslations.slug })
+    .from(categoryTranslations)
+    .innerJoin(categories, eq(categories.id, categoryTranslations.categoryId))
+    .where(eq(categories.key, key));
+  return slugsByLocale(key, rows);
 }
 
-// Callers pass a key they got from this module, so a miss is a bug: fail loudly.
-function findByKey<T extends TaxonomyTerm>(terms: T[], key: string): T {
-  const term = terms.find((item) => item.key === key);
-  if (!term) {
+// Each term with its translation in `locale`. The callers add the order or
+// the slug to look up.
+function seasonsIn(locale: Locale) {
+  return db
+    .select({ key: seasons.key, name: seasonTranslations.name, slug: seasonTranslations.slug })
+    .from(seasons)
+    .innerJoin(
+      seasonTranslations,
+      and(eq(seasonTranslations.seasonId, seasons.id), eq(seasonTranslations.locale, locale)),
+    );
+}
+
+function roomsIn(locale: Locale) {
+  return db
+    .select({ key: rooms.key, name: roomTranslations.name, slug: roomTranslations.slug })
+    .from(rooms)
+    .innerJoin(
+      roomTranslations,
+      and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
+    );
+}
+
+function categoriesIn(locale: Locale) {
+  return db
+    .select({
+      key: categories.key,
+      name: categoryTranslations.name,
+      slug: categoryTranslations.slug,
+    })
+    .from(categories)
+    .innerJoin(
+      categoryTranslations,
+      and(
+        eq(categoryTranslations.categoryId, categories.id),
+        eq(categoryTranslations.locale, locale),
+      ),
+    );
+}
+
+function isSeason(key: string): key is Season {
+  return SEASONS.some((season) => season === key);
+}
+
+// Callers pass a key they got from this module, so a missing key or locale is
+// a bug: fail loudly.
+function slugsByLocale(
+  key: string,
+  rows: { locale: Locale; slug: string }[],
+): Record<Locale, string> {
+  if (rows.length === 0) {
     throw new Error(`Unknown taxonomy key "${key}"`);
   }
-  return term;
-}
-
-function slugsByLocale(term: TaxonomyTerm): Record<Locale, string> {
   return Object.fromEntries(
-    routing.locales.map((locale) => [locale, term.translations[locale].slug]),
+    routing.locales.map((locale) => {
+      const row = rows.find((item) => item.locale === locale);
+      if (!row) {
+        throw new Error(`Taxonomy term "${key}" has no translation in "${locale}"`);
+      }
+      return [locale, row.slug];
+    }),
   ) as Record<Locale, string>;
 }

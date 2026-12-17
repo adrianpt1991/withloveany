@@ -1,15 +1,32 @@
 import "server-only";
+import { and, asc, count, desc, eq, inArray, type SQL } from "drizzle-orm";
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
-import { posts } from "@/content/sample/posts";
-import { categories, rooms, seasons, tags } from "@/content/sample/taxonomy";
-import { routing } from "@/i18n/routing";
-import { readingTime } from "@/lib/content/reading-time";
-import type { LocalizedPost, LocalizedTerm, Post, TaxonomyTerm } from "@/lib/content/types";
-import { localizeTerm } from "@/lib/taxonomy";
+import { db } from "@/db";
+import {
+  categories,
+  categoryTranslations,
+  media,
+  mediaTranslations,
+  postRooms,
+  posts,
+  postTags,
+  postTranslations,
+  rooms,
+  roomTranslations,
+  seasons,
+  seasonTranslations,
+  tags,
+  tagTranslations,
+} from "@/db/schema";
+import { toLocalizedPost } from "@/lib/content/localize-post";
+import type { LocalizedPost } from "@/lib/content/types";
 
-// Phase 1 reads the sample data. In phase 2 these functions query Postgres
-// and keep the same signatures.
+// Posts read from Postgres. Only published posts are ever returned.
+//
+// "use cache" stores a function's result, keyed by its arguments. Pages built
+// from these functions can then be prerendered: with Cache Components, an
+// uncached query is request-time data and has to wait for a visit.
 
 type GetPostsOptions = {
   locale: Locale;
@@ -27,38 +44,46 @@ export async function getPosts({
   categoryKey,
   limit,
 }: GetPostsOptions): Promise<LocalizedPost[]> {
-  const result = posts
-    .filter(isPublished)
-    .filter((post) => season === undefined || post.season === season)
-    .filter((post) => roomKey === undefined || post.roomKeys.includes(roomKey))
-    .filter((post) => categoryKey === undefined || post.categoryKey === categoryKey)
-    .sort(newestFirst)
-    .map((post) => localizePost(post, locale))
-    .filter((post) => post !== null);
-
-  // slice(0, undefined) keeps every item.
-  return result.slice(0, limit);
+  "use cache";
+  // and() skips the undefined conditions, so each filter applies only when set.
+  const where = and(
+    season === undefined ? undefined : eq(seasons.key, season),
+    categoryKey === undefined ? undefined : eq(categories.key, categoryKey),
+    roomKey === undefined ? undefined : inArray(posts.id, postIdsInRoom(roomKey)),
+  );
+  return findLocalizedPosts(locale, where, limit);
 }
 
 // How many published posts in `locale` each room has, keyed by room key.
-// Rooms without posts are left out. In phase 2 this is one GROUP BY query.
+// Rooms without posts are left out.
 export async function getPostCountsByRoom(locale: Locale): Promise<Record<string, number>> {
-  const counts: Record<string, number> = {};
-  for (const post of await getPosts({ locale })) {
-    for (const room of post.rooms) {
-      counts[room.key] = (counts[room.key] ?? 0) + 1;
-    }
-  }
-  return counts;
+  "use cache";
+  const rows = await db
+    .select({ key: rooms.key, count: count() })
+    .from(postRooms)
+    .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
+    .innerJoin(posts, eq(posts.id, postRooms.postId))
+    .innerJoin(
+      postTranslations,
+      and(eq(postTranslations.postId, posts.id), eq(postTranslations.locale, locale)),
+    )
+    .where(eq(posts.status, "published"))
+    .groupBy(rooms.key);
+
+  return Object.fromEntries(rows.map((row) => [row.key, row.count]));
 }
 
 export async function getPostBySlug(locale: Locale, slug: string): Promise<LocalizedPost | null> {
-  const post = posts.find((item) => isPublished(item) && item.translations[locale]?.slug === slug);
-  return post ? localizePost(post, locale) : null;
+  "use cache";
+  const [post] = await findLocalizedPosts(locale, eq(postTranslations.slug, slug), 1);
+  return post ?? null;
 }
 
 // Same season first (all-year posts share a season too), then a shared room.
 // Posts with neither are left out.
+//
+// Not cached itself: its argument is a whole post, which would become part of
+// the cache key. getPosts, which does the query, is cached.
 export async function getRelatedPosts(
   post: LocalizedPost,
   locale: Locale,
@@ -81,35 +106,153 @@ export async function getRelatedPosts(
 // The slug of each translation of a published post, e.g. { en: "dried-hydrangeas" }.
 // Locales without a translation are left out.
 export async function getPostSlugs(postId: string): Promise<Partial<Record<Locale, string>>> {
-  const post = posts.find((item) => item.id === postId && isPublished(item));
-  if (!post) {
-    return {};
-  }
+  "use cache";
+  const rows = await db
+    .select({ locale: postTranslations.locale, slug: postTranslations.slug })
+    .from(postTranslations)
+    .innerJoin(posts, eq(posts.id, postTranslations.postId))
+    .where(and(eq(posts.id, postId), eq(posts.status, "published")))
+    .orderBy(asc(postTranslations.locale));
 
-  return Object.fromEntries(
-    routing.locales.flatMap((locale) => {
-      const translation = post.translations[locale];
-      return translation ? [[locale, translation.slug]] : [];
-    }),
-  );
+  return Object.fromEntries(rows.map((row) => [row.locale, row.slug]));
 }
 
 // Every { locale, slug } pair that has a published page, for generateStaticParams.
 export async function getAllPostParams(): Promise<{ locale: Locale; slug: string }[]> {
-  return routing.locales.flatMap((locale) =>
-    posts.filter(isPublished).flatMap((post) => {
-      const translation = post.translations[locale];
-      return translation ? [{ locale, slug: translation.slug }] : [];
-    }),
+  "use cache";
+  return db
+    .select({ locale: postTranslations.locale, slug: postTranslations.slug })
+    .from(postTranslations)
+    .innerJoin(posts, eq(posts.id, postTranslations.postId))
+    .where(eq(posts.status, "published"))
+    .orderBy(asc(postTranslations.locale), asc(posts.publishedAt));
+}
+
+// Published posts in `locale` that match `where`, newest first, with their
+// rooms and tags. Always three queries, however many posts there are:
+//   1. the posts, joined with their translation, cover, season and category;
+//   2. the rooms of all those posts at once;
+//   3. the tags of all those posts at once.
+async function findLocalizedPosts(
+  locale: Locale,
+  where: SQL | undefined,
+  limit?: number,
+): Promise<LocalizedPost[]> {
+  const query = db
+    .select({
+      id: posts.id,
+      type: posts.type,
+      publishedAt: posts.publishedAt,
+      locale: postTranslations.locale,
+      title: postTranslations.title,
+      slug: postTranslations.slug,
+      excerpt: postTranslations.excerpt,
+      content: postTranslations.content,
+      seoTitle: postTranslations.seoTitle,
+      seoDescription: postTranslations.seoDescription,
+      readingTime: postTranslations.readingTime,
+      coverUrl: media.url,
+      coverWidth: media.width,
+      coverHeight: media.height,
+      coverAlt: mediaTranslations.alt,
+      seasonKey: seasons.key,
+      seasonName: seasonTranslations.name,
+      seasonSlug: seasonTranslations.slug,
+      categoryKey: categories.key,
+      categoryName: categoryTranslations.name,
+      categorySlug: categoryTranslations.slug,
+    })
+    .from(posts)
+    // INNER JOIN: a post without a translation in `locale` is left out.
+    .innerJoin(
+      postTranslations,
+      and(eq(postTranslations.postId, posts.id), eq(postTranslations.locale, locale)),
+    )
+    // INNER JOIN is safe for the cover and the category: the CHECK constraint
+    // posts_complete_unless_draft makes them required once a post is published.
+    .innerJoin(media, eq(media.id, posts.coverMediaId))
+    .innerJoin(categories, eq(categories.id, posts.categoryId))
+    // LEFT JOIN keeps the post when there is nothing to join: an all-year post
+    // has no season. A missing translation comes back as null, and
+    // toLocalizedPost reports it.
+    .leftJoin(
+      mediaTranslations,
+      and(eq(mediaTranslations.mediaId, media.id), eq(mediaTranslations.locale, locale)),
+    )
+    .leftJoin(seasons, eq(seasons.id, posts.seasonId))
+    .leftJoin(
+      seasonTranslations,
+      and(eq(seasonTranslations.seasonId, seasons.id), eq(seasonTranslations.locale, locale)),
+    )
+    .leftJoin(
+      categoryTranslations,
+      and(
+        eq(categoryTranslations.categoryId, categories.id),
+        eq(categoryTranslations.locale, locale),
+      ),
+    )
+    .where(and(eq(posts.status, "published"), where))
+    // The id breaks ties, so posts published at the same time keep one order.
+    .orderBy(desc(posts.publishedAt), asc(posts.id))
+    // $dynamic lets the query take .limit() conditionally, below.
+    .$dynamic();
+
+  const rows = await (limit === undefined ? query : query.limit(limit));
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const postIds = rows.map((row) => row.id);
+  const [roomRows, tagRows] = await Promise.all([
+    db
+      .select({
+        postId: postRooms.postId,
+        key: rooms.key,
+        name: roomTranslations.name,
+        slug: roomTranslations.slug,
+      })
+      .from(postRooms)
+      .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
+      .leftJoin(
+        roomTranslations,
+        and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
+      )
+      .where(inArray(postRooms.postId, postIds))
+      .orderBy(asc(postRooms.position)),
+    db
+      .select({
+        postId: postTags.postId,
+        key: tags.key,
+        name: tagTranslations.name,
+        slug: tagTranslations.slug,
+      })
+      .from(postTags)
+      .innerJoin(tags, eq(tags.id, postTags.tagId))
+      .leftJoin(
+        tagTranslations,
+        and(eq(tagTranslations.tagId, tags.id), eq(tagTranslations.locale, locale)),
+      )
+      .where(inArray(postTags.postId, postIds))
+      .orderBy(asc(postTags.position)),
+  ]);
+
+  // Map.groupBy keeps the order of the rows, so each post's rooms and tags
+  // stay sorted by position.
+  const roomsByPost = Map.groupBy(roomRows, (row) => row.postId);
+  const tagsByPost = Map.groupBy(tagRows, (row) => row.postId);
+
+  return rows.map((row) =>
+    toLocalizedPost(row, roomsByPost.get(row.id) ?? [], tagsByPost.get(row.id) ?? []),
   );
 }
 
-function isPublished(post: Post): boolean {
-  return post.status === "published";
-}
-
-function newestFirst(a: Post, b: Post): number {
-  return Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+// The ids of the posts in a room, as a subquery: posts.id IN (SELECT …).
+function postIdsInRoom(roomKey: string) {
+  return db
+    .select({ id: postRooms.postId })
+    .from(postRooms)
+    .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
+    .where(eq(rooms.key, roomKey));
 }
 
 function relatedScore(post: LocalizedPost, candidate: LocalizedPost): number {
@@ -119,44 +262,4 @@ function relatedScore(post: LocalizedPost, candidate: LocalizedPost): number {
     post.rooms.some((postRoom) => postRoom.key === room.key),
   );
   return (sameSeason ? 2 : 0) + (sharesRoom ? 1 : 0);
-}
-
-// Flattens a post for one locale, or returns null when it has no translation.
-function localizePost(post: Post, locale: Locale): LocalizedPost | null {
-  const translation = post.translations[locale];
-  if (!translation) {
-    return null;
-  }
-
-  return {
-    id: post.id,
-    type: post.type,
-    season: post.season ? findTerm(seasons, post.season, locale) : null,
-    publishedAt: post.publishedAt,
-    coverImage: { ...post.coverImage, alt: translation.coverAlt },
-    title: translation.title,
-    slug: translation.slug,
-    excerpt: translation.excerpt,
-    content: translation.content,
-    seoTitle: translation.seoTitle,
-    seoDescription: translation.seoDescription,
-    readingTime: readingTime(translation.content),
-    rooms: post.roomKeys.map((key) => findTerm(rooms, key, locale)),
-    category: findTerm(categories, post.categoryKey, locale),
-    tags: post.tagKeys.map((key) => findTerm(tags, key, locale)),
-  };
-}
-
-// In phase 2 a foreign key guarantees the term exists; here we fail loudly instead.
-// Generic like localizeTerm, so a season comes back as a LocalizedSeason.
-function findTerm<T extends TaxonomyTerm>(
-  terms: T[],
-  key: string,
-  locale: Locale,
-): LocalizedTerm & Pick<T, "key"> {
-  const term = terms.find((item) => item.key === key);
-  if (!term) {
-    throw new Error(`Unknown taxonomy key "${key}"`);
-  }
-  return localizeTerm(term, locale);
 }
