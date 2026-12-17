@@ -44,6 +44,7 @@ Approved design: `docs/design/README.md` and the screenshots next to it. Follow 
 - `pnpm lint`: ESLint
 - `pnpm typecheck`: TypeScript check (added in step 0.6)
 - `pnpm format`: Prettier (added in step 0.5)
+- `pnpm test`: Vitest unit tests (added in step 2.9)
 
 ## Project structure
 

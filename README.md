@@ -59,6 +59,7 @@ The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. Th
 - next-intl for translations and localized routes
 - Postgres on Neon, with Drizzle ORM
 - ESLint and Prettier
+- Vitest for unit tests
 - Hosted on Vercel
 
 ## Getting started
@@ -88,6 +89,8 @@ Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 | `pnpm typecheck`    | Check TypeScript types             |
 | `pnpm format`       | Format every file with Prettier    |
 | `pnpm format:check` | Check formatting without rewriting |
+| `pnpm test`         | Run the unit tests once            |
+| `pnpm test:watch`   | Run the unit tests on every change |
 | `pnpm db:*`         | Database commands, see Database    |
 
 ## Database
@@ -163,6 +166,8 @@ Until then, each deployment builds the pages again from the database. After chan
 | `src/config/site.ts`  | Site settings: active season, latest video, social links        |
 | `messages/`           | UI translations (`en.json`, `es.json`)                          |
 | `docs/`               | Product concept and design references                           |
+
+Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
