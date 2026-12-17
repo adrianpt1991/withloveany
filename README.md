@@ -143,6 +143,12 @@ Vercel runs `pnpm db:migrate && pnpm build` (`vercel.json`), so every deployment
 - Preview branches copy `main`, data included, and are deleted when their deployments expire. The Neon Free plan allows 10 branches per project: delete stale `preview/*` branches in the Neon console if you get close.
 - A new production database starts empty: migrate it and load the sample content once, with `pnpm db:migrate` and `pnpm db:seed` run against `main` as shown above.
 
+### Caching
+
+The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts` and `src/lib/taxonomy.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`) that `/studio` will invalidate when content changes.
+
+Until then, each deployment builds the pages again from the database. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
+
 ## Project structure
 
 | Path                  | Contents                                                        |

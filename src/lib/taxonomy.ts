@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "next-intl";
 import { SEASONS, type Season } from "@/config/site";
 import { db } from "@/db";
@@ -13,22 +14,28 @@ import {
   seasonTranslations,
 } from "@/db/schema";
 import { routing } from "@/i18n/routing";
+import { TAXONOMY_TAG } from "@/lib/cache-tags";
 import type { LocalizedRoom, LocalizedSeason, LocalizedTerm } from "@/lib/content/types";
 
 // Seasons, rooms and categories read from Postgres, with their name and slug
 // in one locale. A term not translated into that locale is left out.
 //
 // "use cache" stores a function's result, keyed by its arguments, so the pages
-// that list terms can be prerendered (see src/lib/posts.ts).
+// that list terms can be prerendered. Like the posts (see src/lib/posts.ts),
+// results are kept for up to 30 days and refreshed sooner through their tag.
 
 export async function getSeasons(locale: Locale): Promise<LocalizedSeason[]> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   // The season_key enum sorts in calendar order.
   return seasonsIn(locale).orderBy(asc(seasons.key));
 }
 
 export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   return db
     .select({
       key: rooms.key,
@@ -49,6 +56,8 @@ export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
 
 export async function getCategories(locale: Locale): Promise<LocalizedTerm[]> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   return categoriesIn(locale).orderBy(asc(categories.id));
 }
 
@@ -57,12 +66,16 @@ export async function getSeasonBySlug(
   slug: string,
 ): Promise<LocalizedSeason | null> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   const [season] = await seasonsIn(locale).where(eq(seasonTranslations.slug, slug)).limit(1);
   return season ?? null;
 }
 
 export async function getRoomBySlug(locale: Locale, slug: string): Promise<LocalizedTerm | null> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   const [room] = await roomsIn(locale).where(eq(roomTranslations.slug, slug)).limit(1);
   return room ?? null;
 }
@@ -72,6 +85,8 @@ export async function getCategoryBySlug(
   slug: string,
 ): Promise<LocalizedTerm | null> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   const [category] = await categoriesIn(locale).where(eq(categoryTranslations.slug, slug)).limit(1);
   return category ?? null;
 }
@@ -80,6 +95,8 @@ export async function getCategoryBySlug(
 // the hreflang links of its page.
 export async function getSeasonSlugs(key: string): Promise<Record<Locale, string>> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   // Checked first: Postgres rejects a value outside the season_key enum.
   if (!isSeason(key)) {
     throw new Error(`Unknown taxonomy key "${key}"`);
@@ -94,6 +111,8 @@ export async function getSeasonSlugs(key: string): Promise<Record<Locale, string
 
 export async function getRoomSlugs(key: string): Promise<Record<Locale, string>> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   const rows = await db
     .select({ locale: roomTranslations.locale, slug: roomTranslations.slug })
     .from(roomTranslations)
@@ -104,6 +123,8 @@ export async function getRoomSlugs(key: string): Promise<Record<Locale, string>>
 
 export async function getCategorySlugs(key: string): Promise<Record<Locale, string>> {
   "use cache";
+  cacheLife("max");
+  cacheTag(TAXONOMY_TAG);
   const rows = await db
     .select({ locale: categoryTranslations.locale, slug: categoryTranslations.slug })
     .from(categoryTranslations)

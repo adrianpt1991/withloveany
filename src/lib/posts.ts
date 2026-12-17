@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
 import { db } from "@/db";
@@ -19,6 +20,7 @@ import {
   tags,
   tagTranslations,
 } from "@/db/schema";
+import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
 import { toLocalizedPost } from "@/lib/content/localize-post";
 import type { LocalizedPost } from "@/lib/content/types";
 
@@ -27,6 +29,10 @@ import type { LocalizedPost } from "@/lib/content/types";
 // "use cache" stores a function's result, keyed by its arguments. Pages built
 // from these functions can then be prerendered: with Cache Components, an
 // uncached query is request-time data and has to wait for a visit.
+//
+// cacheLife("max") keeps a result for up to 30 days before it is refreshed in
+// the background. Content changes reach the site sooner through the tags in
+// src/lib/cache-tags.ts, which the code that changes content invalidates.
 
 type GetPostsOptions = {
   locale: Locale;
@@ -45,6 +51,8 @@ export async function getPosts({
   limit,
 }: GetPostsOptions): Promise<LocalizedPost[]> {
   "use cache";
+  cacheLife("max");
+  cacheTag(POSTS_TAG, TAXONOMY_TAG);
   // and() skips the undefined conditions, so each filter applies only when set.
   const where = and(
     season === undefined ? undefined : eq(seasons.key, season),
@@ -58,6 +66,8 @@ export async function getPosts({
 // Rooms without posts are left out.
 export async function getPostCountsByRoom(locale: Locale): Promise<Record<string, number>> {
   "use cache";
+  cacheLife("max");
+  cacheTag(POSTS_TAG);
   const rows = await db
     .select({ key: rooms.key, count: count() })
     .from(postRooms)
@@ -75,15 +85,25 @@ export async function getPostCountsByRoom(locale: Locale): Promise<Record<string
 
 export async function getPostBySlug(locale: Locale, slug: string): Promise<LocalizedPost | null> {
   "use cache";
+  cacheLife("max");
   const [post] = await findLocalizedPosts(locale, eq(postTranslations.slug, slug), 1);
-  return post ?? null;
+
+  // The tag depends on the result. A post found is invalidated with its own
+  // tag. A slug that matched nothing may match once a post is published, so
+  // it is invalidated with all posts.
+  if (!post) {
+    cacheTag(POSTS_TAG);
+    return null;
+  }
+  cacheTag(postTag(post.id), TAXONOMY_TAG);
+  return post;
 }
 
 // Same season first (all-year posts share a season too), then a shared room.
 // Posts with neither are left out.
 //
 // Not cached itself: its argument is a whole post, which would become part of
-// the cache key. getPosts, which does the query, is cached.
+// the cache key. getPosts, which does the query, is cached, with its tags.
 export async function getRelatedPosts(
   post: LocalizedPost,
   locale: Locale,
@@ -107,6 +127,8 @@ export async function getRelatedPosts(
 // Locales without a translation are left out.
 export async function getPostSlugs(postId: string): Promise<Partial<Record<Locale, string>>> {
   "use cache";
+  cacheLife("max");
+  cacheTag(postTag(postId));
   const rows = await db
     .select({ locale: postTranslations.locale, slug: postTranslations.slug })
     .from(postTranslations)
@@ -120,6 +142,8 @@ export async function getPostSlugs(postId: string): Promise<Partial<Record<Local
 // Every { locale, slug } pair that has a published page, for generateStaticParams.
 export async function getAllPostParams(): Promise<{ locale: Locale; slug: string }[]> {
   "use cache";
+  cacheLife("max");
+  cacheTag(POSTS_TAG);
   return db
     .select({ locale: postTranslations.locale, slug: postTranslations.slug })
     .from(postTranslations)
