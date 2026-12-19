@@ -5,11 +5,16 @@ import {
   GoogleSignInButton,
   GoogleSignInButtonPlaceholder,
 } from "@/components/auth/google-sign-in-button";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { highlight } from "@/components/ui/highlight";
 import { getPathname, Link } from "@/i18n/navigation";
 import { safeCallbackUrl } from "@/lib/auth/callback-url";
+import { localizedPaths } from "@/lib/localized-paths";
+
+// For the language switcher only: the page has no hreflang links.
+const PATHS = localizedPaths({ pathname: "/sign-in" });
 
 // The same underline as the links in an article's text.
 const linkStyles =
@@ -34,6 +39,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
 
   return (
     <main className="py-28 md:py-40">
+      <CurrentPagePaths paths={PATHS} />
       <Container className="flex flex-col items-center text-center">
         <Eyebrow tone="accent">{t("eyebrow")}</Eyebrow>
         <h1 className="mt-6 text-5xl md:text-6xl">{t.rich("title", { highlight })}</h1>

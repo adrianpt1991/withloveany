@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { RoomGrid } from "@/components/content/room-grid";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { Container } from "@/components/ui/container";
 import { highlight } from "@/components/ui/highlight";
-import { localizedAlternates } from "@/i18n/alternates";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPostCountsByRoom } from "@/lib/posts";
 import { getRooms } from "@/lib/taxonomy";
+
+const PATHS = localizedPaths({ pathname: "/rooms" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -14,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("metaTitle"),
     description: t("intro"),
-    alternates: localizedAlternates(locale, () => "/rooms"),
+    alternates: localizedAlternates(locale, PATHS),
   };
 }
 
@@ -26,6 +29,7 @@ export default async function RoomsPage() {
 
   return (
     <main className="pt-12 pb-20 md:pt-20 md:pb-28">
+      <CurrentPagePaths paths={PATHS} />
       <Container>
         <header className="mx-auto max-w-160 text-center">
           <h1 className="text-[2.625rem] md:text-6xl">{t.rich("title", { highlight })}</h1>

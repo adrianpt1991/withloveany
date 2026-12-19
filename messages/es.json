@@ -92,6 +92,12 @@
     "retry": "Volver a intentar",
     "home": "Volver al inicio"
   },
+  "Languages": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español",
+    "availableIn": "También disponible en <language>{name}</language>"
+  },
   "Article": {
     "byline": "Por Any",
     "readingTime": "{minutes, plural, one {# min de lectura} other {# min de lectura}}",

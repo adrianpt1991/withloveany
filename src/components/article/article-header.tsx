@@ -5,6 +5,8 @@ import { PostLabel } from "@/components/content/post-label";
 import { PostMeta } from "@/components/content/post-meta";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import type { LocalizedPost } from "@/lib/content/types";
+import type { LocalizedPaths } from "@/lib/localized-paths";
+import { TranslationLink } from "./translation-link";
 
 // Container width at its widest (1200 px minus 2 × 40 px padding); on mobile
 // the cover bleeds to the screen edges, so it is as wide as the viewport.
@@ -14,7 +16,14 @@ const COVER_SIZES = "(min-width: 1200px) 1120px, (min-width: 768px) calc(100vw -
 const coverFrameStyles =
   "relative -mx-5 mt-10 aspect-[4/5] bg-linen md:mx-0 md:mt-14 md:aspect-video";
 
-export async function ArticleHeader({ post }: { post: LocalizedPost }) {
+// `paths` are the article's paths in each locale, for the link to its translation.
+export async function ArticleHeader({
+  post,
+  paths,
+}: {
+  post: LocalizedPost;
+  paths: LocalizedPaths;
+}) {
   const t = await getTranslations("Article");
 
   return (
@@ -30,6 +39,8 @@ export async function ArticleHeader({ post }: { post: LocalizedPost }) {
           <Eyebrow className="mt-6">
             {t("byline")} · <PostMeta post={post} />
           </Eyebrow>
+
+          <TranslationLink paths={paths} className="mt-2" />
         </div>
 
         <div className={coverFrameStyles}>

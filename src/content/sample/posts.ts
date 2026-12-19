@@ -594,6 +594,173 @@ export const posts: Post[] = [
           ],
         },
       },
+      es: {
+        title: "Una mesa de otoño con hortensias y peras",
+        slug: "mesa-de-otono-con-hortensias-y-peras",
+        excerpt: "Una mesa que parezca recogida del jardín, no preparada para la foto.",
+        seoTitle: "Cómo poner una mesa de otoño con hortensias y peras",
+        seoDescription:
+          "Ideas para una mesa de otoño o de Acción de Gracias: mantel de lino, guirnalda de eucalipto, hortensias, velas y una pera en cada plato.",
+        coverAlt:
+          "Mesa de otoño con velas largas en candelabros de latón, una calabaza de cerámica, eucalipto y hortensias rosa empolvado, y una pera verde en un plato blanco sobre un mantel individual trenzado.",
+        content: {
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Cada noviembre pongo la mesa de Acción de Gracias unos días antes, sobre todo para disfrutarla más tiempo. Este año quería que pareciera recogida del jardín y del frutero, no comprada para la ocasión: hortensias, eucalipto, velas y una pera en cada plato. Esa era toda la idea.",
+                },
+              ],
+            },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Empieza por una base tranquila" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Siempre empiezo con un mantel de lino color avena. Lo perdona todo, también la cera que acabará cayendo encima. Sobre él van unos manteles individuales redondos de jacinto de agua, platos blancos de dos tamaños y cubiertos dorados. Esa base se queda igual casi todo el año; lo único que cambia es el centro de la mesa.",
+                },
+              ],
+            },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Cómo monto el centro de mesa" }],
+            },
+            {
+              type: "orderedList",
+              attrs: { start: 1 },
+              content: [
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [
+                        {
+                          type: "text",
+                          text: "Primero, extiende guirnaldas de eucalipto por el centro de la mesa y deja que serpenteen un poco en lugar de ir en línea recta.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [
+                        {
+                          type: "text",
+                          text: "Mete las cabezas de hortensia entre el verde en grupitos, mezclando rosa empolvado, teja y alguna verde suelta.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [
+                        {
+                          type: "text",
+                          text: "Coloca una calabaza de cerámica cerca del centro. Con una basta: le da peso al conjunto sin convertirlo en un escaparate de la cosecha.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [
+                        {
+                          type: "text",
+                          text: "Añade la luz: dos velas largas en candelabros finos de latón y, a lo largo del camino de mesa, velas gruesas dentro de fanales de cristal.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [
+                        {
+                          type: "text",
+                          text: "Termina cada cubierto con una pera sobre el plato y una servilleta de lino verde salvia debajo.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "image",
+              attrs: {
+                src: "/images/sample/autumn-table-detail-2.jpg",
+                alt: "El centro de mesa visto desde arriba: una calabaza de cerámica entre eucalipto y hortensias, con velas largas y velas gruesas encendidas.",
+                caption:
+                  "Desde arriba se ve lo suelta que está la guirnalda. Nada va en línea recta.",
+                width: 2000,
+                height: 1104,
+              },
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Las peras son mi parte favorita. No cuestan casi nada, sobre los platos blancos parecen un bodegón y, al final de la noche, cada invitado se lleva una a casa.",
+                },
+              ],
+            },
+            { type: "horizontalRule" },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Algunas cosas que he aprendido" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Mantén el centro lo bastante bajo como para veros las caras por encima; solo las velas largas deberían quedar por encima de la vista. En la mesa, usa velas sin perfume para que no compitan con la comida, y enciéndelas diez minutos antes de que se siente nadie. A mí no me molestan las gotas de cera en las velas: hacen que la mesa parezca vivida.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Todo el montaje está en mi vídeo de Acción de Gracias, desde la mesa vacía hasta la última vela.",
+                },
+              ],
+            },
+            {
+              type: "youtube",
+              attrs: { videoId: "DFgMJ9gj94c" },
+            },
+          ],
+        },
+      },
     },
   },
   {
@@ -729,6 +896,138 @@ export const posts: Post[] = [
                 {
                   type: "text",
                   text: "The video shows every step, from clearing the table to the final candle. Take what works for your home and leave the rest.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      es: {
+        title: "Un rincón a la luz de las velas para tardes sin prisa",
+        slug: "rincon-a-la-luz-de-las-velas",
+        excerpt: "Una lámpara de latón, unos cuantos libros y una buena vela.",
+        seoTitle: "Un rincón de otoño a la luz de las velas",
+        seoDescription:
+          "Cómo preparo un rincón de otoño en el salón: luz cálida, velas, cojines de terciopelo burdeos y hortensias secas, paso a paso y con vídeo.",
+        coverAlt:
+          "Salón a la hora dorada con sofás color crema, cojines de terciopelo burdeos y una mesa de centro redonda de roble con hortensias secas, velas largas y una calabaza de cerámica.",
+        content: {
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Cada otoño empiezo por un rincón. No por todo el salón ni por un sofá nuevo: ",
+                },
+                { type: "text", text: "solo", marks: [{ type: "italic" }] },
+                {
+                  type: "text",
+                  text: " por el sitio donde cae la luz a las cinco de la tarde. Este año es la mesita auxiliar junto al sofá, con la lámpara de cristal, un marquito dorado y unas pocas flores del mercado.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Cuando ese rincón me convence, el resto del salón viene solo. Te cuento cómo lo monto, pieza a pieza, para que puedas probarlo en tu casa.",
+                },
+              ],
+            },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Empieza por una luz cálida" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Una lámpara con pantalla de lino hace más que cualquier luz de techo. Uso una bombilla cálida y de poca intensidad, y enciendo una vela en la mesa de centro en cuanto se pone el sol. En pocos minutos, el salón pasa de luminoso a dorado.",
+                },
+              ],
+            },
+            {
+              type: "image",
+              attrs: {
+                src: "/images/sample/coffee-table-candles.jpg",
+                alt: "Una lámpara de mesa de cristal con pantalla de lino sobre una mesita auxiliar de roble, detrás de una mesa de centro con velas encendidas, hortensias secas y una calabaza de cerámica.",
+                caption:
+                  "La lámpara de cristal con pantalla de lino, mi pieza favorita de esta temporada.",
+                width: 2000,
+                height: 1131,
+              },
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Junto a la lámpara hay un marquito dorado ondulado y un florero pequeño con dos o tres tallos del mercado, casi siempre claveles de un naranja suave. No cuestan casi nada y los cambio cada semana. Es lo único fresco del rincón y, no sé muy bien por qué, con eso basta.",
+                },
+              ],
+            },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Suma texturas, no cosas" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Dos cojines de terciopelo burdeos, dos de lino a rayas y una cesta trenzada junto al brazo del sofá. El otoño llega con las texturas y el color, no llenando cada superficie. Si algo no aporta calidez, vuelve al armario.",
+                },
+              ],
+            },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Una mesa de centro sencilla" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "En la mesa de centro redonda de roble tengo pocas cosas y todas bajas: dos libros grandes, uno al lado del otro, con una vela de tres mechas sobre uno y una calabaza de cerámica clarita sobre el otro. Detrás, un jarrón de gres con hortensias secas y dos velas largas y finas en candelabros de latón. Nada más. Por la tarde añado lo que esté leyendo.",
+                },
+              ],
+            },
+            {
+              type: "blockquote",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    {
+                      type: "text",
+                      text: "Una casa no necesita cambiar cada temporada. Le basta con unos pocos detalles que te digan que la estación ha cambiado.",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Mira cómo se monta el rincón entero" }],
+            },
+            {
+              type: "youtube",
+              attrs: { videoId: "tBnpcFHDqdI" },
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "En el vídeo está cada paso, desde despejar la mesa hasta la última vela. Quédate con lo que funcione en tu casa y deja el resto.",
                 },
               ],
             },

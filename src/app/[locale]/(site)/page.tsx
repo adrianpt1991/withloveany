@@ -5,17 +5,20 @@ import { LatestPosts } from "@/components/home/latest-posts";
 import { NewsletterSignup } from "@/components/home/newsletter-signup";
 import { SeasonalHero } from "@/components/home/seasonal-hero";
 import { VideoBlock } from "@/components/home/video-block";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { siteConfig } from "@/config/site";
-import { localizedAlternates } from "@/i18n/alternates";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPosts } from "@/lib/posts";
 import { getRooms } from "@/lib/taxonomy";
+
+const PATHS = localizedPaths({ pathname: "/" });
 
 // No title: the home page keeps the layout's default, the site name.
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
 
   return {
-    alternates: localizedAlternates(locale, () => "/"),
+    alternates: localizedAlternates(locale, PATHS),
   };
 }
 
@@ -29,6 +32,7 @@ export default async function HomePage() {
 
   return (
     <main>
+      <CurrentPagePaths paths={PATHS} />
       <SeasonalHero post={seasonPosts.at(0) ?? null} />
       <LatestPosts posts={latestPosts} />
       <ExploreRooms rooms={rooms} />

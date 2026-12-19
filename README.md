@@ -6,7 +6,7 @@ Live site: https://withloveany.vercel.app
 
 ## What works today
 
-The public site is built and reads its content from Postgres: six sample articles and their taxonomy, loaded with `pnpm db:seed` (see Database).
+The public site is built and reads its content from Postgres: six sample articles, two of them also in Spanish, and their taxonomy, loaded with `pnpm db:seed` (see Database).
 
 **Pages**
 

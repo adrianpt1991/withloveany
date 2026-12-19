@@ -4,9 +4,10 @@ import { PostGrid } from "@/components/content/post-grid";
 import { FilterBar } from "@/components/journal/filter-bar";
 import { JournalEmptyState } from "@/components/journal/journal-empty-state";
 import { JournalHeader } from "@/components/journal/journal-header";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { Container } from "@/components/ui/container";
-import { localizedAlternates } from "@/i18n/alternates";
 import { parseJournalFilters } from "@/lib/journal-filters";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPosts } from "@/lib/posts";
 import { getCategories, getRooms, getSeasons } from "@/lib/taxonomy";
 
@@ -17,6 +18,8 @@ import { getCategories, getRooms, getSeasons } from "@/lib/taxonomy";
 // the filtered posts stream in when they are ready. Streamed HTML needs
 // JavaScript to be revealed, so without it the journal shows the skeleton.
 
+const PATHS = localizedPaths({ pathname: "/journal" });
+
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = await getTranslations("Journal");
@@ -26,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("intro"),
     // The canonical URL has no query string, so any filtered view of the
     // journal points search engines to the full listing.
-    alternates: localizedAlternates(locale, () => "/journal"),
+    alternates: localizedAlternates(locale, PATHS),
   };
 }
 
@@ -54,6 +57,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/[locale]
 
   return (
     <main className="pt-12 pb-20 md:pt-20 md:pb-28">
+      <CurrentPagePaths paths={PATHS} />
       <Container>
         <JournalHeader />
 

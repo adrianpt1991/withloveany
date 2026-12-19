@@ -3,8 +3,9 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { TermListing } from "@/components/content/term-listing";
-import { localizedAlternates } from "@/i18n/alternates";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { routing } from "@/i18n/routing";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPosts } from "@/lib/posts";
 import { getRoomBySlug, getRoomSlugs, getRooms } from "@/lib/taxonomy";
 
@@ -22,6 +23,11 @@ export async function generateStaticParams({
   }
   const rooms = await getRooms(params.locale);
   return rooms.map((room) => ({ slug: room.slug }));
+}
+
+// The room's path in each locale, for hreflang and the language switcher.
+async function roomPaths(key: string) {
+  return localizedPaths({ pathname: "/rooms/[slug]", slugs: await getRoomSlugs(key) });
 }
 
 export async function generateMetadata({
@@ -43,12 +49,11 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: "Listing" });
-  const slugs = await getRoomSlugs(room.key);
 
   return {
     title: room.name,
     description: t("roomDescription", { name: room.name }),
-    alternates: localizedAlternates(locale, (item) => `/rooms/${slugs[item]}`),
+    alternates: localizedAlternates(locale, await roomPaths(room.key)),
   };
 }
 
@@ -67,9 +72,11 @@ export default async function RoomPage({ params }: PageProps<"/[locale]/rooms/[s
 
   const t = await getTranslations("Listing");
   const posts = await getPosts({ locale, roomKey: room.key });
+  const paths = await roomPaths(room.key);
 
   return (
     <main>
+      <CurrentPagePaths paths={paths} />
       <TermListing eyebrow={t("room")} name={room.name} posts={posts} />
     </main>
   );

@@ -4,11 +4,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Signature } from "@/components/content/signature";
 import { SocialLinks } from "@/components/content/social-links";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { highlight } from "@/components/ui/highlight";
-import { localizedAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
+
+const PATHS = localizedPaths({ pathname: "/about" });
 
 // From md the portrait takes 9 of 20 parts of the container, after the gap
 // between the columns (96 px from lg, 64 px at md). The container is 1120 px
@@ -31,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("metaTitle"),
     description: t("metaDescription"),
-    alternates: localizedAlternates(locale, () => "/about"),
+    alternates: localizedAlternates(locale, PATHS),
   };
 }
 
@@ -40,6 +43,7 @@ export default async function AboutPage() {
 
   return (
     <main className="pt-12 pb-20 md:pt-20 md:pb-28">
+      <CurrentPagePaths paths={PATHS} />
       <Container className="grid gap-10 md:grid-cols-[9fr_11fr] md:items-start md:gap-16 lg:gap-24">
         {/* The photo is 2:3; the 4:5 frame trims a little from the top and
             bottom. It is the largest element above the fold, so it loads first. */}

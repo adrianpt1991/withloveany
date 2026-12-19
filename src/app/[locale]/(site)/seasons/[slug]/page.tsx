@@ -3,8 +3,9 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { TermListing } from "@/components/content/term-listing";
-import { localizedAlternates } from "@/i18n/alternates";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { routing } from "@/i18n/routing";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPosts } from "@/lib/posts";
 import { getSeasonBySlug, getSeasonSlugs, getSeasons } from "@/lib/taxonomy";
 
@@ -30,6 +31,11 @@ export async function generateStaticParams({
   return seasons.map((season) => ({ slug: season.slug }));
 }
 
+// The season's path in each locale, for hreflang and the language switcher.
+async function seasonPaths(key: string) {
+  return localizedPaths({ pathname: "/seasons/[slug]", slugs: await getSeasonSlugs(key) });
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/seasons/[slug]">): Promise<Metadata> {
@@ -49,12 +55,11 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: "Listing" });
-  const slugs = await getSeasonSlugs(season.key);
 
   return {
     title: season.name,
     description: t("seasonDescription", { name: season.name }),
-    alternates: localizedAlternates(locale, (item) => `/seasons/${slugs[item]}`),
+    alternates: localizedAlternates(locale, await seasonPaths(season.key)),
   };
 }
 
@@ -73,12 +78,14 @@ export default async function SeasonPage({ params }: PageProps<"/[locale]/season
 
   const t = await getTranslations("Listing");
   const posts = await getPosts({ locale, season: season.key });
+  const paths = await seasonPaths(season.key);
 
   return (
     // data-season redefines --season-accent for everything inside <main>: the
     // title, the card labels and the focus rings take this season's color.
     // The header and footer, outside it, keep the site's active season.
     <main data-season={season.key}>
+      <CurrentPagePaths paths={paths} />
       <TermListing eyebrow={t("season")} name={season.name} posts={posts} />
     </main>
   );

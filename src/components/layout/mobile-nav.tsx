@@ -7,10 +7,12 @@ import { useSignInHref } from "@/components/auth/use-sign-in-href";
 import { useSignOut } from "@/components/auth/use-sign-out";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
+import { siteConfig } from "@/config/site";
 import { Link, usePathname } from "@/i18n/navigation";
 import { hasRole, toRole } from "@/lib/auth/roles";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 // Only the type: `import type` is erased when compiling, so the server-only
 // module never reaches the browser.
@@ -202,6 +204,11 @@ export function MobileNav({ items }: { items: NavItem[] }) {
               </Link>
             )}
           </div>
+
+          {/* Closes the menu itself: next-intl's usePathname leaves out the
+              locale prefix, so /about and /es/about look like the same route
+              to the effect that closes it on navigation. */}
+          {siteConfig.spanishPublished && <LanguageSwitcher onClick={closeMenu} className="mt-7" />}
         </Container>
       </dialog>
     </>
