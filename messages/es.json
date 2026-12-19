@@ -171,11 +171,70 @@
     }
   },
   "Studio": {
+    "metaTitle": "Studio",
+    "brand": "Studio",
+    "nav": {
+      "label": "Studio",
+      "dashboard": "Escritorio",
+      "posts": "Artículos",
+      "media": "Imágenes",
+      "comments": "Comentarios",
+      "taxonomy": "Taxonomías",
+      "newsletter": "Newsletter",
+      "users": "Usuarios",
+      "settings": "Ajustes",
+      "menu": "Menú",
+      "openMenu": "Abrir el menú",
+      "closeMenu": "Cerrar el menú"
+    },
+    "header": {
+      "viewSite": "Ver el sitio",
+      "newTab": "(se abre en otra pestaña)"
+    },
+    "userMenu": {
+      "signOut": "Cerrar sesión"
+    },
+    "roles": {
+      "reader": "Lector",
+      "editor": "Editor",
+      "admin": "Admin"
+    },
+    "postStatus": {
+      "draft": "Borrador",
+      "scheduled": "Programado",
+      "published": "Publicado"
+    },
+    "dashboard": {
+      "greeting": "Hola, {name}",
+      "intro": "Esto es lo que está pasando en el journal.",
+      "newPost": "Nuevo artículo",
+      "newPostHint": "Muy pronto podrás escribir artículos desde aquí.",
+      "counts": {
+        "label": "Artículos por estado",
+        "draft": "Borradores",
+        "scheduled": "Programados",
+        "published": "Publicados"
+      },
+      "recent": {
+        "title": "Últimos artículos editados",
+        "untitled": "Sin título",
+        "empty": {
+          "title": "Todavía no hay artículos",
+          "description": "Cuando escribas el primero, aparecerá aquí."
+        }
+      },
+      "comments": {
+        "title": "Últimos comentarios",
+        "empty": {
+          "title": "Aún no hay comentarios",
+          "description": "Cuando los lectores empiecen a comentar, aquí verás los más recientes."
+        }
+      },
+      "loading": "Cargando el escritorio…"
+    },
     "comingSoon": {
-      "eyebrow": "Studio",
-      "title": "Muy <highlight>pronto</highlight>",
-      "greeting": "Hola, {name}. Aquí escribirás, programarás y publicarás las historias.",
-      "backToSite": "Volver a la web"
+      "title": "Próximamente",
+      "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
     }
   },
   "Account": {
