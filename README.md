@@ -6,7 +6,7 @@ Live site: https://withloveany.vercel.app
 
 ## What works today
 
-The public site is built and reads its content from Postgres: six sample articles, two of them also in Spanish, and their taxonomy, loaded with `pnpm db:seed` (see Database).
+The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both.
 
 **Pages**
 
@@ -16,19 +16,49 @@ The public site is built and reads its content from Postgres: six sample article
   - a cover image and reading time;
   - rich text with headings, lists, links, images, pull quotes, rules and a drop cap;
   - YouTube videos that load the player only when the reader presses play;
+  - a link to the article in the other language, when it has a translation;
   - an author box with Any's signature, and related stories.
 - **Rooms** (`/rooms`): every room with its photo and number of stories.
 - **Season, room and category pages** (`/seasons/[slug]`, `/rooms/[slug]`, `/categories/[slug]`): the stories for each term. Season pages take on that season's accent color.
 - **About** (`/about`): Any's story, portrait and social links.
-- **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
 - **Sign in** (`/sign-in`): "Continue with Google", then back to the page the reader came from. A failed or cancelled sign-in returns here with a message.
+- **Account** (`/account`): the reader's photo, name, email and role, a sign-out button, and their saved stories. Saving does not exist yet, so the list is an empty state.
+- **Studio** (`/studio`): a placeholder for editors and admins. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
+- **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
+
+**Content and database**
+
+- Articles, seasons, rooms, categories, tags and image alt text live in Postgres on Neon, through Drizzle ORM. What an article shares across languages (cover, season, rooms, date) is stored once; what changes per language (title, slug, excerpt, content, SEO texts) is stored per language.
+- Six sample articles, two of them also in Spanish, are loaded with `pnpm db:seed`, which can run again without duplicating anything.
+- Pages are prerendered from the database and their reads are cached. Every deployment migrates its own database before building.
+
+See Database.
+
+**Sign-in and roles**
+
+- **Google sign-in** with Better Auth. Users and sessions are stored in Postgres.
+- **Three roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`.
+- **Access is checked on the server.** `/studio` needs an editor or admin, and `/account` any signed-in user.
+- **User menu:** signed-in readers see their Google photo (or their initial) in the header, with links to their account and to sign out. Editors and admins also see a link to Studio, and the mobile menu has the same links. The header stays static: the browser asks for the session after the page loads.
+
+See Authentication.
+
+**Two languages**
+
+- **URLs:** English at the root and Spanish under `/es`.
+- **Interface:** every UI text is translated, and a test checks that both message files have the same keys.
+- **Slugs:** every article and taxonomy term has its own slug in each language, e.g. `/seasons/autumn` and `/es/seasons/otono`, or `/journal/candlelit-corner-for-slow-evenings` and `/es/journal/rincon-a-la-luz-de-las-velas`.
+- **Per-language articles:** an article exists only in the languages it is translated into. `/es/journal` lists the two Spanish articles, and a translated article links to its other version under its header.
+- **Search engines:** each page declares its canonical URL and `hreflang` links only for the languages it exists in, plus `x-default` for English.
+- **Language switcher:** an EN · ES switcher for the header and the mobile menu is built, but hidden until there is more Spanish content.
+
+See Languages.
 
 **Across the site**
 
-- **Two languages:** English at the root, Spanish under `/es`, with translated UI text and translated slugs for seasons, rooms and categories. Articles are only in English for now; Spanish listings show an empty state.
 - **Seasonal theme:** the active season in `src/config/site.ts` sets the accent color, the home hero and the featured season.
 - **SEO basics:**
-  - a title and description on every page;
+  - a title and description on every page, with separate SEO texts per language for articles;
   - canonical and `hreflang` links;
   - Open Graph data on articles;
   - `noindex` on unknown URLs.
@@ -42,10 +72,6 @@ The public site is built and reads its content from Postgres: six sample article
   - correct `lang` attributes.
 - **Mobile navigation:** a full-screen menu built on the native `<dialog>` element.
 - **Style guide** at `/styleguide`: an internal page, hidden from search engines, that shows the design tokens and components.
-- **User menu:** signed-in readers see their Google photo in the header (or their initial), with links to their account and to sign out; the mobile menu has the same links. Editors and admins also see a link to Studio. The header stays static: the browser asks for the session after the page loads.
-- **Roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`. See Authentication.
-- **Studio** (`/studio`): a placeholder for editors and admins. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
-- **Account** (`/account`): the reader's photo, name, email and role, a sign-out button, and their saved stories, for now an empty state until saving arrives.
 
 The footer already links to Privacy and Terms; those pages come in later steps.
 
@@ -218,27 +244,77 @@ The check runs after the page's static shell is sent, so the response status is 
 - **No sign-in on preview deployments.** Better Auth takes its base URL from `SITE_URL`, which is the production domain on Preview too, and Google accepts no wildcards in redirect URIs. Google sends the user back to production, which cannot finish a sign-in that started on a preview. Test sign-in locally.
 - **Better Auth is pinned to an exact version** (`1.7.31`, no `^` or `~`): patch releases have shipped breaking changes. Upgrade on purpose: read the changelog, update the version in `package.json`, and compare `src/db/schema/auth.ts` with the schema the new version expects.
 
+## Languages
+
+[next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
+
+### What is translated, and where
+
+| Content        | Where                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys   |
+| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language |
+| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every term must exist in every language    |
+| Image alt text | The cover's alt text per language in `media_translations`. Images inside an article carry their alt text and caption in the article's content                        |
+
+### Links between languages
+
+`localizedPaths()` in `src/lib/localized-paths.ts` gives a page's path in each language it exists in, with the right prefix and slug:
+
+```ts
+localizedPaths({
+  pathname: "/journal/[slug]",
+  slugs: { en: "candlelit-corner-for-slow-evenings", es: "rincon-a-la-luz-de-las-velas" },
+});
+// { en: "/journal/candlelit-corner-for-slow-evenings", es: "/es/journal/rincon-a-la-luz-de-las-velas" }
+```
+
+Every public page builds its paths with it, and they feed three things:
+
+- **Metadata.** `localizedAlternates()` turns them into the canonical URL and the `hreflang` links. The proxy's automatic `Link` header is off (`alternateLinks: false`), because it would announce translations that do not exist.
+- **The "Also available in…" link** under an article's header (`src/components/article/translation-link.tsx`).
+- **The language switcher.** The header lives in a shared layout, which does not receive the page's slug. So each page announces its paths with `<CurrentPagePaths>` (`src/components/layout/localized-paths-context.tsx`), and the switcher reads them from React context. Pages stay static. Before the page hydrates, and without JavaScript, the switcher links to the other language's home page.
+
+These links use `next/link` with the full path. next-intl's `Link` with a `locale` prop would add the prefix again, even `/en`, and the proxy would then have to redirect.
+
+### Adding a translation
+
+Until `/studio` has language tabs, translations come from the sample data:
+
+1. In `src/content/sample/posts.ts`, add the language to the article's `translations`, with its own slug. Keep the same blocks in the same order: `src/content/sample/posts.test.ts` checks it, and that no slug repeats within a language.
+2. Run `pnpm test`, then `pnpm db:seed`.
+3. Restart `pnpm dev`, or build again: cached reads keep the old content until then.
+
+### The language switcher
+
+The EN · ES switcher in the header and the mobile menu is hidden while `spanishPublished` is `false` in `src/config/site.ts`. Turn it on once there are enough Spanish articles. The link from each article to its translation shows either way.
+
+### Limits
+
+- **Unknown slugs return 200 on the first request.** An English slug under `/es`, for example, shows the not-found page with `noindex`. The page streams before it checks the slug, so the first request answers 200; later requests get 404 from the cache.
+
 ## Project structure
 
-| Path                  | Contents                                                        |
-| --------------------- | --------------------------------------------------------------- |
-| `src/app/[locale]/`   | Public pages; the `(site)` group adds the header and footer     |
-| `src/app/studio/`     | Private panel for editors and admins, with its own root layout  |
-| `src/components/`     | UI components, grouped by area; `ui/` holds the primitives      |
-| `src/lib/`            | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers |
-| `src/lib/auth.ts`     | Better Auth configuration, see Authentication                   |
-| `src/lib/auth/`       | Roles, permissions and the server helper for the current user   |
-| `src/app/api/auth/`   | Better Auth endpoints                                           |
-| `src/lib/content/`    | Content types (posts, taxonomy, rich text) and pure helpers     |
-| `src/content/sample/` | Sample posts and taxonomy, the source data of `pnpm db:seed`    |
-| `src/db/`             | Drizzle schema, database client, write guard and seed script    |
-| `drizzle/`            | Migrations generated by drizzle-kit, committed                  |
-| `src/config/site.ts`  | Site settings: active season, latest video, social links        |
-| `messages/`           | UI translations (`en.json`, `es.json`)                          |
-| `docs/`               | Product concept and design references                           |
+| Path                  | Contents                                                                    |
+| --------------------- | --------------------------------------------------------------------------- |
+| `src/app/[locale]/`   | Public pages; the `(site)` group adds the header and footer                 |
+| `src/app/studio/`     | Private panel for editors and admins, with its own root layout              |
+| `src/components/`     | UI components, grouped by area; `ui/` holds the primitives                  |
+| `src/lib/`            | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers             |
+| `src/lib/auth.ts`     | Better Auth configuration, see Authentication                               |
+| `src/lib/auth/`       | Roles, permissions and the server helper for the current user               |
+| `src/app/api/auth/`   | Better Auth endpoints                                                       |
+| `src/i18n/`           | next-intl routing, navigation helpers and request config                    |
+| `src/lib/content/`    | Content types (posts, taxonomy, rich text) and pure helpers                 |
+| `src/content/sample/` | Sample posts and taxonomy, the source data of `pnpm db:seed`                |
+| `src/db/`             | Drizzle schema, database client, write guard and seed script                |
+| `drizzle/`            | Migrations generated by drizzle-kit, committed                              |
+| `src/config/site.ts`  | Site settings: active season, language switcher, latest video, social links |
+| `messages/`           | UI translations (`en.json`, `es.json`)                                      |
+| `docs/`               | Product concept and design references                                       |
 
 Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, readers can sign in with Google, have a role and an account page, and `/studio` is protected.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, readers can sign in with Google, have a role and an account page, `/studio` is protected, and articles can be translated into Spanish.
