@@ -23,7 +23,7 @@ The public site is complete and reads its content from Postgres. Readers can sig
 - **About** (`/about`): Any's story, portrait and social links.
 - **Sign in** (`/sign-in`): "Continue with Google", then back to the page the reader came from. A failed or cancelled sign-in returns here with a message.
 - **Account** (`/account`): the reader's photo, name, email and role, a sign-out button, and their saved stories. Saving does not exist yet, so the list is an empty state.
-- **Studio** (`/studio`): Any's panel, in Spanish, for editors and admins. A sidebar with the sections (Newsletter, Users and Settings for admins only), which becomes a slide-in panel on small screens, and a header with the section's title, a link to the site and the user menu. The sections are not built yet and say so. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
+- **Studio** (`/studio`): Any's panel, in Spanish, for editors and admins. A sidebar with the sections (Newsletter, Users and Settings for admins only), which becomes a slide-in panel on small screens, and a header with the section's title, a link to the site and the user menu. The dashboard counts the articles by status and lists the five edited most recently, read fresh from the database on every visit; the other sections are not built yet and say so. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
 
 **Content and database**

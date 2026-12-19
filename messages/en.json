@@ -199,6 +199,39 @@
       "editor": "Editor",
       "admin": "Admin"
     },
+    "postStatus": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published"
+    },
+    "dashboard": {
+      "greeting": "Hello, {name}",
+      "intro": "Here is what is happening in the journal.",
+      "newPost": "New article",
+      "newPostHint": "Soon you will write articles from here.",
+      "counts": {
+        "label": "Articles by status",
+        "draft": "Drafts",
+        "scheduled": "Scheduled",
+        "published": "Published"
+      },
+      "recent": {
+        "title": "Recently edited",
+        "untitled": "Untitled",
+        "empty": {
+          "title": "No articles yet",
+          "description": "When you write the first one, it will appear here."
+        }
+      },
+      "comments": {
+        "title": "Latest comments",
+        "empty": {
+          "title": "No comments yet",
+          "description": "When readers start commenting, the latest comments will appear here."
+        }
+      },
+      "loading": "Loading the dashboard…"
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."

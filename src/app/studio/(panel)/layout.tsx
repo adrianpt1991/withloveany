@@ -34,6 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // The frame needs the session, which exists only once a request arrives, so
 // it renders behind <Suspense>. The fallback is empty: the static shell holds
 // nothing from the studio, not even its navigation.
+//
+// This boundary does not cover the pages on every navigation: moving between
+// sections, the layout stays as it is and only the page renders again. Each
+// page needs a boundary of its own, either its own <Suspense> or a
+// loading.tsx (the dashboard's, in (overview)), or the navigation would wait
+// for the server before showing anything.
 export default function PanelLayout({ children }: LayoutProps<"/studio">) {
   return (
     <Suspense fallback={null}>
