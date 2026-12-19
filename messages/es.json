@@ -171,5 +171,28 @@
       "greeting": "Hola, {name}. Aquí escribirás, programarás y publicarás las historias.",
       "backToSite": "Volver a la web"
     }
+  },
+  "Account": {
+    "metaTitle": "Tu cuenta",
+    "eyebrow": "Tu cuenta",
+    "title": "Tu <highlight>rincón</highlight>",
+    "profile": {
+      "email": "Email",
+      "role": "Rol"
+    },
+    "roles": {
+      "reader": "Lector",
+      "editor": "Editor",
+      "admin": "Admin"
+    },
+    "signOut": "Salir",
+    "signingOut": "Saliendo…",
+    "saved": {
+      "title": "Historias <highlight>guardadas</highlight>",
+      "comingSoon": "Muy pronto",
+      "emptyTitle": "Aún no hay nada guardado",
+      "emptyText": "Muy pronto podrás guardar las historias que te gusten y volver a ellas desde aquí.",
+      "browse": "Leer el diario"
+    }
   }
 }

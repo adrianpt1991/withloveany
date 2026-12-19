@@ -45,12 +45,12 @@ The public site is built and reads its content from Postgres: six sample article
 - **User menu:** signed-in readers see their Google photo in the header (or their initial), with links to their account and to sign out; the mobile menu has the same links. Editors and admins also see a link to Studio. The header stays static: the browser asks for the session after the page loads.
 - **Roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`. See Authentication.
 - **Studio** (`/studio`): a placeholder for editors and admins. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
+- **Account** (`/account`): the reader's photo, name, email and role, a sign-out button, and their saved stories, for now an empty state until saving arrives.
 
-The header and footer already link to Account, Privacy and Terms; those pages come in later steps.
+The footer already links to Privacy and Terms; those pages come in later steps.
 
 ## What comes next
 
-- The account page.
 - `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
@@ -194,7 +194,7 @@ Roles come from Better Auth's admin plugin and are stored in `users.role`. Each 
 
 Two checks, and both are needed:
 
-- **`src/proxy.ts` redirects early.** On `/studio` it only looks for the session cookie. Without one, the visitor goes to `/sign-in?callbackUrl=…` with a real redirect, before anything renders. It reads no database, so an expired or forged cookie gets through: this check protects nothing.
+- **`src/proxy.ts` redirects early.** On `/studio` and `/account` (in any language) it only looks for the session cookie. Without one, the visitor goes to `/sign-in?callbackUrl=…` with a real redirect, before anything renders. It reads no database, so an expired or forged cookie gets through: this check protects nothing.
 - **The page protects.** Each private page calls `requireRole("editor", "/studio")` or `requireUser("/account")` from `src/lib/auth/session.ts`. These read the session from the database on every request:
   - without a session, they redirect to sign in, with the page as `callbackUrl`;
   - with a role that falls short, they answer 404, as if the page did not exist. A 403 would confirm that something is there.
@@ -241,4 +241,4 @@ Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, readers can sign in with Google and have a role, and `/studio` is protected; the account page comes next.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, readers can sign in with Google, have a role and an account page, and `/studio` is protected.

@@ -171,5 +171,28 @@
       "greeting": "Hello, {name}. This is where you will write, schedule and publish stories.",
       "backToSite": "Back to the site"
     }
+  },
+  "Account": {
+    "metaTitle": "Account",
+    "eyebrow": "Your account",
+    "title": "Your <highlight>corner</highlight>",
+    "profile": {
+      "email": "Email",
+      "role": "Role"
+    },
+    "roles": {
+      "reader": "Reader",
+      "editor": "Editor",
+      "admin": "Admin"
+    },
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "saved": {
+      "title": "Saved <highlight>stories</highlight>",
+      "comingSoon": "Coming soon",
+      "emptyTitle": "Nothing saved yet",
+      "emptyText": "Soon you'll be able to save the stories you love and come back to them here.",
+      "browse": "Read the journal"
+    }
   }
 }
