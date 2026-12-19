@@ -145,5 +145,54 @@
     "cta": "Join <link>Letters from home</link> and let's live every season together.",
     "portraitAlt": "Any in her kitchen, holding a scalloped cup and saucer, next to a white vase of burgundy hydrangeas.",
     "follow": "Follow along"
+  },
+  "Auth": {
+    "signIn": {
+      "metaTitle": "Sign in",
+      "eyebrow": "Sign in",
+      "title": "Welcome <highlight>home</highlight>",
+      "intro": "Sign in to leave a comment, give a story your ♡ and save the ones you want to come back to.",
+      "google": "Continue with Google",
+      "redirecting": "Opening Google…",
+      "error": "We couldn't sign you in. Please try again.",
+      "privacy": "Your name, email and photo from Google create your account. Read our <link>privacy policy</link>."
+    },
+    "userMenu": {
+      "label": "Account menu",
+      "account": "Account",
+      "studio": "Studio",
+      "signOut": "Sign out"
+    }
+  },
+  "Studio": {
+    "comingSoon": {
+      "eyebrow": "Studio",
+      "title": "Coming <highlight>soon</highlight>",
+      "greeting": "Hello, {name}. This is where you will write, schedule and publish stories.",
+      "backToSite": "Back to the site"
+    }
+  },
+  "Account": {
+    "metaTitle": "Account",
+    "eyebrow": "Your account",
+    "title": "Your <highlight>corner</highlight>",
+    "profile": {
+      "email": "Email",
+      "role": "Role"
+    },
+    "roles": {
+      "reader": "Reader",
+      "editor": "Editor",
+      "admin": "Admin"
+    },
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "saved": {
+      "title": "Saved <highlight>stories</highlight>",
+      "comingSoon": "Coming soon",
+      "emptyTitle": "Nothing saved yet",
+      "emptyText": "Soon you'll be able to save the stories you love and come back to them here.",
+      "browse": "Read the journal"
+    }
   }
 }

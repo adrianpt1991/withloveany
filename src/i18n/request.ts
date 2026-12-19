@@ -7,10 +7,15 @@ import { routing } from "./routing";
 export default getRequestConfig(async ({ locale }) => {
   if (!locale) {
     const param = await rootParams.locale();
-    if (!hasLocale(routing.locales, param)) {
+    if (param === undefined) {
+      // /studio has its own root layout, without [locale]. The language of its
+      // interface is still open (docs/concept.md): the default one for now.
+      locale = routing.defaultLocale;
+    } else if (hasLocale(routing.locales, param)) {
+      locale = param;
+    } else {
       notFound();
     }
-    locale = param;
   }
 
   return {

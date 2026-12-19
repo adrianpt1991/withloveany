@@ -15,6 +15,20 @@
       "when": 1797511491438,
       "tag": "0001_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797676610958,
+      "tag": "0002_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797680607364,
+      "tag": "0003_roles",
+      "breakpoints": true
     }
   ]
 }
