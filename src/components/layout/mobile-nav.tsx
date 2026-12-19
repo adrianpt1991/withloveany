@@ -2,9 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useSignInHref } from "@/components/auth/use-sign-in-href";
+import { useSignOut } from "@/components/auth/use-sign-out";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link, usePathname } from "@/i18n/navigation";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 // Only the type: `import type` is erased when compiling, so the server-only
@@ -24,7 +27,14 @@ const secondaryLinkStyles = eyebrowStyles(
 
 export function MobileNav({ items }: { items: NavItem[] }) {
   const t = useTranslations("Header");
+  const tAccount = useTranslations("Auth.userMenu");
   const [isOpen, setIsOpen] = useState(false);
+
+  // The menu opens after the page has loaded, so the session is usually
+  // known by then; while it loads, the menu offers "Sign in".
+  const { data: session } = authClient.useSession();
+  const signInHref = useSignInHref();
+  const signOut = useSignOut();
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -67,6 +77,11 @@ export function MobileNav({ items }: { items: NavItem[] }) {
 
   function closeMenu() {
     setIsOpen(false);
+  }
+
+  function handleSignOut() {
+    closeMenu();
+    void signOut();
   }
 
   return (
@@ -157,9 +172,24 @@ export function MobileNav({ items }: { items: NavItem[] }) {
             >
               {t("newsletter")}
             </Link>
-            <Link href="/sign-in" onClick={closeMenu} className={secondaryLinkStyles}>
-              {t("signIn")}
-            </Link>
+            {session ? (
+              <>
+                <Link href="/account" onClick={closeMenu} className={secondaryLinkStyles}>
+                  {tAccount("account")}
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className={cn(secondaryLinkStyles, "cursor-pointer")}
+                >
+                  {tAccount("signOut")}
+                </button>
+              </>
+            ) : (
+              <Link href={signInHref} onClick={closeMenu} className={secondaryLinkStyles}>
+                {t("signIn")}
+              </Link>
+            )}
           </div>
         </Container>
       </dialog>

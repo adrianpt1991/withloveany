@@ -21,6 +21,7 @@ The public site is built and reads its content from Postgres: six sample article
 - **Season, room and category pages** (`/seasons/[slug]`, `/rooms/[slug]`, `/categories/[slug]`): the stories for each term. Season pages take on that season's accent color.
 - **About** (`/about`): Any's story, portrait and social links.
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
+- **Sign in** (`/sign-in`): "Continue with Google", then back to the page the reader came from. A failed or cancelled sign-in returns here with a message.
 
 **Across the site**
 
@@ -41,12 +42,13 @@ The public site is built and reads its content from Postgres: six sample article
   - correct `lang` attributes.
 - **Mobile navigation:** a full-screen menu built on the native `<dialog>` element.
 - **Style guide** at `/styleguide`: an internal page, hidden from search engines, that shows the design tokens and components.
+- **User menu:** signed-in readers see their Google photo in the header (or their initial), with links to their account and to sign out; the mobile menu has the same links. The header stays static: the browser asks for the session after the page loads.
 
-The header and footer already link to Sign in, Privacy and Terms; those pages come in later phases.
+The header and footer already link to Account, Privacy and Terms; those pages come in later steps.
 
 ## What comes next
 
-- The sign-in page, a user menu and roles (reader, editor, admin). Google sign-in already works on the server (see Authentication).
+- Roles (reader, editor, admin), the account page and a private `/studio`.
 - `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
@@ -201,4 +203,4 @@ Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, and Google sign-in works on the server; its pages come next.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres and readers can sign in with Google; roles come next.

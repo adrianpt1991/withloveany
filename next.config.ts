@@ -6,9 +6,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // YouTube thumbnails for the video embeds. A URL pattern also rules out
-    // other ports and query strings.
-    remotePatterns: [new URL("https://i.ytimg.com/vi/**")],
+    // YouTube thumbnails for the video embeds, and the profile photos Google
+    // returns at sign-in. A URL pattern also rules out other ports and query
+    // strings.
+    remotePatterns: [
+      new URL("https://i.ytimg.com/vi/**"),
+      new URL("https://lh3.googleusercontent.com/a/**"),
+    ],
   },
   turbopack: {
     rules: {

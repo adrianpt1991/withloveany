@@ -145,5 +145,22 @@
     "cta": "Únete a <link>Cartas desde casa</link> y acompáñame en cada temporada.",
     "portraitAlt": "Any en su cocina, con una taza de cerámica ondulada y su plato en las manos, junto a un jarrón blanco con hortensias burdeos.",
     "follow": "Sígueme"
+  },
+  "Auth": {
+    "signIn": {
+      "metaTitle": "Entrar",
+      "eyebrow": "Entrar",
+      "title": "Estás en <highlight>casa</highlight>",
+      "intro": "Entra para comentar, dar ♡ a una historia y guardar las que quieras volver a leer.",
+      "google": "Continuar con Google",
+      "redirecting": "Abriendo Google…",
+      "error": "No hemos podido iniciar tu sesión. Inténtalo de nuevo.",
+      "privacy": "Tu cuenta se crea con tu nombre, email y foto de Google. Lee la <link>política de privacidad</link>."
+    },
+    "userMenu": {
+      "label": "Menú de la cuenta",
+      "account": "Cuenta",
+      "signOut": "Salir"
+    }
   }
 }

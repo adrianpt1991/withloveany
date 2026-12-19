@@ -40,6 +40,11 @@ export const auth = betterAuth({
       prompt: "select_account",
     },
   },
+  // Errors that happen before Better Auth can read where the sign-in started,
+  // such as a missing or expired state, go to the sign-in page with ?error=…
+  // instead of Better Auth's own error page. The others go to the
+  // errorCallbackURL the sign-in page passes.
+  onAPIError: { errorURL: "/sign-in" },
   account: {
     // The site never calls Google APIs, but Better Auth stores the tokens
     // anyway: encrypted, a leaked database does not expose them.
