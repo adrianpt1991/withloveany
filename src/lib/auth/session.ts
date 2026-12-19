@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
@@ -23,7 +24,14 @@ export type CurrentUser = {
 // behind a <Suspense> boundary. React's cache() runs it once per request,
 // however many components call it.
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  // Better Auth reads the current time to check whether the session has
+  // expired. With Partial Prefetching (next.config.ts), headers() can resolve
+  // during a prerender (a prefetch, or the dev check of instant navigations),
+  // where reading the time is an error. io() stops every prerender here: the
+  // session is only read for a real request.
+  await io();
+  const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) {
     return null;
   }
