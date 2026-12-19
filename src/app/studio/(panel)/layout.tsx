@@ -4,6 +4,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 import { StudioHeader } from "@/components/studio/studio-header";
 import { StudioSidebar } from "@/components/studio/studio-sidebar";
+import { ToastProvider } from "@/components/studio/ui/toast";
 import { siteConfig } from "@/config/site";
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -65,16 +66,20 @@ async function StudioFrame({ children }: { children: ReactNode }) {
   // the browser.
   const messages = await getMessages({ locale });
 
+  // ToastProvider: any page of the studio can show a toast, and it stays
+  // on screen when the page changes, since the layout does not render again.
   return (
     <NextIntlClientProvider locale={locale} messages={{ Studio: messages.Studio }}>
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r bg-muted/40 lg:block">
-        <StudioSidebar role={user.role} />
-      </aside>
+      <ToastProvider>
+        <aside className="fixed inset-y-0 left-0 hidden w-64 border-r bg-muted/40 lg:block">
+          <StudioSidebar role={user.role} />
+        </aside>
 
-      <div className="lg:pl-64">
-        <StudioHeader user={user} />
-        <main className="px-4 py-8 md:px-8">{children}</main>
-      </div>
+        <div className="lg:pl-64">
+          <StudioHeader user={user} />
+          <main className="px-4 py-8 md:px-8">{children}</main>
+        </div>
+      </ToastProvider>
     </NextIntlClientProvider>
   );
 }

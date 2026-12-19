@@ -1,41 +1,42 @@
-import { PlusIcon } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/studio/ui/button";
-import { siteConfig } from "@/config/site";
-import { cn } from "@/lib/utils";
+"use client";
 
-// The hint's id is fixed: a page shows one button at most (the dashboard,
-// the list's toolbar or the list's empty state).
-const HINT_ID = "new-post-hint";
+import { PlusIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useActionState } from "react";
+import { Button } from "@/components/studio/ui/button";
+import { createDraft } from "@/lib/studio/post-actions";
+import { cn } from "@/lib/utils";
 
 type NewPostButtonProps = {
   // Instead of "Nuevo artículo".
   label?: string;
-  // For the wrapper, a flex column: the alignment of the button and its hint.
+  // For the wrapper, a flex column: the alignment of the button and its
+  // error.
   className?: string;
 };
 
-// The button that creates an article. Until the editor exists (step 3.4) it
-// is disabled. focusableWhenDisabled sets aria-disabled instead of disabled:
-// the button stays reachable with Tab, so screen readers announce it with
-// the hint below.
-export async function NewPostButton({ label, className }: NewPostButtonProps) {
-  const t = await getTranslations({ locale: siteConfig.studioLocale, namespace: "Studio.posts" });
+// The button that creates an article: on the dashboard, above the list and
+// in the list's empty state. A form whose action is a Server Action, so it
+// works even before JavaScript loads: the browser posts the form, and the
+// action's redirect arrives as a normal redirect.
+//
+// useActionState runs the action and keeps what it returned (here, an error
+// or nothing) and whether it is still running (pending).
+export function NewPostButton({ label, className }: NewPostButtonProps) {
+  const t = useTranslations("Studio.posts");
+  const [state, formAction, pending] = useActionState(createDraft, null);
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <Button
-        disabled
-        focusableWhenDisabled
-        aria-describedby={HINT_ID}
-        className="data-disabled:cursor-not-allowed data-disabled:opacity-50"
-      >
+    <form action={formAction} className={cn("flex flex-col gap-1.5", className)}>
+      <Button type="submit" disabled={pending}>
         <PlusIcon aria-hidden="true" />
-        {label ?? t("newPost")}
+        {pending ? t("newPostPending") : (label ?? t("newPost"))}
       </Button>
-      <p id={HINT_ID} className="text-sm text-muted-foreground">
-        {t("newPostHint")}
-      </p>
-    </div>
+      {state?.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {t(`errors.${state.error}`)}
+        </p>
+      )}
+    </form>
   );
 }

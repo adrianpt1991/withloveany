@@ -231,7 +231,7 @@
     },
     "posts": {
       "newPost": "Nuevo artículo",
-      "newPostHint": "Muy pronto podrás escribir artículos desde aquí.",
+      "newPostPending": "Creando…",
       "untitled": "Sin título",
       "allYear": "Todo el año",
       "noAuthor": "Sin autor",
@@ -274,11 +274,40 @@
         "description": "Prueba con otro título o con otro estado.",
         "showAll": "Ver todos los artículos"
       },
-      "loading": "Cargando los artículos…"
+      "loading": "Cargando los artículos…",
+      "errors": {
+        "createFailed": "No se pudo crear el artículo. Inténtalo de nuevo."
+      },
+      "editor": {
+        "back": "Volver a los artículos",
+        "comingSoon": {
+          "title": "El editor llegará muy pronto",
+          "description": "Aquí escribirás el contenido del artículo, en inglés y en español."
+        },
+        "loading": "Cargando el artículo…"
+      },
+      "delete": {
+        "trigger": "Eliminar",
+        "title": "¿Eliminar este borrador?",
+        "description": "Se eliminará «{title}» con todas sus traducciones. No se puede deshacer.",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar",
+        "pending": "Eliminando…",
+        "errors": {
+          "notDraft": "No se ha eliminado: este artículo ya no es un borrador o ya no existe.",
+          "deleteFailed": "No se pudo eliminar el borrador. Inténtalo de nuevo."
+        }
+      }
     },
     "comingSoon": {
       "title": "Próximamente",
       "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
+    },
+    "flash": {
+      "postDeleted": "Borrador eliminado"
+    },
+    "toast": {
+      "close": "Cerrar aviso"
     }
   },
   "Account": {

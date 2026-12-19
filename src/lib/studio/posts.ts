@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { db } from "@/db";
 import { posts, postTranslations, seasonTranslations, users } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
+import { postIdSchema } from "@/lib/validation/post";
 import {
   countPages,
   escapeLikePattern,
@@ -11,7 +12,7 @@ import {
   POSTS_PER_PAGE,
   type StudioPost,
 } from "./post-list";
-import { type PostRow, type RecentPost, summarizePost } from "./post-summary";
+import { type PostRow, type PostSummary, summarizePost } from "./post-summary";
 
 // The studio's articles, for editors and admins. Like dashboard.ts, it reads
 // every post, whatever its status, and caches nothing: each request runs the
@@ -92,12 +93,32 @@ export async function getStudioPosts({
   return { posts: await withTitles(rows), total, page: currentPage, pageCount };
 }
 
+// One article, for its page in the studio, whatever its status. null when
+// no post has this id.
+export async function getStudioPost(id: string): Promise<PostSummary | null> {
+  await requireRole("editor", `/studio/posts/${id}`);
+
+  // The id comes from the URL. Postgres rejects text that is not a uuid with
+  // an error, which would be a 500: a malformed id simply matches no post.
+  if (!postIdSchema.safeParse(id).success) {
+    return null;
+  }
+
+  const rows = await db
+    .select({ id: posts.id, status: posts.status, updatedAt: posts.updatedAt })
+    .from(posts)
+    .where(eq(posts.id, id));
+
+  const [post] = await withTitles(rows);
+  return post ?? null;
+}
+
 // Adds each post's title and languages, with one query for the translations
 // of all of them, whatever their number. Only for the functions here and in
 // dashboard.ts, which check the role before calling it.
 export async function withTitles<T extends PostRow>(
   rows: T[],
-): Promise<(T & Pick<RecentPost, "title" | "locales">)[]> {
+): Promise<(T & Pick<PostSummary, "title" | "locales">)[]> {
   if (rows.length === 0) {
     return [];
   }

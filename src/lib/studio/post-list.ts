@@ -1,5 +1,5 @@
 import { POST_STATUSES, type PostStatus } from "@/lib/content/types";
-import type { RecentPost } from "./post-summary";
+import type { PostSummary } from "./post-summary";
 
 // The studio's list of articles, /studio/posts: what its URL means and the
 // URLs of its tabs and pages. Pure code, so the tests can run it; the queries
@@ -21,7 +21,7 @@ export type PostListParams = {
 };
 
 // An article as the list shows it.
-export type StudioPost = RecentPost & {
+export type StudioPost = PostSummary & {
   // The season's name in the studio's language. null: all year.
   season: string | null;
   // The author's name. null: no author, as the sample posts and the posts

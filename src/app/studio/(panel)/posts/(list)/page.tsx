@@ -1,7 +1,9 @@
 import { FileTextIcon, SearchXIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { EmptyState } from "@/components/studio/empty-state";
+import { FlashToast } from "@/components/studio/flash-toast";
 import { NewPostButton } from "@/components/studio/posts/new-post-button";
 import { PostSearch } from "@/components/studio/posts/post-search";
 import { PostStatusFilter } from "@/components/studio/posts/post-status-filter";
@@ -11,6 +13,7 @@ import { PostsTable } from "@/components/studio/posts/posts-table";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
 import { requireRole } from "@/lib/auth/session";
+import { FLASH_COOKIE, toFlash } from "@/lib/studio/flash";
 import { parsePostListParams, postListHref } from "@/lib/studio/post-list";
 import { getStudioPosts } from "@/lib/studio/posts";
 
@@ -27,10 +30,17 @@ export default async function PostsPage({ searchParams }: PageProps<"/studio/pos
   await requireRole("editor", "/studio/posts");
 
   const params = parsePostListParams(await searchParams);
-  const [list, t] = await Promise.all([
+  const [list, t, tFlash, cookieStore] = await Promise.all([
     getStudioPosts(params),
     getTranslations({ locale: siteConfig.studioLocale, namespace: "Studio.posts" }),
+    getTranslations({ locale: siteConfig.studioLocale, namespace: "Studio.flash" }),
+    cookies(),
   ]);
+
+  // A notice left by a Server Action that redirected here, such as "Borrador
+  // eliminado" (see src/lib/studio/flash.ts).
+  const flash = toFlash(cookieStore.get(FLASH_COOKIE)?.value);
+  const flashToast = flash && <FlashToast flash={flash} message={tFlash(flash)} />;
 
   // With Cache Components, the current time can only be read once the page
   // depends on the request, as here, after reading the session.
@@ -43,6 +53,7 @@ export default async function PostsPage({ searchParams }: PageProps<"/studio/pos
   if (list.total === 0 && !hasFilters) {
     return (
       <div className="mx-auto max-w-6xl">
+        {flashToast}
         <EmptyState
           icon={FileTextIcon}
           title={t("empty.title")}
@@ -57,6 +68,7 @@ export default async function PostsPage({ searchParams }: PageProps<"/studio/pos
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      {flashToast}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PostSearch status={status} query={query} />
         <NewPostButton className="items-start sm:items-end" />

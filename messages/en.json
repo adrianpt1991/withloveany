@@ -231,7 +231,7 @@
     },
     "posts": {
       "newPost": "New article",
-      "newPostHint": "Soon you will write articles from here.",
+      "newPostPending": "Creating…",
       "untitled": "Untitled",
       "allYear": "All year",
       "noAuthor": "No author",
@@ -274,11 +274,40 @@
         "description": "Try another title or another status.",
         "showAll": "Show all articles"
       },
-      "loading": "Loading the articles…"
+      "loading": "Loading the articles…",
+      "errors": {
+        "createFailed": "The article could not be created. Please try again."
+      },
+      "editor": {
+        "back": "Back to articles",
+        "comingSoon": {
+          "title": "The editor is coming soon",
+          "description": "This is where you will write the article, in English and in Spanish."
+        },
+        "loading": "Loading the article…"
+      },
+      "delete": {
+        "trigger": "Delete",
+        "title": "Delete this draft?",
+        "description": "“{title}” will be deleted with all its translations. This cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "pending": "Deleting…",
+        "errors": {
+          "notDraft": "Not deleted: this article is no longer a draft, or no longer exists.",
+          "deleteFailed": "The draft could not be deleted. Please try again."
+        }
+      }
     },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
+    },
+    "flash": {
+      "postDeleted": "Draft deleted"
+    },
+    "toast": {
+      "close": "Dismiss notice"
     }
   },
   "Account": {

@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { posts } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import type { PostStatus } from "@/lib/content/types";
-import { type RecentPost, toStatusCounts } from "./post-summary";
+import { type PostSummary, toStatusCounts } from "./post-summary";
 import { withTitles } from "./posts";
 
 // The studio's dashboard data, for editors and admins. Unlike src/lib/posts.ts
@@ -34,7 +34,7 @@ export async function getPostCountsByStatus(): Promise<Record<PostStatus, number
 // The posts edited most recently, with their title, status and languages.
 // Two queries, whatever the number of posts: the posts, then the
 // translations of all of them at once (withTitles).
-export async function getRecentlyEditedPosts(): Promise<RecentPost[]> {
+export async function getRecentlyEditedPosts(): Promise<PostSummary[]> {
   await requireRole("editor", "/studio");
 
   const recent = await db
