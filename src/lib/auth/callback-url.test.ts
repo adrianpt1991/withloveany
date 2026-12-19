@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeCallbackUrl } from "./callback-url";
+import { safeCallbackUrl, signInUrl } from "./callback-url";
 
 describe("safeCallbackUrl", () => {
   it("keeps a path on this site, with its query", () => {
@@ -31,5 +31,28 @@ describe("safeCallbackUrl", () => {
     expect(safeCallbackUrl("/api/auth/sign-out")).toBe("/");
     // The parser resolves "..", so this is /api/auth/sign-out as well.
     expect(safeCallbackUrl("/journal/../api/auth/sign-out")).toBe("/");
+  });
+});
+
+describe("signInUrl", () => {
+  it("sends the reader back to the path, with its query", () => {
+    expect(signInUrl("/studio")).toBe("/sign-in?callbackUrl=%2Fstudio");
+    expect(signInUrl("/studio/posts?status=draft")).toBe(
+      "/sign-in?callbackUrl=%2Fstudio%2Fposts%3Fstatus%3Ddraft",
+    );
+  });
+
+  it("uses the sign-in page in the language of the path", () => {
+    expect(signInUrl("/account")).toBe("/sign-in?callbackUrl=%2Faccount");
+    expect(signInUrl("/es/account")).toBe("/es/sign-in?callbackUrl=%2Fes%2Faccount");
+    expect(signInUrl("/es")).toBe("/es/sign-in?callbackUrl=%2Fes");
+    // Starts with "/es" but is not in Spanish.
+    expect(signInUrl("/essay")).toBe("/sign-in?callbackUrl=%2Fessay");
+  });
+
+  it("leaves out a callbackUrl that is unsafe or the home page", () => {
+    expect(signInUrl("/")).toBe("/sign-in");
+    expect(signInUrl("https://evil.example")).toBe("/sign-in");
+    expect(signInUrl("//evil.example/es/account")).toBe("/sign-in");
   });
 });

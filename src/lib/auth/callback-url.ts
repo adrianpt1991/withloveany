@@ -42,3 +42,22 @@ export function safeCallbackUrl(value: string | string[] | undefined): string {
 
   return path + url.search + url.hash;
 }
+
+// The sign-in page for a reader who needs a session to open a path: in the
+// language of that path, with the path as callbackUrl so that they come back
+// to it. Paths without a language prefix, such as /studio, get the default
+// language.
+export function signInUrl(callbackUrl: string): string {
+  const safeUrl = safeCallbackUrl(callbackUrl);
+
+  const [, firstSegment] = new URL(safeUrl, BASE).pathname.split("/");
+  const locale = routing.locales.find(
+    (candidate) => candidate === firstSegment && candidate !== routing.defaultLocale,
+  );
+  const signInPath = locale ? `/${locale}/sign-in` : "/sign-in";
+
+  if (safeUrl === "/") {
+    return signInPath;
+  }
+  return `${signInPath}?${new URLSearchParams({ callbackUrl: safeUrl })}`;
+}

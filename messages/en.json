@@ -163,5 +163,13 @@
       "studio": "Studio",
       "signOut": "Sign out"
     }
+  },
+  "Studio": {
+    "comingSoon": {
+      "eyebrow": "Studio",
+      "title": "Coming <highlight>soon</highlight>",
+      "greeting": "Hello, {name}. This is where you will write, schedule and publish stories.",
+      "backToSite": "Back to the site"
+    }
   }
 }

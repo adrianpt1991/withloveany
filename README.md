@@ -44,12 +44,13 @@ The public site is built and reads its content from Postgres: six sample article
 - **Style guide** at `/styleguide`: an internal page, hidden from search engines, that shows the design tokens and components.
 - **User menu:** signed-in readers see their Google photo in the header (or their initial), with links to their account and to sign out; the mobile menu has the same links. Editors and admins also see a link to Studio. The header stays static: the browser asks for the session after the page loads.
 - **Roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`. See Authentication.
+- **Studio** (`/studio`): a placeholder for editors and admins. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
 
 The header and footer already link to Account, Privacy and Terms; those pages come in later steps.
 
 ## What comes next
 
-- The account page, and `/studio` protected on the server for editors and admins.
+- The account page.
 - `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
@@ -169,7 +170,7 @@ Readers sign in with Google through [Better Auth](https://better-auth.com). Ther
 | `src/lib/auth.ts`                    | Server configuration, server-only                                     |
 | `src/app/api/auth/[...all]/route.ts` | Serves the Better Auth endpoints under `/api/auth`                    |
 | `src/lib/auth-client.ts`             | Browser client for Client Components: sign-in, sign-out, session      |
-| `src/lib/auth/session.ts`            | `getCurrentUser()`: the signed-in user and their role, server-only    |
+| `src/lib/auth/session.ts`            | `getCurrentUser()`, `requireUser()` and `requireRole()`, server-only  |
 | `src/lib/auth/roles.ts`              | The three roles and the rules that compare them                       |
 | `src/lib/auth/access-control.ts`     | Permissions for the admin plugin's endpoints under `/api/auth/admin/` |
 
@@ -189,6 +190,21 @@ Roles come from Better Auth's admin plugin and are stored in `users.role`. Each 
 - **Users cannot set their own role.** Better Auth rejects it, and only admins can call the `/api/auth/admin/*` endpoints.
 - **The menus only show or hide links.** Access is always checked on the server.
 
+### Private pages
+
+Two checks, and both are needed:
+
+- **`src/proxy.ts` redirects early.** On `/studio` it only looks for the session cookie. Without one, the visitor goes to `/sign-in?callbackUrl=…` with a real redirect, before anything renders. It reads no database, so an expired or forged cookie gets through: this check protects nothing.
+- **The page protects.** Each private page calls `requireRole("editor", "/studio")` or `requireUser("/account")` from `src/lib/auth/session.ts`. These read the session from the database on every request:
+  - without a session, they redirect to sign in, with the page as `callbackUrl`;
+  - with a role that falls short, they answer 404, as if the page did not exist. A 403 would confirm that something is there.
+
+Call them in every page and every Server Action, not only in a layout: a layout does not run again on every navigation, and it does not stop its pages from rendering.
+
+The check runs after the page's static shell is sent, so the response status is already 200. A reader who opens `/studio` gets the 404 page with `noindex`, not a 404 status. The shell holds nothing from the studio.
+
+`/studio` has its own root layout, outside `[locale]`, so next-intl does not handle it: the proxy sends only the other paths to next-intl. The studio uses the default language for now (`src/i18n/request.ts`).
+
 ### Setup
 
 1. In Google Cloud Console, create an OAuth client ID of type "Web application", with these authorized redirect URIs:
@@ -207,6 +223,7 @@ Roles come from Better Auth's admin plugin and are stored in `users.role`. Each 
 | Path                  | Contents                                                        |
 | --------------------- | --------------------------------------------------------------- |
 | `src/app/[locale]/`   | Public pages; the `(site)` group adds the header and footer     |
+| `src/app/studio/`     | Private panel for editors and admins, with its own root layout  |
 | `src/components/`     | UI components, grouped by area; `ui/` holds the primitives      |
 | `src/lib/`            | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers |
 | `src/lib/auth.ts`     | Better Auth configuration, see Authentication                   |
@@ -224,4 +241,4 @@ Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres and readers can sign in with Google and have a role; the protected `/studio` and the account page come next.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, readers can sign in with Google and have a role, and `/studio` is protected; the account page comes next.

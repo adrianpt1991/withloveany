@@ -1,8 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "@/lib/auth";
-import { type Role, toRole } from "./roles";
+import { signInUrl } from "./callback-url";
+import { checkAccess, type Role, toRole } from "./roles";
 
 // The signed-in user, as the rest of the site sees them: only what pages need.
 // It leaves out the session itself, whose token must never reach the browser.
@@ -29,3 +31,42 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const { id, name, email, image, role } = session.user;
   return { id, name, email, image: image ?? null, role: toRole(role) };
 });
+
+// The real protection of a private page: call it at the start of the page
+// (not only in its layout, which does not run again on every navigation) and
+// in every Server Action or data function behind it. The proxy only redirects
+// visitors without a session cookie, which anyone can forge.
+//
+// A Server Component does not know its own URL, so the page passes it as
+// callbackUrl, the path to come back to after signing in.
+
+// Any signed-in user. Without a session, sends the visitor to sign in.
+export async function requireUser(callbackUrl: string): Promise<CurrentUser> {
+  return requireAccess("reader", callbackUrl);
+}
+
+// A signed-in user with at least this role. Without a session, sends the
+// visitor to sign in; with a lower role, answers 404, as if the page did not
+// exist.
+export async function requireRole(
+  minimum: Exclude<Role, "reader">,
+  callbackUrl: string,
+): Promise<CurrentUser> {
+  return requireAccess(minimum, callbackUrl);
+}
+
+async function requireAccess(minimum: Role, callbackUrl: string): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  const access = checkAccess(user?.role ?? null, minimum);
+
+  // redirect() and notFound() throw: they stop the render here. user is null
+  // exactly when access is "sign-in"; checking both lets TypeScript know.
+  if (access === "sign-in" || user === null) {
+    redirect(signInUrl(callbackUrl));
+  }
+  if (access === "not-found") {
+    notFound();
+  }
+
+  return user;
+}

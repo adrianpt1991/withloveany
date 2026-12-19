@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasRole, isAdminEmail, toRole } from "./roles";
+import { checkAccess, hasRole, isAdminEmail, toRole } from "./roles";
 
 describe("toRole", () => {
   it("keeps the three known roles", () => {
@@ -32,6 +32,32 @@ describe("hasRole", () => {
     expect(hasRole("reader", "editor")).toBe(false);
     expect(hasRole("reader", "admin")).toBe(false);
     expect(hasRole("editor", "admin")).toBe(false);
+  });
+});
+
+describe("checkAccess", () => {
+  it("sends a visitor without a session to sign in, whatever the page", () => {
+    expect(checkAccess(null, "reader")).toBe("sign-in");
+    expect(checkAccess(null, "editor")).toBe("sign-in");
+    expect(checkAccess(null, "admin")).toBe("sign-in");
+  });
+
+  it("lets in the account page any signed-in user", () => {
+    expect(checkAccess("reader", "reader")).toBe("allowed");
+    expect(checkAccess("editor", "reader")).toBe("allowed");
+    expect(checkAccess("admin", "reader")).toBe("allowed");
+  });
+
+  it("lets editors and admins into the studio, and hides it from readers", () => {
+    expect(checkAccess("reader", "editor")).toBe("not-found");
+    expect(checkAccess("editor", "editor")).toBe("allowed");
+    expect(checkAccess("admin", "editor")).toBe("allowed");
+  });
+
+  it("keeps admin pages for admins", () => {
+    expect(checkAccess("reader", "admin")).toBe("not-found");
+    expect(checkAccess("editor", "admin")).toBe("not-found");
+    expect(checkAccess("admin", "admin")).toBe("allowed");
   });
 });
 

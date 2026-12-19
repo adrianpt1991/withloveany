@@ -163,5 +163,13 @@
       "studio": "Studio",
       "signOut": "Salir"
     }
+  },
+  "Studio": {
+    "comingSoon": {
+      "eyebrow": "Studio",
+      "title": "Muy <highlight>pronto</highlight>",
+      "greeting": "Hola, {name}. Aquí escribirás, programarás y publicarás las historias.",
+      "backToSite": "Volver a la web"
+    }
   }
 }
