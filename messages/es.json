@@ -308,6 +308,14 @@
     },
     "toast": {
       "close": "Cerrar aviso"
+    },
+    "validation": {
+      "invalidOption": "Esta opción no es válida o ya no existe. Recarga la página e inténtalo de nuevo.",
+      "roomsRequired": "Elige al menos un espacio.",
+      "categoryRequired": "Elige una categoría.",
+      "slugTooShort": "Usa al menos 3 caracteres.",
+      "slugTooLong": "Usa como máximo 80 caracteres.",
+      "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos."
     }
   },
   "Account": {

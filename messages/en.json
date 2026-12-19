@@ -308,6 +308,14 @@
     },
     "toast": {
       "close": "Dismiss notice"
+    },
+    "validation": {
+      "invalidOption": "This option isn't valid or no longer exists. Reload the page and try again.",
+      "roomsRequired": "Choose at least one room.",
+      "categoryRequired": "Choose a category.",
+      "slugTooShort": "Use at least 3 characters.",
+      "slugTooLong": "Use 80 characters at most.",
+      "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another."
     }
   },
   "Account": {
