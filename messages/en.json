@@ -207,8 +207,6 @@
     "dashboard": {
       "greeting": "Hello, {name}",
       "intro": "Here is what is happening in the journal.",
-      "newPost": "New article",
-      "newPostHint": "Soon you will write articles from here.",
       "counts": {
         "label": "Articles by status",
         "draft": "Drafts",
@@ -217,7 +215,6 @@
       },
       "recent": {
         "title": "Recently edited",
-        "untitled": "Untitled",
         "empty": {
           "title": "No articles yet",
           "description": "When you write the first one, it will appear here."
@@ -232,9 +229,114 @@
       },
       "loading": "Loading the dashboard…"
     },
+    "posts": {
+      "newPost": "New article",
+      "newPostPending": "Creating…",
+      "untitled": "Untitled",
+      "allYear": "All year",
+      "noAuthor": "No author",
+      "filter": {
+        "label": "Filter by status",
+        "all": "All",
+        "draft": "Drafts",
+        "scheduled": "Scheduled",
+        "published": "Published"
+      },
+      "search": {
+        "label": "Search by title",
+        "placeholder": "Search by title…",
+        "submit": "Search",
+        "clear": "Clear search"
+      },
+      "table": {
+        "caption": "Articles",
+        "title": "Title",
+        "status": "Status",
+        "languages": "Languages",
+        "season": "Season",
+        "author": "Author",
+        "updatedAt": "Last modified"
+      },
+      "resultCount": "{count, plural, =0 {No articles} one {# article} other {# articles}}",
+      "pagination": {
+        "label": "Pages",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {page} of {pageCount}"
+      },
+      "empty": {
+        "title": "No articles yet",
+        "description": "It will start as a draft: nobody will see it until you publish it.",
+        "action": "Write the first article"
+      },
+      "noResults": {
+        "title": "No articles match",
+        "description": "Try another title or another status.",
+        "showAll": "Show all articles"
+      },
+      "loading": "Loading the articles…",
+      "errors": {
+        "createFailed": "The article could not be created. Please try again."
+      },
+      "editor": {
+        "back": "Back to articles",
+        "comingSoon": {
+          "title": "The editor is coming soon",
+          "description": "This is where you will write the article, in English and in Spanish."
+        },
+        "loading": "Loading the article…"
+      },
+      "delete": {
+        "trigger": "Delete",
+        "title": "Delete this draft?",
+        "description": "“{title}” will be deleted with all its translations. This cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "pending": "Deleting…",
+        "errors": {
+          "notDraft": "Not deleted: this article is no longer a draft, or no longer exists.",
+          "deleteFailed": "The draft could not be deleted. Please try again."
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "cover": {
+          "label": "Cover",
+          "comingSoon": "The cover will be chosen from the image library, which is coming soon."
+        },
+        "season": "Season",
+        "rooms": "Rooms",
+        "roomsHint": "Choose at least one.",
+        "category": "Category",
+        "categoryPlaceholder": "Choose a category",
+        "tags": "Tags",
+        "noTags": "There are no tags yet.",
+        "save": "Save settings",
+        "pending": "Saving…",
+        "saved": "Settings saved",
+        "errors": {
+          "saveFailed": "The settings could not be saved. Please try again.",
+          "notFound": "This article no longer exists."
+        }
+      }
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
+    },
+    "flash": {
+      "postDeleted": "Draft deleted"
+    },
+    "toast": {
+      "close": "Dismiss notice"
+    },
+    "validation": {
+      "invalidOption": "This option isn't valid or no longer exists. Reload the page and try again.",
+      "roomsRequired": "Choose at least one room.",
+      "categoryRequired": "Choose a category.",
+      "slugTooShort": "Use at least 3 characters.",
+      "slugTooLong": "Use 80 characters at most.",
+      "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another."
     }
   },
   "Account": {

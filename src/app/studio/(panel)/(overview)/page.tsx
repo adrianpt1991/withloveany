@@ -1,14 +1,11 @@
-import { PlusIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LatestComments } from "@/components/studio/dashboard/latest-comments";
 import { PostCounts } from "@/components/studio/dashboard/post-counts";
 import { RecentPosts } from "@/components/studio/dashboard/recent-posts";
-import { Button } from "@/components/studio/ui/button";
+import { NewPostButton } from "@/components/studio/posts/new-post-button";
 import { siteConfig } from "@/config/site";
 import { requireRole } from "@/lib/auth/session";
 import { getPostCountsByStatus, getRecentlyEditedPosts } from "@/lib/studio/dashboard";
-
-const NEW_POST_HINT_ID = "new-post-hint";
 
 // The dashboard, at /studio. (overview) is a route group, like (panel): it
 // keeps this folder out of the URL. It exists so that loading.tsx, next to
@@ -39,23 +36,7 @@ export default async function DashboardPage() {
           <p className="mt-1 text-sm text-muted-foreground">{t("intro")}</p>
         </div>
 
-        <div className="flex flex-col items-start gap-1.5 sm:items-end">
-          {/* Until the editor exists (step 3.4). focusableWhenDisabled sets
-              aria-disabled instead of disabled: the button stays reachable
-              with Tab, so screen readers announce it with the hint below. */}
-          <Button
-            disabled
-            focusableWhenDisabled
-            aria-describedby={NEW_POST_HINT_ID}
-            className="data-disabled:cursor-not-allowed data-disabled:opacity-50"
-          >
-            <PlusIcon aria-hidden="true" />
-            {t("newPost")}
-          </Button>
-          <p id={NEW_POST_HINT_ID} className="text-sm text-muted-foreground">
-            {t("newPostHint")}
-          </p>
-        </div>
+        <NewPostButton className="items-start sm:items-end" />
       </div>
 
       <PostCounts counts={counts} />

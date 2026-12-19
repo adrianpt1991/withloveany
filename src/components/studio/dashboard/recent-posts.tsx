@@ -1,35 +1,30 @@
 import { FileTextIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { EmptyState } from "@/components/studio/empty-state";
-import { Badge } from "@/components/studio/ui/badge";
+import { PostLocales } from "@/components/studio/posts/post-locales";
+import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { Card, CardContent, CardHeader } from "@/components/studio/ui/card";
 import { siteConfig } from "@/config/site";
-import type { PostStatus } from "@/lib/content/types";
-import type { RecentPost } from "@/lib/studio/post-summary";
+import type { PostSummary } from "@/lib/studio/post-summary";
 import { cn } from "@/lib/utils";
 
-const STATUS_VARIANTS = {
-  draft: "outline",
-  scheduled: "secondary",
-  published: "default",
-} as const satisfies Record<PostStatus, string>;
-
 type RecentPostsProps = {
-  posts: RecentPost[];
+  posts: PostSummary[];
   // The reference for "3 days ago", read by the page once the request is
   // known.
   now: Date;
   className?: string;
 };
 
-// The articles edited most recently, whatever their status. Not links yet:
-// the editor arrives in step 3.4.
+// The articles edited most recently, whatever their status. As in the list,
+// the title's link covers the whole row (relative), so a click anywhere on
+// it opens the article.
 export async function RecentPosts({ posts, now, className }: RecentPostsProps) {
   const locale = siteConfig.studioLocale;
-  const [t, tStatus, tLanguages, format] = await Promise.all([
+  const [t, tPosts, format] = await Promise.all([
     getTranslations({ locale, namespace: "Studio.dashboard.recent" }),
-    getTranslations({ locale, namespace: "Studio.postStatus" }),
-    getTranslations({ locale, namespace: "Languages" }),
+    getTranslations({ locale, namespace: "Studio.posts" }),
     getFormatter({ locale }),
   ]);
 
@@ -51,29 +46,20 @@ export async function RecentPosts({ posts, now, className }: RecentPostsProps) {
             {posts.map((post) => (
               <li
                 key={post.id}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 first:pt-0 last:pb-0"
+                className="relative flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3 first:pt-0 last:pb-0"
               >
-                <span
+                <Link
+                  href={`/studio/posts/${post.id}`}
                   className={cn(
-                    "min-w-0 basis-full truncate font-medium sm:flex-1 sm:basis-auto",
+                    "min-w-0 basis-full truncate font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring sm:flex-1 sm:basis-auto",
                     post.title === null && "font-normal text-muted-foreground italic",
                   )}
                 >
-                  {post.title ?? t("untitled")}
-                </span>
+                  {post.title ?? tPosts("untitled")}
+                </Link>
 
-                <Badge variant={STATUS_VARIANTS[post.status]}>{tStatus(post.status)}</Badge>
-
-                {/* "EN · ES" on screen; the languages' names for screen
-                    readers. */}
-                <span className="text-xs font-medium tracking-wide text-muted-foreground">
-                  <span aria-hidden="true">
-                    {post.locales.map((code) => code.toUpperCase()).join(" · ")}
-                  </span>
-                  <span className="sr-only">
-                    {format.list(post.locales.map((code) => tLanguages(code)))}
-                  </span>
-                </span>
+                <PostStatusBadge status={post.status} />
+                <PostLocales locales={post.locales} />
 
                 {/* Relative ("3 days ago"): it does not depend on the
                     server's time zone, unlike a date with its time. */}

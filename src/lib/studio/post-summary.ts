@@ -17,8 +17,9 @@ export function toStatusCounts(
   return counts;
 }
 
-// A post as the dashboard lists it.
-export type RecentPost = {
+// A post with its title and languages: what the dashboard lists, and the
+// base of the list's rows and of the article's page.
+export type PostSummary = {
   id: string;
   // null when no translation has a title yet.
   title: string | null;
@@ -28,13 +29,19 @@ export type RecentPost = {
   updatedAt: Date;
 };
 
-type PostRow = Pick<RecentPost, "id" | "status" | "updatedAt">;
-type TranslationRow = { locale: Locale; title: string };
+export type PostRow = Pick<PostSummary, "id" | "status" | "updatedAt">;
+export type TranslationRow = { locale: Locale; title: string };
 
 // Joins a post with its translations, given in any order. The title is the
 // default language's (English); if it is missing or blank, the first other
 // language's that has one.
-export function summarizePost(post: PostRow, translations: TranslationRow[]): RecentPost {
+//
+// Generic: a row with more fields than PostRow (the list's author and
+// season) keeps them, and so does its type.
+export function summarizePost<T extends PostRow>(
+  post: T,
+  translations: TranslationRow[],
+): T & Pick<PostSummary, "title" | "locales"> {
   const locales = routing.locales.filter((locale) =>
     translations.some((translation) => translation.locale === locale),
   );
