@@ -1,10 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link } from "@/i18n/navigation";
+import { hasRole, toRole } from "@/lib/auth/roles";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "./user-avatar";
@@ -84,7 +86,7 @@ function SignInLinks({ href, className }: SignInLinksProps) {
 }
 
 type AccountMenuProps = {
-  user: { name: string; email: string; image?: string | null };
+  user: { name: string; email: string; image?: string | null; role?: string | null };
 };
 
 // The photo opens a panel with the reader's name and their links. It follows
@@ -95,6 +97,8 @@ function AccountMenu({ user }: AccountMenuProps) {
   const signOut = useSignOut();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
+  // Only shows the link: /studio checks the role again on the server.
+  const canOpenStudio = hasRole(toRole(user.role), "editor");
 
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -179,6 +183,15 @@ function AccountMenu({ user }: AccountMenuProps) {
               {t("account")}
             </Link>
           </li>
+          {canOpenStudio && (
+            <li>
+              {/* /studio has no locale prefix, so not the next-intl Link,
+                  which would turn it into /es/studio. */}
+              <NextLink href="/studio" className={cn(textLinkStyles, "w-full")}>
+                {t("studio")}
+              </NextLink>
+            </li>
+          )}
           <li>
             <button
               type="button"

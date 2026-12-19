@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import NextLink from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSignInHref } from "@/components/auth/use-sign-in-href";
 import { useSignOut } from "@/components/auth/use-sign-out";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link, usePathname } from "@/i18n/navigation";
+import { hasRole, toRole } from "@/lib/auth/roles";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -33,6 +35,8 @@ export function MobileNav({ items }: { items: NavItem[] }) {
   // The menu opens after the page has loaded, so the session is usually
   // known by then; while it loads, the menu offers "Sign in".
   const { data: session } = authClient.useSession();
+  // Only shows the link: /studio checks the role again on the server.
+  const canOpenStudio = session !== null && hasRole(toRole(session.user.role), "editor");
   const signInHref = useSignInHref();
   const signOut = useSignOut();
 
@@ -164,7 +168,8 @@ export function MobileNav({ items }: { items: NavItem[] }) {
             </ul>
           </nav>
 
-          <div className="mt-7 flex gap-8">
+          {/* Wraps when the four links of an editor do not fit on one line. */}
+          <div className="mt-7 flex flex-wrap gap-x-8">
             <Link
               href={{ pathname: "/", hash: "newsletter" }}
               onClick={closeMenu}
@@ -177,6 +182,12 @@ export function MobileNav({ items }: { items: NavItem[] }) {
                 <Link href="/account" onClick={closeMenu} className={secondaryLinkStyles}>
                   {tAccount("account")}
                 </Link>
+                {canOpenStudio && (
+                  // /studio has no locale prefix: see the user menu.
+                  <NextLink href="/studio" onClick={closeMenu} className={secondaryLinkStyles}>
+                    {tAccount("studio")}
+                  </NextLink>
+                )}
                 <button
                   type="button"
                   onClick={handleSignOut}

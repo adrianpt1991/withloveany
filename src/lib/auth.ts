@@ -2,14 +2,22 @@ import "server-only";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 // The build without Kysely, which only direct database connections need.
 import { betterAuth } from "better-auth/minimal";
+import { admin } from "better-auth/plugins";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { accounts, sessions, users, verifications } from "@/db/schema";
+import { ac, accessRoles } from "@/lib/auth/access-control";
+import { isAdminEmail } from "@/lib/auth/roles";
 import {
+  getAdminEmails,
   getBetterAuthSecret,
   getGoogleClientId,
   getGoogleClientSecret,
   getSiteUrl,
 } from "@/lib/env";
+
+// Read once, when the server starts: a malformed list stops it right away.
+const adminEmails = getAdminEmails();
 
 // The Better Auth server: sign-in with Google only, with users and sessions
 // in Postgres. src/app/api/auth/[...all]/route.ts serves its endpoints, and
@@ -49,5 +57,49 @@ export const auth = betterAuth({
     // The site never calls Google APIs, but Better Auth stores the tokens
     // anyway: encrypted, a leaked database does not expose them.
     encryptOAuthTokens: true,
+  },
+  plugins: [
+    // Roles (src/lib/auth/roles.ts) and the /api/auth/admin/* endpoints to
+    // manage users, which only admins may call (src/lib/auth/access-control.ts).
+    admin({ ac, roles: accessRoles, defaultRole: "reader", adminRoles: ["admin"] }),
+  ],
+  // ADMIN_EMAILS makes the first admins. It only promotes, never demotes: an
+  // admin demoted later from /studio keeps the role they are given there, as
+  // long as their email is also removed from the list. Only verified emails
+  // count, so nobody becomes admin with an address that Google did not confirm
+  // is theirs.
+  databaseHooks: {
+    user: {
+      create: {
+        // Runs after the admin plugin's own hook, which sets the default role:
+        // a listed user is created as admin.
+        before: async (user) => {
+          if (user.emailVerified && isAdminEmail(user.email, adminEmails)) {
+            return { data: { role: "admin" } };
+          }
+        },
+      },
+    },
+    session: {
+      create: {
+        // Every sign-in creates a session: an existing user whose email was
+        // added to ADMIN_EMAILS later becomes admin here. Changes nothing
+        // otherwise. Emails are compared in lowercase: Better Auth stores them
+        // so, and getAdminEmails() returns them so.
+        after: async (session) => {
+          await db
+            .update(users)
+            .set({ role: "admin" })
+            .where(
+              and(
+                eq(users.id, session.userId),
+                ne(users.role, "admin"),
+                eq(users.emailVerified, true),
+                inArray(users.email, adminEmails),
+              ),
+            );
+        },
+      },
+    },
   },
 });

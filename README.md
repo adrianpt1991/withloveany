@@ -42,13 +42,14 @@ The public site is built and reads its content from Postgres: six sample article
   - correct `lang` attributes.
 - **Mobile navigation:** a full-screen menu built on the native `<dialog>` element.
 - **Style guide** at `/styleguide`: an internal page, hidden from search engines, that shows the design tokens and components.
-- **User menu:** signed-in readers see their Google photo in the header (or their initial), with links to their account and to sign out; the mobile menu has the same links. The header stays static: the browser asks for the session after the page loads.
+- **User menu:** signed-in readers see their Google photo in the header (or their initial), with links to their account and to sign out; the mobile menu has the same links. Editors and admins also see a link to Studio. The header stays static: the browser asks for the session after the page loads.
+- **Roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`. See Authentication.
 
 The header and footer already link to Account, Privacy and Terms; those pages come in later steps.
 
 ## What comes next
 
-- Roles (reader, editor, admin), the account page and a private `/studio`.
+- The account page, and `/studio` protected on the server for editors and admins.
 - `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
@@ -163,11 +164,30 @@ Until then, each deployment builds the pages again from the database. After chan
 
 Readers sign in with Google through [Better Auth](https://better-auth.com). There is no email and password sign-in. Users, their Google accounts and their sessions live in Postgres (`src/db/schema/auth.ts`).
 
-| File                                 | Role                                                             |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| `src/lib/auth.ts`                    | Server configuration, server-only                                |
-| `src/app/api/auth/[...all]/route.ts` | Serves the Better Auth endpoints under `/api/auth`               |
-| `src/lib/auth-client.ts`             | Browser client for Client Components: sign-in, sign-out, session |
+| File                                 | Purpose                                                               |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `src/lib/auth.ts`                    | Server configuration, server-only                                     |
+| `src/app/api/auth/[...all]/route.ts` | Serves the Better Auth endpoints under `/api/auth`                    |
+| `src/lib/auth-client.ts`             | Browser client for Client Components: sign-in, sign-out, session      |
+| `src/lib/auth/session.ts`            | `getCurrentUser()`: the signed-in user and their role, server-only    |
+| `src/lib/auth/roles.ts`              | The three roles and the rules that compare them                       |
+| `src/lib/auth/access-control.ts`     | Permissions for the admin plugin's endpoints under `/api/auth/admin/` |
+
+### Roles
+
+Roles come from Better Auth's admin plugin and are stored in `users.role`. Each role can do everything the roles before it can. The full table is in [`docs/concept.md`](docs/concept.md).
+
+| Role     | Can also                                                   |
+| -------- | ---------------------------------------------------------- |
+| `reader` | Comment, give a ♡ and save articles. Every new user is one |
+| `editor` | Write and publish in `/studio`, moderate comments          |
+| `admin`  | Send the newsletter, change site settings and users' roles |
+
+- **The first admins come from `ADMIN_EMAILS`.** A listed user is created as admin. An existing user becomes admin the next time they sign in after their email is added to the list.
+- **Only Google-verified emails count**, so nobody becomes admin with an address that is not theirs.
+- **The list only promotes, never demotes.** To remove an admin, take their email off the list and change their role.
+- **Users cannot set their own role.** Better Auth rejects it, and only admins can call the `/api/auth/admin/*` endpoints.
+- **The menus only show or hide links.** Access is always checked on the server.
 
 ### Setup
 
@@ -190,6 +210,7 @@ Readers sign in with Google through [Better Auth](https://better-auth.com). Ther
 | `src/components/`     | UI components, grouped by area; `ui/` holds the primitives      |
 | `src/lib/`            | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers |
 | `src/lib/auth.ts`     | Better Auth configuration, see Authentication                   |
+| `src/lib/auth/`       | Roles, permissions and the server helper for the current user   |
 | `src/app/api/auth/`   | Better Auth endpoints                                           |
 | `src/lib/content/`    | Content types (posts, taxonomy, rich text) and pure helpers     |
 | `src/content/sample/` | Sample posts and taxonomy, the source data of `pnpm db:seed`    |
@@ -203,4 +224,4 @@ Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres and readers can sign in with Google; roles come next.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres and readers can sign in with Google and have a role; the protected `/studio` and the account page come next.

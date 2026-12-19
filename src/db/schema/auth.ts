@@ -1,8 +1,10 @@
 import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { roleEnum } from "./enums";
 
 // The core tables of Better Auth (src/lib/auth.ts): users, their sign-in
 // methods, their sessions, and short-lived values such as the state of a
-// sign-in in progress.
+// sign-in in progress. Plus the fields of its admin plugin: the role and the
+// ban of a user, and who is impersonating a session.
 //
 // Written by hand from the Better Auth documentation: its CLI cannot load the
 // auth config, because src/db/index.ts imports "server-only". Better Auth
@@ -21,6 +23,14 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull().default(false),
   // URL of the profile photo from Google.
   image: text("image"),
+  // Admin plugin. Better Auth sets the role on sign-up and only admins can
+  // change it: users cannot set it themselves.
+  role: roleEnum("role").notNull().default("reader"),
+  // Admin plugin. A banned user cannot sign in until banExpires, or ever if it
+  // is null.
+  banned: boolean("banned").notNull().default(false),
+  banReason: text("ban_reason"),
+  banExpires: timestamp("ban_expires", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
@@ -41,6 +51,8 @@ export const sessions = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    // Admin plugin: the id of the admin using this session as the user, if any.
+    impersonatedBy: text("impersonated_by"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

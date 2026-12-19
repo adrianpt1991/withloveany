@@ -160,6 +160,7 @@
     "userMenu": {
       "label": "Account menu",
       "account": "Account",
+      "studio": "Studio",
       "signOut": "Sign out"
     }
   }
