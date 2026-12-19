@@ -164,7 +164,7 @@ El sitio nace en inglés con la estructura bilingüe completa, así que añadir 
 - **Slugs:** cada artículo tiene un slug por idioma (/journal/autumn-living-room y /es/journal/salon-de-otono). Los segmentos fijos de las rutas quedan en inglés.
 - **Textos de interfaz:** en messages/en.json y messages/es.json desde el primer día, nunca escritos dentro de los componentes.
 - **Contenido:** una tabla posts con lo común y una tabla post\_translations con lo que cambia por idioma. Las taxonomías también se traducen.
-- **Selector de idioma:** solo aparece cuando el artículo tiene traducción. Las etiquetas hreflang le indican a Google qué versión mostrar.
+- **Selector de idioma:** cada artículo traducido enlaza a su traducción bajo la cabecera ("Also available in Español"). Un selector global EN · ES en el header y el menú móvil lleva a la misma página en el otro idioma, o a su portada si no existe; queda oculto (`spanishPublished` en src/config/site.ts) hasta que haya contenido en español. Las etiquetas hreflang, solo con los idiomas en que existe cada página, le indican a Google qué versión mostrar.
 - **Interacción:** comentarios, ♡ y guardados son del artículo, compartidos entre idiomas. Cada comentario guarda el idioma en que se escribió.
 - **Formato:** fechas y números según el idioma del lector.
 - **Newsletter:** cada suscriptor recibe el resumen en su idioma.

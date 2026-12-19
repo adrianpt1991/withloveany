@@ -92,6 +92,12 @@
     "retry": "Try again",
     "home": "Back home"
   },
+  "Languages": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español",
+    "availableIn": "Also available in <language>{name}</language>"
+  },
   "Article": {
     "byline": "By Any",
     "readingTime": "{minutes, plural, one {# min read} other {# min read}}",

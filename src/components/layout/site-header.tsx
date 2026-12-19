@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { UserMenu, UserMenuPlaceholder } from "@/components/auth/user-menu";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
+import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { getNavItems } from "./nav-items";
@@ -45,6 +47,8 @@ export async function SiteHeader() {
         </Link>
 
         <div className="flex items-center justify-end gap-8">
+          {siteConfig.spanishPublished && <LanguageSwitcher className="hidden lg:flex" />}
+
           <Link
             href={{ pathname: "/", hash: "newsletter" }}
             className={cn(linkStyles, "hidden lg:inline-flex")}

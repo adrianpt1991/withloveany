@@ -11,5 +11,13 @@ export default defineConfig({
     // whatever an earlier test stubbed or spied on.
     unstubEnvs: true,
     restoreMocks: true,
+    server: {
+      deps: {
+        // next-intl's ESM build imports "next/navigation" without the .js
+        // extension. Next.js resolves that, but Node does not, so Vite
+        // processes next-intl itself instead of handing it to Node.
+        inline: ["next-intl"],
+      },
+    },
   },
 });

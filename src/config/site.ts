@@ -12,6 +12,10 @@ export const siteConfig: {
   // the Seasons link. Change both fields together, e.g. "winter" and 2027.
   activeSeason: Season;
   activeSeasonYear: number;
+  // Shows the EN · ES switcher in the header and the mobile menu. Keep it off
+  // until there are articles in Spanish: until then, switching would mostly
+  // land on an empty journal. Articles link to their translations either way.
+  spanishPublished: boolean;
   // The YouTube video in the home page's video block. Update it with each
   // new video: it is the part after "v=" in the video's URL.
   latestVideoId: string;
@@ -21,6 +25,7 @@ export const siteConfig: {
   name: "Withlove by Any",
   activeSeason: "autumn",
   activeSeasonYear: 2026,
+  spanishPublished: false,
   latestVideoId: "tBnpcFHDqdI",
   social: {
     youtube: "https://www.youtube.com/@withloveany",

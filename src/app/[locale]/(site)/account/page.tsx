@@ -3,11 +3,16 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AccountProfile, AccountProfileSkeleton } from "@/components/account/account-profile";
 import { SavedStories } from "@/components/account/saved-stories";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { highlight } from "@/components/ui/highlight";
 import { getPathname } from "@/i18n/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { localizedPaths } from "@/lib/localized-paths";
+
+// For the language switcher only: the page has no hreflang links.
+const PATHS = localizedPaths({ pathname: "/account" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Account");
@@ -28,6 +33,7 @@ export default async function AccountPage() {
 
   return (
     <main className="pt-20 pb-24 md:pt-28 md:pb-32">
+      <CurrentPagePaths paths={PATHS} />
       <Container className="flex flex-col items-center text-center">
         <Eyebrow tone="accent">{t("eyebrow")}</Eyebrow>
         <h1 className="mt-6 text-5xl md:text-6xl">{t.rich("title", { highlight })}</h1>

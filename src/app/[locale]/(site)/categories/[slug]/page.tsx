@@ -3,8 +3,9 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { TermListing } from "@/components/content/term-listing";
-import { localizedAlternates } from "@/i18n/alternates";
+import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
 import { routing } from "@/i18n/routing";
+import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPosts } from "@/lib/posts";
 import { getCategories, getCategoryBySlug, getCategorySlugs } from "@/lib/taxonomy";
 
@@ -22,6 +23,11 @@ export async function generateStaticParams({
   }
   const categories = await getCategories(params.locale);
   return categories.map((category) => ({ slug: category.slug }));
+}
+
+// The category's path in each locale, for hreflang and the language switcher.
+async function categoryPaths(key: string) {
+  return localizedPaths({ pathname: "/categories/[slug]", slugs: await getCategorySlugs(key) });
 }
 
 export async function generateMetadata({
@@ -43,12 +49,11 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: "Listing" });
-  const slugs = await getCategorySlugs(category.key);
 
   return {
     title: category.name,
     description: t("categoryDescription", { name: category.name }),
-    alternates: localizedAlternates(locale, (item) => `/categories/${slugs[item]}`),
+    alternates: localizedAlternates(locale, await categoryPaths(category.key)),
   };
 }
 
@@ -67,9 +72,11 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/cate
 
   const t = await getTranslations("Listing");
   const posts = await getPosts({ locale, categoryKey: category.key });
+  const paths = await categoryPaths(category.key);
 
   return (
     <main>
+      <CurrentPagePaths paths={paths} />
       <TermListing eyebrow={t("category")} name={category.name} posts={posts} />
     </main>
   );
