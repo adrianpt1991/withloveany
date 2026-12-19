@@ -8,8 +8,10 @@ export default getRequestConfig(async ({ locale }) => {
   if (!locale) {
     const param = await rootParams.locale();
     if (param === undefined) {
-      // /studio has its own root layout, without [locale]. The language of its
-      // interface is still open (docs/concept.md): the default one for now.
+      // /studio has its own root layout, without [locale]. The site's pages
+      // shown there, such as its 404, use the default language. The studio's
+      // interface asks for its own (siteConfig.studioLocale) explicitly, and
+      // then `locale` is already set.
       locale = routing.defaultLocale;
     } else if (hasLocale(routing.locales, param)) {
       locale = param;

@@ -171,11 +171,37 @@
     }
   },
   "Studio": {
+    "metaTitle": "Studio",
+    "brand": "Studio",
+    "nav": {
+      "label": "Studio",
+      "dashboard": "Escritorio",
+      "posts": "Artículos",
+      "media": "Imágenes",
+      "comments": "Comentarios",
+      "taxonomy": "Taxonomías",
+      "newsletter": "Newsletter",
+      "users": "Usuarios",
+      "settings": "Ajustes",
+      "menu": "Menú",
+      "openMenu": "Abrir el menú",
+      "closeMenu": "Cerrar el menú"
+    },
+    "header": {
+      "viewSite": "Ver el sitio",
+      "newTab": "(se abre en otra pestaña)"
+    },
+    "userMenu": {
+      "signOut": "Cerrar sesión"
+    },
+    "roles": {
+      "reader": "Lector",
+      "editor": "Editor",
+      "admin": "Admin"
+    },
     "comingSoon": {
-      "eyebrow": "Studio",
-      "title": "Muy <highlight>pronto</highlight>",
-      "greeting": "Hola, {name}. Aquí escribirás, programarás y publicarás las historias.",
-      "backToSite": "Volver a la web"
+      "title": "Próximamente",
+      "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
     }
   },
   "Account": {

@@ -171,11 +171,37 @@
     }
   },
   "Studio": {
+    "metaTitle": "Studio",
+    "brand": "Studio",
+    "nav": {
+      "label": "Studio",
+      "dashboard": "Dashboard",
+      "posts": "Articles",
+      "media": "Images",
+      "comments": "Comments",
+      "taxonomy": "Taxonomies",
+      "newsletter": "Newsletter",
+      "users": "Users",
+      "settings": "Settings",
+      "menu": "Menu",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "header": {
+      "viewSite": "View site",
+      "newTab": "(opens in a new tab)"
+    },
+    "userMenu": {
+      "signOut": "Sign out"
+    },
+    "roles": {
+      "reader": "Reader",
+      "editor": "Editor",
+      "admin": "Admin"
+    },
     "comingSoon": {
-      "eyebrow": "Studio",
-      "title": "Coming <highlight>soon</highlight>",
-      "greeting": "Hello, {name}. This is where you will write, schedule and publish stories.",
-      "backToSite": "Back to the site"
+      "title": "Coming soon",
+      "description": "This section is still being built. It will arrive in an upcoming version of Studio."
     }
   },
   "Account": {

@@ -334,7 +334,7 @@ El mayor riesgo es el alcance del editor Tiptap; el resto se controla con límit
 
 - [ ] Proveedor de imágenes: Cloudinary o Vercel Blob.
 - [ ] Nombre de la newsletter y frecuencia de arranque: semanal o mensual.
-- [ ] Idioma de la interfaz del panel /studio: Any trabaja en español.
+- [x] Idioma de la interfaz del panel /studio: español (`studioLocale` en src/config/site.ts).
 - [ ] Herramienta de analíticas: Vercel Web Analytics, Plausible o Umami.
 - [ ] Confirmar que withloveany está libre en Vercel y como dominio .com.
 - [ ] Elegir los 6 a 8 artículos de lanzamiento.

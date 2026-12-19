@@ -1,0 +1,105 @@
+/* The studio's stylesheet, imported only by its root layout (layout.tsx).
+   shadcn/ui's theme lives here, so the site's stylesheet stays as it is.
+
+   It builds on the site's stylesheet instead of standing alone: the studio's
+   404 page is the site's own, with its header and footer, and needs the
+   site's tokens, fonts and base styles. One stylesheet also means one
+   Tailwind build: two on the same page would each bring their own reset and
+   utilities, and the later one would override the earlier one's rules. */
+@import "../globals.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* The studio has no dark mode. shadcn's components carry dark: classes, which
+   by default follow the system's dark mode; this ties them to a .dark class
+   that nothing sets. */
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn's theme, mapped to the brand: ivory background, espresso text and
+   primary, sand borders, small radius. The values point to the brand colors
+   of globals.css, so each color is defined once. */
+:root {
+  --radius: 0.25rem;
+
+  --background: var(--color-ivory);
+  --foreground: var(--color-espresso);
+  --card: var(--color-ivory);
+  --card-foreground: var(--color-espresso);
+  --popover: var(--color-ivory);
+  --popover-foreground: var(--color-espresso);
+  --primary: var(--color-espresso);
+  --primary-foreground: var(--color-ivory);
+  --secondary: var(--color-linen);
+  --secondary-foreground: var(--color-espresso);
+  --muted: var(--color-linen);
+  --muted-foreground: var(--color-stone);
+  --accent: var(--color-linen);
+  --accent-foreground: var(--color-espresso);
+  --destructive: var(--color-burgundy);
+  --border: var(--color-sand);
+  /* Form fields: the same stone/70 border as the site's, which reaches 3:1
+     against ivory (docs/design/README.md). */
+  --input: color-mix(in oklab, var(--color-stone) 70%, transparent);
+  --ring: var(--color-stone);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  /* Replaces the site's --color-accent (the season's accent) in this build.
+     .site-page, below, gives the site's pages their accent back. */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* The interface uses the system's sans-serif. Only page titles (h1) keep
+     the site's Cormorant, from globals.css. */
+  body {
+    @apply bg-background font-sans text-foreground;
+    line-height: 1.5;
+  }
+
+  h2,
+  h3,
+  h4 {
+    font-family: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* A site page shown inside the studio: its 404 (not-found.tsx). Gives it
+     back the site's body text and the season's accent, which shadcn's accent
+     replaces in this build. */
+  .site-page {
+    --accent: var(--season-accent);
+    font-family: var(--font-serif);
+    line-height: 1.7;
+  }
+}

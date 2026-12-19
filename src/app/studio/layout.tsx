@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
 import { siteConfig } from "@/config/site";
 import { getSiteUrl } from "@/lib/env";
 import { fontVariables } from "../fonts";
-import "../globals.css";
+import "./studio.css";
 
 // The studio, Any's private panel, has its own root layout: it lives outside
 // [locale], with no language prefix and without the site's header and footer.
@@ -12,6 +11,7 @@ import "../globals.css";
 //
 // Nothing here checks the session: a layout does not run again on every
 // navigation. Each studio page calls requireRole() (src/lib/auth/session.ts).
+// The studio's frame (sidebar and header) is in (panel)/layout.tsx.
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -20,13 +20,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function StudioLayout({ children }: LayoutProps<"/studio">) {
-  // The default language for now: see src/i18n/request.ts.
-  const locale = await getLocale();
-
+export default function StudioLayout({ children }: LayoutProps<"/studio">) {
   return (
-    <html lang={locale} data-season={siteConfig.activeSeason} className={fontVariables}>
+    // The studio's language. Menus and panels render at the end of <body>,
+    // outside the frame, and take theirs from here. The 404 page, which is
+    // the site's, sets its own (not-found.tsx).
+    <html
+      lang={siteConfig.studioLocale}
+      data-season={siteConfig.activeSeason}
+      className={fontVariables}
+    >
       <body className="antialiased">
+        {/* Messages in the request's language, the site's default under
+            /studio, for the site's components on the 404 page. The frame
+            adds its own provider, in the studio's language. */}
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
