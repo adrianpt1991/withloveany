@@ -16,3 +16,10 @@ export const VALIDATION_ERRORS = [
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];
+
+// The code in a Zod error message. Every message of the schemas here is a
+// code (their tests check it); anything else would be Zod's own English
+// text, which the studio never shows: it becomes the generic code.
+export function toValidationError(message: string): ValidationError {
+  return VALIDATION_ERRORS.find((code) => code === message) ?? "invalidOption";
+}

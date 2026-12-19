@@ -5,16 +5,18 @@ import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/studio/empty-state";
 import { DeleteDraftButton } from "@/components/studio/posts/delete-draft-button";
 import { PostLocales } from "@/components/studio/posts/post-locales";
+import { PostSettingsForm } from "@/components/studio/posts/post-settings-form";
 import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
 import { requireRole } from "@/lib/auth/session";
-import { getStudioPost } from "@/lib/studio/posts";
+import { getStudioPost, getStudioPostSettings } from "@/lib/studio/posts";
+import { getTaxonomyOptions } from "@/lib/studio/taxonomy";
 import { cn } from "@/lib/utils";
 
-// An article's page in the studio, at /studio/posts/[id]. For now only its
-// title, its status and, for a draft, "Eliminar": the content editor arrives
-// in step 3.11 and the settings in step 3.6.
+// An article's page in the studio, at /studio/posts/[id]: its title, its
+// status, "Eliminar" for a draft, and its settings. The content editor
+// arrives in step 3.11, in the main column.
 //
 // params only exists once a request arrives, so the page renders on each
 // request, inside loading.tsx's <Suspense>.
@@ -22,22 +24,24 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
   const { id } = await params;
   await requireRole("editor", `/studio/posts/${id}`);
 
-  const [post, t] = await Promise.all([
+  const [post, settings, options, t] = await Promise.all([
     getStudioPost(id),
+    getStudioPostSettings(id),
+    getTaxonomyOptions(),
     getTranslations({ locale: siteConfig.studioLocale, namespace: "Studio.posts" }),
   ]);
 
   // An id that matches no post, or is not a uuid. The studio's 404 is the
   // site's own (studio/not-found.tsx), as for any unknown path under
   // /studio.
-  if (!post) {
+  if (!post || !settings) {
     notFound();
   }
 
   const title = post.title ?? t("untitled");
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <Link
         href="/studio/posts"
         className={cn(buttonVariants({ variant: "ghost" }), "-ml-2.5 self-start")}
@@ -67,12 +71,20 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
         {post.status === "draft" && <DeleteDraftButton postId={post.id} title={title} />}
       </div>
 
-      <EmptyState
-        icon={PencilLineIcon}
-        title={t("editor.comingSoon.title")}
-        description={t("editor.comingSoon.description")}
-        className="rounded-lg border border-dashed py-16"
-      />
+      {/* Two columns on wide screens: the editor, and the settings beside
+          it. On narrow ones, the settings come after the editor. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <EmptyState
+          icon={PencilLineIcon}
+          title={t("editor.comingSoon.title")}
+          description={t("editor.comingSoon.description")}
+          className="rounded-lg border border-dashed py-16"
+        />
+
+        {/* The key: another article's page gets a new form, with its own
+            state, not the previous article's answers. */}
+        <PostSettingsForm key={post.id} postId={post.id} options={options} defaults={settings} />
+      </div>
     </div>
   );
 }

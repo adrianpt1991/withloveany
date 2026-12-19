@@ -1,18 +1,28 @@
 "use server";
 
 import "server-only";
-import { and, eq } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { and, asc, eq } from "drizzle-orm";
+import { refresh, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
-import { posts, postTranslations } from "@/db/schema";
+import { postRooms, posts, postTags, postTranslations } from "@/db/schema";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
+import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { readingTime } from "@/lib/content/reading-time";
-import { deleteDraftSchema } from "@/lib/validation/post";
+import type { PostStatus } from "@/lib/content/types";
+import { deleteDraftSchema, postIdSchema, postSettingsSchema } from "@/lib/validation/post";
 import { emptyDoc, NEW_POST_TITLE, provisionalSlug } from "./draft";
 import { FLASH_COOKIE, type Flash } from "./flash";
+import {
+  keepOrder,
+  type PostSettingsErrors,
+  type PostSettingsValues,
+  readPostSettingsForm,
+  settingsErrors,
+} from "./post-settings";
+import { findSettingsTerms, type SettingsTermIds } from "./taxonomy";
 
 // The studio's Server Actions on articles. "use server" makes every function
 // exported here callable from the browser: Next.js gives each one an id, and
@@ -120,4 +130,126 @@ export async function deleteDraft(
   // replace: the deleted draft's page leaves the history, so Back does not
   // return to it.
   redirect("/studio/posts", RedirectType.replace);
+}
+
+export type SavePostSettingsState = {
+  // What the form sent. After an action, React resets the form's fields to
+  // their default values, and the form takes these as its defaults: a
+  // rejected choice stays on screen, to be fixed.
+  values: PostSettingsValues;
+  // Next to each field.
+  fieldErrors?: PostSettingsErrors;
+  // For the whole form: a key of Studio.posts.settings.errors.
+  error?: "saveFailed" | "notFound";
+  // Shows the "Ajustes guardados" toast.
+  saved?: boolean;
+} | null;
+
+// Saves an article's season, category, rooms and tags, whatever its status:
+// a published article changes on the site too.
+export async function savePostSettings(
+  _previousState: SavePostSettingsState,
+  formData: FormData,
+): Promise<SavePostSettingsState> {
+  await requireRole("editor", "/studio/posts");
+
+  const values = readPostSettingsForm(formData);
+
+  const postId = postIdSchema.safeParse(formData.get("postId"));
+  if (!postId.success) {
+    return { values, error: "notFound" };
+  }
+
+  // First the shape, with Zod. "" in the season select is "Todo el año".
+  const input = postSettingsSchema.safeParse({ ...values, season: values.season || null });
+  if (!input.success) {
+    return { values, fieldErrors: settingsErrors(input.error) };
+  }
+
+  let status: PostStatus | null;
+  try {
+    // Then the database: whether those terms exist.
+    const terms = await findSettingsTerms(input.data);
+    if ("errors" in terms) {
+      return { values, fieldErrors: terms.errors };
+    }
+    status = await writeSettings(postId.data, terms.ids);
+  } catch (error) {
+    console.error("Could not save a post's settings:", error);
+    return { values, error: "saveFailed" };
+  }
+
+  if (status === null) {
+    return { values, error: "notFound" };
+  }
+
+  // A published article changes on the site: its page, and the listings
+  // that show its season, rooms and category. updateTag empties those cache
+  // entries now, so the next visit reads the new settings. Drafts and
+  // scheduled articles are not on the site yet.
+  if (status === "published") {
+    updateTag(POSTS_TAG);
+    updateTag(postTag(postId.data));
+  }
+  // The pages the browser keeps for Back and Forward: the list shows each
+  // article's season and last edit.
+  refresh();
+
+  return { values, saved: true };
+}
+
+// Writes the settings in one transaction: the post's season and category,
+// then its rooms and tags, replaced. Either all of it is saved or none, so
+// an article never ends up with its new category and its old rooms.
+// Returns the post's status, or null if the post no longer exists.
+//
+// Not exported: in a "use server" file, only exported functions can be
+// called from the browser.
+async function writeSettings(postId: string, ids: SettingsTermIds): Promise<PostStatus | null> {
+  return db.transaction(async (tx) => {
+    // Drizzle also sets updated_at: the list shows the article as just edited.
+    const [post] = await tx
+      .update(posts)
+      .set({ seasonId: ids.seasonId, categoryId: ids.categoryId })
+      .where(eq(posts.id, postId))
+      .returning({ status: posts.status });
+    if (!post) {
+      return null;
+    }
+
+    // One query at a time: a transaction runs on a single connection.
+    const currentRooms = await tx
+      .select({ id: postRooms.roomId })
+      .from(postRooms)
+      .where(eq(postRooms.postId, postId))
+      .orderBy(asc(postRooms.position));
+    const roomIds = keepOrder(
+      currentRooms.map((row) => row.id),
+      ids.roomIds,
+    );
+    await tx.delete(postRooms).where(eq(postRooms.postId, postId));
+    // There is always a room: the schema asks for at least one.
+    await tx
+      .insert(postRooms)
+      .values(roomIds.map((roomId, position) => ({ postId, roomId, position })));
+
+    const currentTags = await tx
+      .select({ id: postTags.tagId })
+      .from(postTags)
+      .where(eq(postTags.postId, postId))
+      .orderBy(asc(postTags.position));
+    const tagIds = keepOrder(
+      currentTags.map((row) => row.id),
+      ids.tagIds,
+    );
+    await tx.delete(postTags).where(eq(postTags.postId, postId));
+    // insert() needs at least one row, and an article may have no tags.
+    if (tagIds.length > 0) {
+      await tx
+        .insert(postTags)
+        .values(tagIds.map((tagId, position) => ({ postId, tagId, position })));
+    }
+
+    return post.status;
+  });
 }

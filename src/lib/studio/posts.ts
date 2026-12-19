@@ -2,7 +2,18 @@ import "server-only";
 import { and, asc, desc, eq, exists, ilike, inArray } from "drizzle-orm";
 import { siteConfig } from "@/config/site";
 import { db } from "@/db";
-import { posts, postTranslations, seasonTranslations, users } from "@/db/schema";
+import {
+  categories,
+  postRooms,
+  posts,
+  postTags,
+  postTranslations,
+  rooms,
+  seasons,
+  seasonTranslations,
+  tags,
+  users,
+} from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import { postIdSchema } from "@/lib/validation/post";
 import {
@@ -12,6 +23,7 @@ import {
   POSTS_PER_PAGE,
   type StudioPost,
 } from "./post-list";
+import type { PostSettingsValues } from "./post-settings";
 import { type PostRow, type PostSummary, summarizePost } from "./post-summary";
 
 // The studio's articles, for editors and admins. Like dashboard.ts, it reads
@@ -111,6 +123,52 @@ export async function getStudioPost(id: string): Promise<PostSummary | null> {
 
   const [post] = await withTitles(rows);
   return post ?? null;
+}
+
+// An article's saved settings, in the shape of its settings form: "" for
+// all year and for no category yet, and the rooms and tags in their order.
+// null when no post has this id.
+export async function getStudioPostSettings(id: string): Promise<PostSettingsValues | null> {
+  await requireRole("editor", `/studio/posts/${id}`);
+
+  // As in getStudioPost: a malformed id matches no post.
+  if (!postIdSchema.safeParse(id).success) {
+    return null;
+  }
+
+  const [[post], roomRows, tagRows] = await Promise.all([
+    // LEFT JOINs: a post may have no season (all year) and, while it is a
+    // draft, no category.
+    db
+      .select({ season: seasons.key, categoryKey: categories.key })
+      .from(posts)
+      .leftJoin(seasons, eq(seasons.id, posts.seasonId))
+      .leftJoin(categories, eq(categories.id, posts.categoryId))
+      .where(eq(posts.id, id)),
+    db
+      .select({ key: rooms.key })
+      .from(postRooms)
+      .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
+      .where(eq(postRooms.postId, id))
+      .orderBy(asc(postRooms.position)),
+    db
+      .select({ key: tags.key })
+      .from(postTags)
+      .innerJoin(tags, eq(tags.id, postTags.tagId))
+      .where(eq(postTags.postId, id))
+      .orderBy(asc(postTags.position)),
+  ]);
+
+  if (!post) {
+    return null;
+  }
+
+  return {
+    season: post.season ?? "",
+    roomKeys: roomRows.map((row) => row.key),
+    categoryKey: post.categoryKey ?? "",
+    tagKeys: tagRows.map((row) => row.key),
+  };
 }
 
 // Adds each post's title and languages, with one query for the translations

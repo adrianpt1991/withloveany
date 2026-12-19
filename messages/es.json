@@ -297,6 +297,27 @@
           "notDraft": "No se ha eliminado: este artículo ya no es un borrador o ya no existe.",
           "deleteFailed": "No se pudo eliminar el borrador. Inténtalo de nuevo."
         }
+      },
+      "settings": {
+        "title": "Ajustes",
+        "cover": {
+          "label": "Portada",
+          "comingSoon": "La portada se elegirá desde la biblioteca de imágenes, que llega pronto."
+        },
+        "season": "Temporada",
+        "rooms": "Espacios",
+        "roomsHint": "Elige al menos uno.",
+        "category": "Categoría",
+        "categoryPlaceholder": "Elige una categoría",
+        "tags": "Etiquetas",
+        "noTags": "Todavía no hay etiquetas.",
+        "save": "Guardar ajustes",
+        "pending": "Guardando…",
+        "saved": "Ajustes guardados",
+        "errors": {
+          "saveFailed": "No se pudieron guardar los ajustes. Inténtalo de nuevo.",
+          "notFound": "Este artículo ya no existe."
+        }
       }
     },
     "comingSoon": {

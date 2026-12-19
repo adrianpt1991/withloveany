@@ -12,7 +12,7 @@ export default async function PostLoading() {
   });
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <p role="status" className="sr-only">
         {t("loading")}
       </p>
@@ -23,7 +23,11 @@ export default async function PostLoading() {
           <Skeleton className="h-7 w-72" />
           <Skeleton className="h-5 w-32" />
         </div>
-        <Skeleton className="h-60 w-full" />
+        {/* The page's two columns: the editor and the settings. */}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <Skeleton className="h-60 w-full" />
+          <Skeleton className="h-[32rem] w-full" />
+        </div>
       </div>
     </div>
   );

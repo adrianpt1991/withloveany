@@ -297,6 +297,27 @@
           "notDraft": "Not deleted: this article is no longer a draft, or no longer exists.",
           "deleteFailed": "The draft could not be deleted. Please try again."
         }
+      },
+      "settings": {
+        "title": "Settings",
+        "cover": {
+          "label": "Cover",
+          "comingSoon": "The cover will be chosen from the image library, which is coming soon."
+        },
+        "season": "Season",
+        "rooms": "Rooms",
+        "roomsHint": "Choose at least one.",
+        "category": "Category",
+        "categoryPlaceholder": "Choose a category",
+        "tags": "Tags",
+        "noTags": "There are no tags yet.",
+        "save": "Save settings",
+        "pending": "Saving…",
+        "saved": "Settings saved",
+        "errors": {
+          "saveFailed": "The settings could not be saved. Please try again.",
+          "notFound": "This article no longer exists."
+        }
       }
     },
     "comingSoon": {
