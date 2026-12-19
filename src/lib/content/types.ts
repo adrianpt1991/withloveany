@@ -118,7 +118,11 @@ export type LocalizedRoom = LocalizedTerm & { coverImage: ImageFile | null };
 
 // Posts: shared fields on Post, per-locale fields on PostTranslation.
 
-export type PostStatus = "draft" | "scheduled" | "published";
+// In the order of a post's life. The database enum (src/db/schema/enums.ts)
+// and the studio's filters are built from this list.
+export const POST_STATUSES = ["draft", "scheduled", "published"] as const;
+
+export type PostStatus = (typeof POST_STATUSES)[number];
 
 export type PostTranslation = {
   title: string;

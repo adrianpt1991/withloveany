@@ -28,13 +28,19 @@ export type RecentPost = {
   updatedAt: Date;
 };
 
-type PostRow = Pick<RecentPost, "id" | "status" | "updatedAt">;
-type TranslationRow = { locale: Locale; title: string };
+export type PostRow = Pick<RecentPost, "id" | "status" | "updatedAt">;
+export type TranslationRow = { locale: Locale; title: string };
 
 // Joins a post with its translations, given in any order. The title is the
 // default language's (English); if it is missing or blank, the first other
 // language's that has one.
-export function summarizePost(post: PostRow, translations: TranslationRow[]): RecentPost {
+//
+// Generic: a row with more fields than PostRow (the list's author and
+// season) keeps them, and so does its type.
+export function summarizePost<T extends PostRow>(
+  post: T,
+  translations: TranslationRow[],
+): T & Pick<RecentPost, "title" | "locales"> {
   const locales = routing.locales.filter((locale) =>
     translations.some((translation) => translation.locale === locale),
   );

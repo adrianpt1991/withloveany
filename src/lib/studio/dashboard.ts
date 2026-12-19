@@ -1,10 +1,11 @@
 import "server-only";
-import { asc, count, desc, inArray } from "drizzle-orm";
+import { asc, count, desc } from "drizzle-orm";
 import { db } from "@/db";
-import { posts, postTranslations } from "@/db/schema";
+import { posts } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import type { PostStatus } from "@/lib/content/types";
-import { type RecentPost, summarizePost, toStatusCounts } from "./post-summary";
+import { type RecentPost, toStatusCounts } from "./post-summary";
+import { withTitles } from "./posts";
 
 // The studio's dashboard data, for editors and admins. Unlike src/lib/posts.ts
 // it reads every post, whatever its status, and caches nothing: no
@@ -32,7 +33,7 @@ export async function getPostCountsByStatus(): Promise<Record<PostStatus, number
 
 // The posts edited most recently, with their title, status and languages.
 // Two queries, whatever the number of posts: the posts, then the
-// translations of all of them at once.
+// translations of all of them at once (withTitles).
 export async function getRecentlyEditedPosts(): Promise<RecentPost[]> {
   await requireRole("editor", "/studio");
 
@@ -43,24 +44,5 @@ export async function getRecentlyEditedPosts(): Promise<RecentPost[]> {
     .orderBy(desc(posts.updatedAt), asc(posts.id))
     .limit(RECENT_POSTS_LIMIT);
 
-  if (recent.length === 0) {
-    return [];
-  }
-
-  const translations = await db
-    .select({
-      postId: postTranslations.postId,
-      locale: postTranslations.locale,
-      title: postTranslations.title,
-    })
-    .from(postTranslations)
-    .where(
-      inArray(
-        postTranslations.postId,
-        recent.map((post) => post.id),
-      ),
-    );
-
-  const translationsByPost = Map.groupBy(translations, (row) => row.postId);
-  return recent.map((post) => summarizePost(post, translationsByPost.get(post.id) ?? []));
+  return withTitles(recent);
 }

@@ -1,0 +1,121 @@
+import "server-only";
+import { and, asc, desc, eq, exists, ilike, inArray } from "drizzle-orm";
+import { siteConfig } from "@/config/site";
+import { db } from "@/db";
+import { posts, postTranslations, seasonTranslations, users } from "@/db/schema";
+import { requireRole } from "@/lib/auth/session";
+import {
+  countPages,
+  escapeLikePattern,
+  type PostListParams,
+  POSTS_PER_PAGE,
+  type StudioPost,
+} from "./post-list";
+import { type PostRow, type RecentPost, summarizePost } from "./post-summary";
+
+// The studio's articles, for editors and admins. Like dashboard.ts, it reads
+// every post, whatever its status, and caches nothing: each request runs the
+// queries again, so the list always shows the database as it is.
+
+// One page of the list at /studio/posts.
+export type StudioPostList = {
+  posts: StudioPost[];
+  // How many articles match the status and the search, on every page.
+  total: number;
+  // The page shown: the one asked for, or the last one if it asked for more.
+  page: number;
+  pageCount: number;
+};
+
+// The articles with a status and a title, newest edit first, one page at a
+// time. Three queries: how many match, the page, and its titles.
+export async function getStudioPosts({
+  status,
+  query,
+  page,
+}: PostListParams): Promise<StudioPostList> {
+  await requireRole("editor", "/studio/posts");
+
+  // and() leaves out the conditions that are undefined: with neither a status
+  // nor a search, there is no WHERE.
+  const where = and(
+    status ? eq(posts.status, status) : undefined,
+    // The post has a translation, in any language, whose title contains the
+    // search. ILIKE ignores case. The search travels as a query parameter,
+    // never inside the SQL, so it cannot change the query.
+    query
+      ? exists(
+          db
+            .select({ postId: postTranslations.postId })
+            .from(postTranslations)
+            .where(
+              and(
+                eq(postTranslations.postId, posts.id),
+                ilike(postTranslations.title, `%${escapeLikePattern(query)}%`),
+              ),
+            ),
+        )
+      : undefined,
+  );
+
+  // The total comes first: it says how many pages there are, and a page
+  // past the last one shows the last one.
+  const total = await db.$count(posts, where);
+  const pageCount = countPages(total);
+  const currentPage = Math.min(page, pageCount);
+
+  const rows = await db
+    .select({
+      id: posts.id,
+      status: posts.status,
+      updatedAt: posts.updatedAt,
+      // LEFT JOINs: null without a season (all year) or without an author.
+      season: seasonTranslations.name,
+      author: users.name,
+    })
+    .from(posts)
+    .leftJoin(
+      seasonTranslations,
+      and(
+        eq(seasonTranslations.seasonId, posts.seasonId),
+        eq(seasonTranslations.locale, siteConfig.studioLocale),
+      ),
+    )
+    .leftJoin(users, eq(users.id, posts.authorId))
+    .where(where)
+    // The id breaks ties, so posts saved at the same time keep one order and
+    // no post moves between pages.
+    .orderBy(desc(posts.updatedAt), asc(posts.id))
+    .limit(POSTS_PER_PAGE)
+    .offset((currentPage - 1) * POSTS_PER_PAGE);
+
+  return { posts: await withTitles(rows), total, page: currentPage, pageCount };
+}
+
+// Adds each post's title and languages, with one query for the translations
+// of all of them, whatever their number. Only for the functions here and in
+// dashboard.ts, which check the role before calling it.
+export async function withTitles<T extends PostRow>(
+  rows: T[],
+): Promise<(T & Pick<RecentPost, "title" | "locales">)[]> {
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const translations = await db
+    .select({
+      postId: postTranslations.postId,
+      locale: postTranslations.locale,
+      title: postTranslations.title,
+    })
+    .from(postTranslations)
+    .where(
+      inArray(
+        postTranslations.postId,
+        rows.map((row) => row.id),
+      ),
+    );
+
+  const translationsByPost = Map.groupBy(translations, (translation) => translation.postId);
+  return rows.map((row) => summarizePost(row, translationsByPost.get(row.id) ?? []));
+}

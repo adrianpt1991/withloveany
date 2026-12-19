@@ -207,8 +207,6 @@
     "dashboard": {
       "greeting": "Hola, {name}",
       "intro": "Esto es lo que está pasando en el journal.",
-      "newPost": "Nuevo artículo",
-      "newPostHint": "Muy pronto podrás escribir artículos desde aquí.",
       "counts": {
         "label": "Artículos por estado",
         "draft": "Borradores",
@@ -217,7 +215,6 @@
       },
       "recent": {
         "title": "Últimos artículos editados",
-        "untitled": "Sin título",
         "empty": {
           "title": "Todavía no hay artículos",
           "description": "Cuando escribas el primero, aparecerá aquí."
@@ -231,6 +228,53 @@
         }
       },
       "loading": "Cargando el escritorio…"
+    },
+    "posts": {
+      "newPost": "Nuevo artículo",
+      "newPostHint": "Muy pronto podrás escribir artículos desde aquí.",
+      "untitled": "Sin título",
+      "allYear": "Todo el año",
+      "noAuthor": "Sin autor",
+      "filter": {
+        "label": "Filtrar por estado",
+        "all": "Todos",
+        "draft": "Borradores",
+        "scheduled": "Programados",
+        "published": "Publicados"
+      },
+      "search": {
+        "label": "Buscar por título",
+        "placeholder": "Buscar por título…",
+        "submit": "Buscar",
+        "clear": "Borrar búsqueda"
+      },
+      "table": {
+        "caption": "Artículos",
+        "title": "Título",
+        "status": "Estado",
+        "languages": "Idiomas",
+        "season": "Temporada",
+        "author": "Autor",
+        "updatedAt": "Última modificación"
+      },
+      "resultCount": "{count, plural, =0 {Ningún artículo} one {# artículo} other {# artículos}}",
+      "pagination": {
+        "label": "Páginas",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "page": "Página {page} de {pageCount}"
+      },
+      "empty": {
+        "title": "Todavía no hay artículos",
+        "description": "Empezará como borrador: nadie lo verá hasta que lo publiques.",
+        "action": "Escribir el primer artículo"
+      },
+      "noResults": {
+        "title": "Ningún artículo coincide",
+        "description": "Prueba con otro título o con otro estado.",
+        "showAll": "Ver todos los artículos"
+      },
+      "loading": "Cargando los artículos…"
     },
     "comingSoon": {
       "title": "Próximamente",

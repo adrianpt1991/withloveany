@@ -1,18 +1,12 @@
 import { FileTextIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/studio/empty-state";
-import { Badge } from "@/components/studio/ui/badge";
+import { PostLocales } from "@/components/studio/posts/post-locales";
+import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { Card, CardContent, CardHeader } from "@/components/studio/ui/card";
 import { siteConfig } from "@/config/site";
-import type { PostStatus } from "@/lib/content/types";
 import type { RecentPost } from "@/lib/studio/post-summary";
 import { cn } from "@/lib/utils";
-
-const STATUS_VARIANTS = {
-  draft: "outline",
-  scheduled: "secondary",
-  published: "default",
-} as const satisfies Record<PostStatus, string>;
 
 type RecentPostsProps = {
   posts: RecentPost[];
@@ -26,10 +20,9 @@ type RecentPostsProps = {
 // the editor arrives in step 3.4.
 export async function RecentPosts({ posts, now, className }: RecentPostsProps) {
   const locale = siteConfig.studioLocale;
-  const [t, tStatus, tLanguages, format] = await Promise.all([
+  const [t, tPosts, format] = await Promise.all([
     getTranslations({ locale, namespace: "Studio.dashboard.recent" }),
-    getTranslations({ locale, namespace: "Studio.postStatus" }),
-    getTranslations({ locale, namespace: "Languages" }),
+    getTranslations({ locale, namespace: "Studio.posts" }),
     getFormatter({ locale }),
   ]);
 
@@ -59,21 +52,11 @@ export async function RecentPosts({ posts, now, className }: RecentPostsProps) {
                     post.title === null && "font-normal text-muted-foreground italic",
                   )}
                 >
-                  {post.title ?? t("untitled")}
+                  {post.title ?? tPosts("untitled")}
                 </span>
 
-                <Badge variant={STATUS_VARIANTS[post.status]}>{tStatus(post.status)}</Badge>
-
-                {/* "EN · ES" on screen; the languages' names for screen
-                    readers. */}
-                <span className="text-xs font-medium tracking-wide text-muted-foreground">
-                  <span aria-hidden="true">
-                    {post.locales.map((code) => code.toUpperCase()).join(" · ")}
-                  </span>
-                  <span className="sr-only">
-                    {format.list(post.locales.map((code) => tLanguages(code)))}
-                  </span>
-                </span>
+                <PostStatusBadge status={post.status} />
+                <PostLocales locales={post.locales} />
 
                 {/* Relative ("3 days ago"): it does not depend on the
                     server's time zone, unlike a date with its time. */}

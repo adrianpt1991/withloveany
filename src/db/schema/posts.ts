@@ -13,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { RichTextDoc } from "@/lib/content/types";
+import { users } from "./auth";
 import { localeEnum, postStatusEnum, postTypeEnum } from "./enums";
 import { media } from "./media";
 import { categories, rooms, seasons, tags } from "./taxonomy";
@@ -29,6 +30,10 @@ export const posts = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     type: postTypeEnum("type").notNull().default("article"),
     status: postStatusEnum("status").notNull().default("draft"),
+    // The user who created the post. null for the sample posts, which the seed
+    // writes before anyone signs in, and for the posts of a deleted user: they
+    // stay, without an author.
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     coverMediaId: integer("cover_media_id").references(() => media.id, { onDelete: "restrict" }),
     // null means the post belongs to all year.
     seasonId: integer("season_id").references(() => seasons.id, { onDelete: "restrict" }),
