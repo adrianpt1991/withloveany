@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { getDatabaseUrl, getNeonDevEndpointId, getSiteUrl } from "./env";
+import {
+  getAdminEmails,
+  getBetterAuthSecret,
+  getDatabaseUrl,
+  getGoogleClientId,
+  getGoogleClientSecret,
+  getNeonDevEndpointId,
+  getSiteUrl,
+} from "./env";
 
 // A connection string carries a password, so errors must name the variable
 // but never repeat its value.
@@ -86,6 +94,78 @@ describe("getNeonDevEndpointId", () => {
 
     expect(() => getNeonDevEndpointId()).toThrow(
       'Environment variable NEON_DEV_ENDPOINT_ID must look like "ep-…".',
+    );
+  });
+});
+
+describe("getBetterAuthSecret", () => {
+  it("returns a secret of 32 characters or more", () => {
+    const secret = "a".repeat(32);
+    vi.stubEnv("BETTER_AUTH_SECRET", secret);
+
+    expect(getBetterAuthSecret()).toBe(secret);
+  });
+
+  it("rejects a shorter one, without repeating it", () => {
+    vi.stubEnv("BETTER_AUTH_SECRET", PASSWORD);
+
+    const error = errorFrom(() => getBetterAuthSecret());
+    expect(error.message).toContain(
+      "Environment variable BETTER_AUTH_SECRET must be at least 32 characters long.",
+    );
+    expect(error.message).not.toContain(PASSWORD);
+  });
+});
+
+describe("getGoogleClientId", () => {
+  it("returns a Google client ID", () => {
+    const clientId = "123456-abc.apps.googleusercontent.com";
+    vi.stubEnv("GOOGLE_CLIENT_ID", clientId);
+
+    expect(getGoogleClientId()).toBe(clientId);
+  });
+
+  it("rejects anything else, such as the secret, without repeating it", () => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", `GOCSPX-${PASSWORD}`);
+
+    const error = errorFrom(() => getGoogleClientId());
+    expect(error.message).toBe(
+      'Environment variable GOOGLE_CLIENT_ID must end in ".apps.googleusercontent.com".',
+    );
+  });
+});
+
+describe("getGoogleClientSecret", () => {
+  it("asks for the variable when it is missing", () => {
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", undefined);
+
+    expect(() => getGoogleClientSecret()).toThrow(
+      "Missing environment variable GOOGLE_CLIENT_SECRET.",
+    );
+  });
+});
+
+describe("getAdminEmails", () => {
+  it("returns the emails trimmed, in lowercase and without empty items", () => {
+    vi.stubEnv("ADMIN_EMAILS", " Any@Example.com, ,dev@example.com, ");
+
+    expect(getAdminEmails()).toEqual(["any@example.com", "dev@example.com"]);
+  });
+
+  it("asks for at least one email", () => {
+    vi.stubEnv("ADMIN_EMAILS", " , ");
+
+    expect(() => getAdminEmails()).toThrow(
+      "Environment variable ADMIN_EMAILS must list at least one email address.",
+    );
+  });
+
+  it("rejects an item that is not an email, without repeating the list", () => {
+    vi.stubEnv("ADMIN_EMAILS", "any@example.com; private-person@example.com");
+
+    const error = errorFrom(() => getAdminEmails());
+    expect(error.message).toBe(
+      "Environment variable ADMIN_EMAILS must be a comma-separated list of email addresses.",
     );
   });
 });

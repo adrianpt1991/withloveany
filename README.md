@@ -46,7 +46,7 @@ The header and footer already link to Sign in, Privacy and Terms; those pages co
 
 ## What comes next
 
-- Google sign-in with Better Auth.
+- The sign-in page, a user menu and roles (reader, editor, admin). Google sign-in already works on the server (see Authentication).
 - `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
@@ -58,6 +58,7 @@ The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. Th
 - Tailwind CSS v4, with the brand tokens in `src/app/globals.css`
 - next-intl for translations and localized routes
 - Postgres on Neon, with Drizzle ORM
+- Better Auth for sign-in with Google, pinned to an exact version (see Authentication)
 - ESLint and Prettier
 - Vitest for unit tests
 - Hosted on Vercel
@@ -68,7 +69,7 @@ You need Node.js 24 and pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill in the Neon variables (see Database)
+cp .env.example .env.local   # then fill in the Neon and Google variables (see Database and Authentication)
 pnpm db:migrate              # create the tables
 pnpm db:seed                 # load the sample content
 pnpm dev
@@ -76,7 +77,11 @@ pnpm dev
 
 Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 
-`.env.example` explains each variable. `SITE_URL` is required: metadata uses it to build absolute URLs, and the build fails without it. The build also reads the database, to prerender the pages.
+`.env.example` explains each variable. They are all required, and `src/lib/env.ts` checks them:
+
+- `SITE_URL`: metadata uses it to build absolute URLs, and Better Auth to build the Google callback URL.
+- The Neon variables: the build also reads the database, to prerender the pages.
+- The Better Auth and Google variables: the build loads the auth route.
 
 ## Scripts
 
@@ -152,6 +157,29 @@ The build reads the database to prerender the pages. The read functions in `src/
 
 Until then, each deployment builds the pages again from the database. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
 
+## Authentication
+
+Readers sign in with Google through [Better Auth](https://better-auth.com). There is no email and password sign-in. Users, their Google accounts and their sessions live in Postgres (`src/db/schema/auth.ts`).
+
+| File                                 | Role                                                             |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `src/lib/auth.ts`                    | Server configuration, server-only                                |
+| `src/app/api/auth/[...all]/route.ts` | Serves the Better Auth endpoints under `/api/auth`               |
+| `src/lib/auth-client.ts`             | Browser client for Client Components: sign-in, sign-out, session |
+
+### Setup
+
+1. In Google Cloud Console, create an OAuth client ID of type "Web application", with these authorized redirect URIs:
+   - `http://localhost:3000/api/auth/callback/google`
+   - `https://withloveany.vercel.app/api/auth/callback/google`
+2. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` and `ADMIN_EMAILS` in `.env.local`, and on Vercel for Production and Preview. None of them starts with `NEXT_PUBLIC_`, so none reaches the browser.
+3. While the OAuth consent screen is in "Testing" mode, only the test users listed there can sign in.
+
+### Limits
+
+- **No sign-in on preview deployments.** Better Auth takes its base URL from `SITE_URL`, which is the production domain on Preview too, and Google accepts no wildcards in redirect URIs. Google sends the user back to production, which cannot finish a sign-in that started on a preview. Test sign-in locally.
+- **Better Auth is pinned to an exact version** (`1.7.31`, no `^` or `~`): patch releases have shipped breaking changes. Upgrade on purpose: read the changelog, update the version in `package.json`, and compare `src/db/schema/auth.ts` with the schema the new version expects.
+
 ## Project structure
 
 | Path                  | Contents                                                        |
@@ -159,6 +187,8 @@ Until then, each deployment builds the pages again from the database. After chan
 | `src/app/[locale]/`   | Public pages; the `(site)` group adds the header and footer     |
 | `src/components/`     | UI components, grouped by area; `ui/` holds the primitives      |
 | `src/lib/`            | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers |
+| `src/lib/auth.ts`     | Better Auth configuration, see Authentication                   |
+| `src/app/api/auth/`   | Better Auth endpoints                                           |
 | `src/lib/content/`    | Content types (posts, taxonomy, rich text) and pure helpers     |
 | `src/content/sample/` | Sample posts and taxonomy, the source data of `pnpm db:seed`    |
 | `src/db/`             | Drizzle schema, database client, write guard and seed script    |
@@ -171,4 +201,4 @@ Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site now reads from Postgres, and sign-in comes next.
+Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, and Google sign-in works on the server; its pages come next.
