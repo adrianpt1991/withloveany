@@ -3,6 +3,7 @@
 import { ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
+import { FieldError } from "@/components/studio/field-error";
 import { Button } from "@/components/studio/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/studio/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/studio/ui/native-select";
@@ -203,19 +204,5 @@ function CheckboxGroup({ id, legend, hint, name, options, checked, error }: Chec
       </div>
       <FieldError id={`${id}-error`} error={error} />
     </fieldset>
-  );
-}
-
-// A field's error, translated from its code (Studio.validation).
-function FieldError({ id, error }: { id: string; error?: ValidationError }) {
-  const t = useTranslations("Studio.validation");
-  if (!error) {
-    return null;
-  }
-
-  return (
-    <p id={id} className="text-sm text-destructive">
-      {t(error)}
-    </p>
   );
 }

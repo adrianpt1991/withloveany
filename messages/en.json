@@ -320,6 +320,42 @@
         }
       }
     },
+    "media": {
+      "uploadButton": "Upload image",
+      "uploaded": "Image uploaded",
+      "upload": {
+        "title": "Upload image",
+        "description": "It is saved at 2400 px at most on its long side, without its camera or location data.",
+        "close": "Close",
+        "dropzone": "Drag an image here or choose a file",
+        "formats": "JPG, PNG or WebP, up to 10 MB",
+        "chooseAnother": "Choose another",
+        "preparing": "Preparing the image…",
+        "previewAlt": "Preview of the chosen image",
+        "summary": "{width} × {height} px · {size} MB · {format}",
+        "altEn": "Alt text in English",
+        "altEs": "Alt text in Spanish (optional)",
+        "altEsHint": "If you leave it empty, the Spanish site uses the English text.",
+        "altCount": "{count} of {max}",
+        "altHelpTitle": "How to write good alt text",
+        "altHelpDescribe": "Describe what can be seen, as you would to someone who cannot see it: objects, colours, materials and light.",
+        "altHelpDirect": "Get to the point: do not start with “Image of” or “Photo of”.",
+        "altHelpTitleRepeat": "Do not repeat the article's title: say what the photo adds.",
+        "uploading": "Uploading the image",
+        "saving": "Saving…",
+        "submit": "Upload image",
+        "cancel": "Cancel",
+        "errors": {
+          "invalidType": "This format is not supported. Use a JPG, PNG or WebP image.",
+          "tooLarge": "The image is {size} MB and the maximum is 10 MB. Export it smaller and try again.",
+          "unreadable": "The image could not be read. The file may be damaged.",
+          "network": "The connection dropped during the upload. Check the connection and try again.",
+          "uploadFailed": "The image could not be uploaded. Reload the page and try again.",
+          "invalidFile": "The uploaded image is not valid. Try again.",
+          "saveFailed": "The image could not be saved. Try again."
+        }
+      }
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
@@ -336,7 +372,9 @@
       "categoryRequired": "Choose a category.",
       "slugTooShort": "Use at least 3 characters.",
       "slugTooLong": "Use 80 characters at most.",
-      "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another."
+      "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another.",
+      "altRequired": "Write the alt text in English.",
+      "altTooLong": "Use 200 characters at most."
     }
   },
   "Account": {

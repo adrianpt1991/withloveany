@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import * as z from "zod";
+import { VALIDATION_ERRORS } from "./errors";
+import {
+  type ImageAlt,
+  imageAltErrors,
+  imageAltSchema,
+  uploadedUrlSchema,
+  uploadPathnameSchema,
+} from "./media";
+
+describe("uploadPathnameSchema", () => {
+  it.each(["media/autumn-table.webp", "media/img-2041.jpg", "media/x.png"])(
+    "accepts %j",
+    (pathname) => {
+      expect(uploadPathnameSchema.safeParse(pathname).success).toBe(true);
+    },
+  );
+
+  it.each([
+    "autumn-table.webp",
+    "private/autumn-table.webp",
+    "media/sub/autumn-table.webp",
+    "media/../autumn-table.webp",
+    "media/Autumn-Table.webp",
+    "media/autumn table.webp",
+    "media/-autumn.webp",
+    "media/autumn.gif",
+    "media/autumn.webp.html",
+    `media/${"a".repeat(100)}.webp`,
+  ])("rejects %j", (pathname) => {
+    expect(uploadPathnameSchema.safeParse(pathname).success).toBe(false);
+  });
+});
+
+describe("imageAltSchema", () => {
+  // The first error of a field, the one the studio shows next to it. Every
+  // code must have a translation, so it has to be one of VALIDATION_ERRORS.
+  function fieldError(input: object, field: keyof ImageAlt) {
+    const result = imageAltSchema.safeParse(input);
+    const code = result.error && z.flattenError(result.error).fieldErrors[field]?.[0];
+    expect(VALIDATION_ERRORS).toContain(code);
+    return code;
+  }
+
+  it("trims both texts", () => {
+    expect(imageAltSchema.parse({ altEn: "  A vase  ", altEs: " Un jarrón " })).toEqual({
+      altEn: "A vase",
+      altEs: "Un jarrón",
+    });
+  });
+
+  it("turns an empty or missing Spanish text into null", () => {
+    expect(imageAltSchema.parse({ altEn: "A vase", altEs: "   " }).altEs).toBeNull();
+    expect(imageAltSchema.parse({ altEn: "A vase" }).altEs).toBeNull();
+  });
+
+  it("requires the English text", () => {
+    expect(fieldError({ altEn: "", altEs: "Un jarrón" }, "altEn")).toBe("altRequired");
+    expect(fieldError({ altEn: "   " }, "altEn")).toBe("altRequired");
+    expect(fieldError({ altEs: "Un jarrón" }, "altEn")).toBe("altRequired");
+  });
+
+  it("accepts 200 characters and rejects 201, in either language", () => {
+    expect(
+      imageAltSchema.safeParse({ altEn: "a".repeat(200), altEs: "b".repeat(200) }).success,
+    ).toBe(true);
+    expect(fieldError({ altEn: "a".repeat(201) }, "altEn")).toBe("altTooLong");
+    expect(fieldError({ altEn: "A vase", altEs: "b".repeat(201) }, "altEs")).toBe("altTooLong");
+  });
+});
+
+describe("imageAltErrors", () => {
+  it("gives the first error of each field, as a code", () => {
+    const result = imageAltSchema.safeParse({ altEn: "", altEs: "b".repeat(201) });
+    expect(result.error && imageAltErrors(result.error)).toEqual({
+      altEn: "altRequired",
+      altEs: "altTooLong",
+    });
+  });
+
+  it("leaves out a field without errors", () => {
+    const result = imageAltSchema.safeParse({ altEn: "", altEs: "Un jarrón" });
+    expect(result.error && imageAltErrors(result.error)).toEqual({
+      altEn: "altRequired",
+      altEs: undefined,
+    });
+  });
+});
+
+describe("uploadedUrlSchema", () => {
+  it("reads the URL and drops the other fields", () => {
+    expect(uploadedUrlSchema.parse({ url: "https://example.com/a.webp", altEn: "A" })).toEqual({
+      url: "https://example.com/a.webp",
+    });
+  });
+
+  it.each([{}, { url: 42 }, null, "https://example.com/a.webp", { url: "x".repeat(501) }])(
+    "rejects %j",
+    (input) => {
+      expect(uploadedUrlSchema.safeParse(input).success).toBe(false);
+    },
+  );
+});

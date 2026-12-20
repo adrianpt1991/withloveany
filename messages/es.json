@@ -320,6 +320,42 @@
         }
       }
     },
+    "media": {
+      "uploadButton": "Subir imagen",
+      "uploaded": "Imagen subida",
+      "upload": {
+        "title": "Subir imagen",
+        "description": "Se guarda como mucho a 2400 px en su lado largo y sin los datos de la cámara ni la ubicación.",
+        "close": "Cerrar",
+        "dropzone": "Arrastra una imagen aquí o elige un archivo",
+        "formats": "JPG, PNG o WebP, hasta 10 MB",
+        "chooseAnother": "Elegir otra",
+        "preparing": "Preparando la imagen…",
+        "previewAlt": "Vista previa de la imagen elegida",
+        "summary": "{width} × {height} px · {size} MB · {format}",
+        "altEn": "Texto alternativo en inglés",
+        "altEs": "Texto alternativo en español (opcional)",
+        "altEsHint": "Si lo dejas vacío, la web en español usa el texto en inglés.",
+        "altCount": "{count} de {max}",
+        "altHelpTitle": "Cómo escribir un buen texto alternativo",
+        "altHelpDescribe": "Describe lo que se ve, como se lo contarías a alguien que no puede verla: objetos, colores, materiales y luz.",
+        "altHelpDirect": "Ve al grano: no empieces con «Imagen de» ni «Foto de».",
+        "altHelpTitleRepeat": "No repitas el título del artículo: cuenta lo que añade la foto.",
+        "uploading": "Subiendo la imagen",
+        "saving": "Guardando…",
+        "submit": "Subir imagen",
+        "cancel": "Cancelar",
+        "errors": {
+          "invalidType": "Este formato no se admite. Usa una imagen JPG, PNG o WebP.",
+          "tooLarge": "La imagen pesa {size} MB y el máximo es 10 MB. Expórtala más pequeña e inténtalo de nuevo.",
+          "unreadable": "No se pudo leer la imagen. Puede que el archivo esté dañado.",
+          "network": "Se cortó la conexión durante la subida. Comprueba la conexión e inténtalo de nuevo.",
+          "uploadFailed": "No se pudo subir la imagen. Recarga la página e inténtalo de nuevo.",
+          "invalidFile": "La imagen subida no es válida. Inténtalo de nuevo.",
+          "saveFailed": "La imagen no se pudo guardar. Inténtalo de nuevo."
+        }
+      }
+    },
     "comingSoon": {
       "title": "Próximamente",
       "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
@@ -336,7 +372,9 @@
       "categoryRequired": "Elige una categoría.",
       "slugTooShort": "Usa al menos 3 caracteres.",
       "slugTooLong": "Usa como máximo 80 caracteres.",
-      "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos."
+      "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos.",
+      "altRequired": "Escribe el texto alternativo en inglés.",
+      "altTooLong": "Usa como máximo 200 caracteres."
     }
   },
   "Account": {

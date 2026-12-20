@@ -264,6 +264,17 @@ Image files live in [Vercel Blob](https://vercel.com/docs/vercel-blob); what the
 - **No uploads on preview deployments.** The production store is connected to Production only, so previews have no token. They still show the production images: their database is a copy of `main`.
 - **Pending:** `media_translations` is no longer used. Drop it in a later migration, once the version that stopped reading it is live in production.
 
+### Uploading an image
+
+The file goes from the browser straight to Blob, never through the site's server:
+
+1. The upload dialog (`src/components/studio/media/`) shrinks the image to 2400 px at most on its long side and re-encodes it as WebP, or JPEG where the browser cannot write WebP (`src/lib/media/prepare-image.ts`). The new file has no EXIF: no GPS position, camera or date.
+2. `upload()` asks `/api/studio/media/upload` for a client token. The route checks the editor role and signs a token for one pathname under `media/`, JPEG, PNG or WebP only, 10 MB at most, valid for five minutes. Blob adds a random suffix to the name.
+3. The browser sends the file to Blob with that token, showing the progress.
+4. The `saveUploadedImage` Server Action (`src/lib/studio/media-actions.ts`) checks that the URL belongs to this store's `media/` folder, reads the size and type from Blob (`head()`) and the real width and height from the file itself (`image-size`), and saves the `media` row. If the row cannot be saved, it deletes the file, so no file stays in Blob without a row.
+
+The SDK's `onUploadCompleted` callback is not used: Vercel Blob calls it from its own servers once the file is stored, and it cannot reach `localhost`. The Server Action saves the row at once instead, in every environment.
+
 ## Languages
 
 [next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
