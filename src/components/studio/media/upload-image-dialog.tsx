@@ -1,10 +1,9 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
-import { ImageUpIcon, LightbulbIcon, LoaderCircleIcon } from "lucide-react";
+import { ImageUpIcon, LoaderCircleIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
-import { FieldError } from "@/components/studio/field-error";
 import { Button } from "@/components/studio/ui/button";
 import {
   Dialog,
@@ -16,25 +15,25 @@ import {
   DialogTitle,
 } from "@/components/studio/ui/dialog";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/studio/ui/progress";
-import { Textarea } from "@/components/studio/ui/textarea";
 import { type PreparedImage, prepareImage } from "@/lib/media/prepare-image";
 import {
-  ALT_MAX_LENGTH,
   IMAGE_TYPES,
   isImageType,
   MAX_UPLOAD_BYTES,
   uploadPathname,
 } from "@/lib/media/upload-rules";
-import { saveUploadedImage, type UploadedImage } from "@/lib/studio/media-actions";
+import { saveUploadedImage } from "@/lib/studio/media-actions";
+import { formatName, type StudioImage } from "@/lib/studio/media-list";
 import { cn } from "@/lib/utils";
 import type { ImageAltErrors } from "@/lib/validation/media";
+import { AltField, AltHelp } from "./alt-field";
 
 type UploadImageDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   // Called once the image is saved, with its row. Whoever opened the dialog
   // decides what comes next: close it, select the image…
-  onUploaded: (image: UploadedImage) => void;
+  onUploaded: (image: StudioImage) => void;
 };
 
 // The "Subir imagen" dialog: choose or drop a file, check it, see it, write
@@ -80,7 +79,7 @@ type UploadError =
 
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 
-function UploadImageForm({ onUploaded }: { onUploaded: (image: UploadedImage) => void }) {
+function UploadImageForm({ onUploaded }: { onUploaded: (image: StudioImage) => void }) {
   const t = useTranslations("Studio.media.upload");
   const format = useFormatter();
   const locale = useLocale();
@@ -272,7 +271,7 @@ function UploadImageForm({ onUploaded }: { onUploaded: (image: UploadedImage) =>
                 size: format.number(selected.prepared.blob.size / BYTES_PER_MEGABYTE, {
                   maximumFractionDigits: 1,
                 }),
-                format: selected.prepared.type === "image/webp" ? "WebP" : "JPEG",
+                format: formatName(selected.prepared.type),
               })}
             </p>
             <label
@@ -324,34 +323,21 @@ function UploadImageForm({ onUploaded }: { onUploaded: (image: UploadedImage) =>
         <>
           <AltField
             id="upload-alt-en"
-            label={t("altEn")}
+            locale="en"
             value={altEn}
             onChange={setAltEn}
             error={fieldErrors.altEn}
             disabled={busy}
-            required
           />
           <AltField
             id="upload-alt-es"
-            label={t("altEs")}
-            hint={t("altEsHint")}
+            locale="es"
             value={altEs}
             onChange={setAltEs}
             error={fieldErrors.altEs}
             disabled={busy}
           />
-
-          <div className="flex gap-3 rounded-lg bg-muted/50 p-3 text-sm">
-            <LightbulbIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <div className="flex flex-col gap-1">
-              <p className="font-medium">{t("altHelpTitle")}</p>
-              <ul className="flex list-disc flex-col gap-1 pl-4 text-muted-foreground">
-                <li>{t("altHelpDescribe")}</li>
-                <li>{t("altHelpDirect")}</li>
-                <li>{t("altHelpTitleRepeat")}</li>
-              </ul>
-            </div>
-          </div>
+          <AltHelp />
         </>
       )}
 
@@ -378,55 +364,5 @@ function UploadImageForm({ onUploaded }: { onUploaded: (image: UploadedImage) =>
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-type AltFieldProps = {
-  id: string;
-  label: string;
-  hint?: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: ImageAltErrors["altEn"];
-  disabled: boolean;
-  required?: boolean;
-};
-
-// A controlled <textarea>: React holds its value, for the counter and for
-// the upload. Its hint, counter and error are linked to it.
-function AltField({ id, label, hint, value, onChange, error, disabled, required }: AltFieldProps) {
-  const t = useTranslations("Studio.media.upload");
-  const describedBy = [hint && `${id}-hint`, `${id}-count`, error && `${id}-error`]
-    .filter(Boolean)
-    .join(" ");
-
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      {hint && (
-        <p id={`${id}-hint`} className="-mt-1 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      <Textarea
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        maxLength={ALT_MAX_LENGTH}
-        rows={2}
-        // Not `required`: the browser would show its own message, in its own
-        // language, instead of the studio's.
-        aria-required={required || undefined}
-        disabled={disabled}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-      />
-      <p id={`${id}-count`} className="self-end text-xs text-muted-foreground tabular-nums">
-        {t("altCount", { count: value.length, max: ALT_MAX_LENGTH })}
-      </p>
-      <FieldError id={`${id}-error`} error={error} />
-    </div>
   );
 }

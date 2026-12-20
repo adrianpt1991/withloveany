@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { db } from "@/db";
 import {
   categories,
+  media,
   postRooms,
   posts,
   postTags,
@@ -16,6 +17,7 @@ import {
 } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import { postIdSchema } from "@/lib/validation/post";
+import type { StudioImage } from "./media-list";
 import {
   countPages,
   escapeLikePattern,
@@ -169,6 +171,34 @@ export async function getStudioPostSettings(id: string): Promise<PostSettingsVal
     categoryKey: post.categoryKey ?? "",
     tagKeys: tagRows.map((row) => row.key),
   };
+}
+
+// An article's cover, for its settings. null when it has none, or when no
+// post has this id (the page checks that with getStudioPost).
+export async function getStudioPostCover(id: string): Promise<StudioImage | null> {
+  await requireRole("editor", `/studio/posts/${id}`);
+
+  // As in getStudioPost: a malformed id matches no post.
+  if (!postIdSchema.safeParse(id).success) {
+    return null;
+  }
+
+  // An INNER JOIN: a post without a cover returns no row. The columns are
+  // those of STUDIO_IMAGE_COLUMNS (media.ts), which imports this file.
+  const [cover] = await db
+    .select({
+      id: media.id,
+      url: media.url,
+      width: media.width,
+      height: media.height,
+      altEn: media.altEn,
+      altEs: media.altEs,
+    })
+    .from(posts)
+    .innerJoin(media, eq(media.id, posts.coverMediaId))
+    .where(eq(posts.id, id));
+
+  return cover ?? null;
 }
 
 // Adds each post's title and languages, with one query for the translations

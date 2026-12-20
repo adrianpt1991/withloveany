@@ -1,6 +1,5 @@
 "use client";
 
-import { ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
 import { FieldError } from "@/components/studio/field-error";
@@ -8,21 +7,28 @@ import { Button } from "@/components/studio/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/studio/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/studio/ui/native-select";
 import { useToastManager } from "@/components/studio/ui/toast";
+import type { PostStatus } from "@/lib/content/types";
+import type { StudioImage } from "@/lib/studio/media-list";
 import { savePostSettings } from "@/lib/studio/post-actions";
 import type { PostSettingsValues } from "@/lib/studio/post-settings";
 import type { TaxonomyOption, TaxonomyOptions } from "@/lib/studio/taxonomy";
 import type { ValidationError } from "@/lib/validation/errors";
+import { PostCoverField } from "./post-cover-field";
 
 type PostSettingsFormProps = {
   postId: string;
+  status: PostStatus;
+  // The saved cover, or null.
+  cover: StudioImage | null;
   // Every term, named in the studio's language.
   options: TaxonomyOptions;
   // The article's saved settings.
   defaults: PostSettingsValues;
 };
 
-// An article's settings: season, rooms, category and tags, saved with the
-// savePostSettings Server Action. The cover comes with the image library.
+// An article's settings: its cover, saved on its own as soon as it is chosen
+// (PostCoverField), then season, rooms, category and tags, saved with the
+// savePostSettings Server Action.
 //
 // Only native fields (<select>, <input type="checkbox">): they work as soon
 // as the HTML arrives, before React has loaded. The form posts to the
@@ -32,7 +38,13 @@ type PostSettingsFormProps = {
 // gives them a default. After each action, React resets the form to those
 // defaults, so the defaults are what the action returned (the choices just
 // sent, saved or rejected), or else the saved settings.
-export function PostSettingsForm({ postId, options, defaults }: PostSettingsFormProps) {
+export function PostSettingsForm({
+  postId,
+  status,
+  cover,
+  options,
+  defaults,
+}: PostSettingsFormProps) {
   const t = useTranslations("Studio.posts");
   const [state, formAction, pending] = useActionState(savePostSettings, null);
   const { add } = useToastManager();
@@ -57,14 +69,9 @@ export function PostSettingsForm({ postId, options, defaults }: PostSettingsForm
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6">
-        {/* The cover is chosen from the image library, in step 3.9. */}
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">{t("settings.cover.label")}</p>
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center">
-            <ImageIcon aria-hidden="true" className="size-5 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">{t("settings.cover.comingSoon")}</p>
-          </div>
-        </div>
+        {/* Outside the form: the cover needs JavaScript (the picker), and
+            "Guardar ajustes" does not wait for it. */}
+        <PostCoverField postId={postId} status={status} cover={cover} />
 
         <form action={formAction} className="flex flex-col gap-6">
           <input type="hidden" name="postId" value={postId} />

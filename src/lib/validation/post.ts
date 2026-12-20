@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { SEASONS } from "@/config/site";
+import { imageIdSchema } from "./media";
 import { SLUG_PATTERN } from "./slug";
 
 // Zod schemas for what the studio sends about an article. They check the
@@ -14,6 +15,14 @@ export const postIdSchema = z.uuid();
 
 // The form that deletes a draft: only the post's id.
 export const deleteDraftSchema = z.object({ postId: postIdSchema });
+
+// An article's cover: an image of the library, or null to remove it.
+// Whether the image exists, and whether the article may go without a
+// cover, is for the Server Action, which asks the database.
+export const postCoverSchema = z.object({
+  postId: postIdSchema,
+  mediaId: imageIdSchema.nullable(),
+});
 
 // A room, category or tag key, such as "living-room". Keys look like slugs.
 // Zod only checks that it looks like one: whether it exists is up to the

@@ -302,7 +302,23 @@
         "title": "Ajustes",
         "cover": {
           "label": "Portada",
-          "comingSoon": "La portada se elegirá desde la biblioteca de imágenes, que llega pronto."
+          "empty": "Este artículo todavía no tiene portada.",
+          "choose": "Elegir portada",
+          "change": "Cambiar",
+          "remove": "Quitar",
+          "requiredNote": "Un artículo publicado o programado necesita portada: puedes cambiarla, pero no quitarla.",
+          "pickerTitle": "Elegir portada",
+          "pickerConfirm": "Usar como portada",
+          "pending": "Guardando la portada…",
+          "saved": "Portada guardada",
+          "removed": "Portada quitada",
+          "errors": {
+            "imageNotFound": "Esa imagen ya no está en la biblioteca.",
+            "coverRequired": "Este artículo ya no es un borrador: necesita portada.",
+            "notFound": "Este artículo ya no existe.",
+            "saveFailed": "No se pudo guardar la portada. Inténtalo de nuevo.",
+            "network": "Se cortó la conexión. Comprueba la conexión e inténtalo de nuevo."
+          }
         },
         "season": "Temporada",
         "rooms": "Espacios",
@@ -323,6 +339,99 @@
     "media": {
       "uploadButton": "Subir imagen",
       "uploaded": "Imagen subida",
+      "library": {
+        "search": {
+          "label": "Buscar por texto alternativo",
+          "placeholder": "Buscar imágenes…",
+          "submit": "Buscar",
+          "clear": "Borrar búsqueda"
+        },
+        "loading": "Cargando las imágenes…",
+        "shown": "{shown} de {total, plural, one {# imagen} other {# imágenes}}",
+        "loadMore": "Cargar más",
+        "limitReached": "Para ver las demás, búscalas por su texto alternativo.",
+        "empty": {
+          "title": "Todavía no hay imágenes",
+          "description": "Súbelas aquí para usarlas como portada o dentro de un artículo."
+        },
+        "noResults": {
+          "title": "Ninguna imagen coincide",
+          "description": "Prueba con otras palabras de su texto alternativo.",
+          "showAll": "Ver todas las imágenes"
+        }
+      },
+      "detail": {
+        "title": "Detalles de la imagen",
+        "close": "Cerrar",
+        "dimensions": "Tamaño",
+        "dimensionsValue": "{width} × {height} px",
+        "weight": "Peso",
+        "weightKilobytes": "{size} KB",
+        "weightMegabytes": "{size} MB",
+        "format": "Formato",
+        "uploaded": "Subida",
+        "copyUrl": "Copiar URL",
+        "copied": "URL copiada",
+        "copyFailed": "No se pudo copiar la URL",
+        "usage": {
+          "title": "Dónde se usa",
+          "cover": "Portada de «{title}»",
+          "content": "Dentro de «{title}» ({locales})",
+          "room": "Foto del espacio «{name}»",
+          "untitled": "Sin título",
+          "none": "No se usa en ningún sitio."
+        },
+        "alt": {
+          "title": "Texto alternativo",
+          "contentNote": "Las imágenes que ya están dentro del texto de un artículo guardan su propio texto alternativo: este cambio no les llega.",
+          "save": "Guardar textos",
+          "pending": "Guardando…",
+          "saved": "Textos guardados",
+          "errors": {
+            "saveFailed": "No se pudieron guardar los textos. Inténtalo de nuevo.",
+            "notFound": "Esta imagen ya no existe."
+          }
+        }
+      },
+      "delete": {
+        "trigger": "Eliminar imagen",
+        "inUseNote": "Para eliminarla, quítala antes de los sitios donde se usa.",
+        "title": "¿Eliminar esta imagen?",
+        "description": "Se borrará de la biblioteca junto con su archivo. No se puede deshacer.",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar",
+        "pending": "Eliminando…",
+        "errors": {
+          "inUse": "No se ha eliminado: la imagen se usa en algún sitio. Cierra el panel y vuelve a abrirlo para ver dónde.",
+          "notFound": "Esta imagen ya no existe.",
+          "deleteFailed": "No se pudo eliminar la imagen. Inténtalo de nuevo."
+        }
+      },
+      "picker": {
+        "close": "Cerrar",
+        "searchLabel": "Buscar por texto alternativo",
+        "searchPlaceholder": "Buscar imágenes…",
+        "searchSubmit": "Buscar",
+        "upload": "Subir imagen",
+        "images": "Imágenes de la biblioteca",
+        "loading": "Cargando las imágenes…",
+        "loadMore": "Cargar más",
+        "empty": "Todavía no hay imágenes. Sube la primera.",
+        "noResults": "Ninguna imagen coincide con la búsqueda.",
+        "error": "No se pudo cargar la biblioteca.",
+        "retry": "Reintentar",
+        "cancel": "Cancelar"
+      },
+      "alt": {
+        "en": "Texto alternativo en inglés",
+        "es": "Texto alternativo en español (opcional)",
+        "esHint": "Si lo dejas vacío, la web en español usa el texto en inglés.",
+        "count": "{count} de {max}",
+        "helpTitle": "Cómo escribir un buen texto alternativo",
+        "helpDescribe": "Describe lo que se ve, como se lo contarías a alguien que no puede verla: objetos, colores, materiales y luz.",
+        "helpDirect": "Ve al grano: no empieces con «Imagen de» ni «Foto de».",
+        "helpTitleRepeat": "No repitas el título del artículo: cuenta lo que añade la foto."
+      },
       "upload": {
         "title": "Subir imagen",
         "description": "Se guarda como mucho a 2400 px en su lado largo y sin los datos de la cámara ni la ubicación.",
@@ -333,14 +442,6 @@
         "preparing": "Preparando la imagen…",
         "previewAlt": "Vista previa de la imagen elegida",
         "summary": "{width} × {height} px · {size} MB · {format}",
-        "altEn": "Texto alternativo en inglés",
-        "altEs": "Texto alternativo en español (opcional)",
-        "altEsHint": "Si lo dejas vacío, la web en español usa el texto en inglés.",
-        "altCount": "{count} de {max}",
-        "altHelpTitle": "Cómo escribir un buen texto alternativo",
-        "altHelpDescribe": "Describe lo que se ve, como se lo contarías a alguien que no puede verla: objetos, colores, materiales y luz.",
-        "altHelpDirect": "Ve al grano: no empieces con «Imagen de» ni «Foto de».",
-        "altHelpTitleRepeat": "No repitas el título del artículo: cuenta lo que añade la foto.",
         "uploading": "Subiendo la imagen",
         "saving": "Guardando…",
         "submit": "Subir imagen",
@@ -361,7 +462,8 @@
       "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
     },
     "flash": {
-      "postDeleted": "Borrador eliminado"
+      "postDeleted": "Borrador eliminado",
+      "imageDeleted": "Imagen eliminada"
     },
     "toast": {
       "close": "Cerrar aviso"

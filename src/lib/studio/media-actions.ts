@@ -2,12 +2,14 @@
 
 import "server-only";
 import { BlobNotFoundError, del, head } from "@vercel/blob";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { imageSize } from "image-size";
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
-import { media } from "@/db/schema";
+import { media, posts } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
+import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { getBlobReadWriteToken } from "@/lib/env";
 import {
   blobStoreHostname,
@@ -21,23 +23,17 @@ import {
   type ImageAltErrors,
   imageAltErrors,
   imageAltSchema,
+  imageIdSchema,
   uploadedUrlSchema,
 } from "@/lib/validation/media";
+import { setFlash } from "./flash-cookie";
+import { findImageUsages, STUDIO_IMAGE_COLUMNS } from "./media";
+import { mediaListHref, parseMediaListParams, type StudioImage } from "./media-list";
 
 // The studio's Server Actions on images. As in post-actions.ts, anyone can
 // call an exported function here with arguments of their choosing, so each
 // one checks the role and validates what it receives. Every Blob call passes
 // the read-write token explicitly (see getBlobReadWriteToken).
-
-// A saved image, as the upload dialog hands it to whoever opened it.
-export type UploadedImage = {
-  id: number;
-  url: string;
-  width: number;
-  height: number;
-  altEn: string;
-  altEs: string | null;
-};
 
 // What the dialog sends once the file is in Blob. The alt texts as typed:
 // the action trims them.
@@ -48,7 +44,7 @@ export type SaveUploadedImageInput = {
 };
 
 export type SaveUploadedImageResult =
-  | { image: UploadedImage }
+  | { image: StudioImage }
   // Keys of Studio.media.upload.errors.
   | { error: "invalidFile" | "saveFailed" }
   // Next to each alt field.
@@ -83,7 +79,7 @@ export async function saveUploadedImage(
     return { fieldErrors: imageAltErrors(alt.error) };
   }
 
-  let image: UploadedImage;
+  let image: StudioImage;
   try {
     const file = await readUploadedImage(url, token);
     if (file === null) {
@@ -94,24 +90,164 @@ export async function saveUploadedImage(
     [image] = await db
       .insert(media)
       .values({ url, ...file, ...alt.data, uploadedBy: user.id })
-      .returning({
-        id: media.id,
-        url: media.url,
-        width: media.width,
-        height: media.height,
-        altEn: media.altEn,
-        altEs: media.altEs,
-      });
+      .returning(STUDIO_IMAGE_COLUMNS);
   } catch (error) {
     console.error("Could not save an uploaded image:", error);
     await deleteOrphan(url, token);
     return { error: "saveFailed" };
   }
 
-  // The pages the browser keeps for Back and Forward: the library (step 3.9)
-  // shows the new image.
+  // The pages the browser keeps for Back and Forward: the library shows the
+  // new image.
   refresh();
   return { image };
+}
+
+export type UpdateImageAltState = {
+  // Next to each alt field.
+  fieldErrors?: ImageAltErrors;
+  // For the whole form: a key of Studio.media.detail.alt.errors.
+  error?: "saveFailed" | "notFound";
+  // Shows the "Textos guardados" toast.
+  saved?: boolean;
+} | null;
+
+// Saves an image's alt texts, from the detail panel. They describe the image
+// wherever it appears, so a published article whose cover it is changes on
+// the site too.
+//
+// The images inside an article's text are not affected: their node in
+// Tiptap's JSON keeps its own alt.
+export async function updateImageAlt(
+  _previousState: UpdateImageAltState,
+  formData: FormData,
+): Promise<UpdateImageAltState> {
+  await requireRole("editor", "/studio/media");
+
+  const id = imageIdSchema.safeParse(formData.get("imageId"));
+  if (!id.success) {
+    return { error: "notFound" };
+  }
+  const alt = imageAltSchema.safeParse({
+    altEn: formData.get("altEn") ?? undefined,
+    altEs: formData.get("altEs") ?? undefined,
+  });
+  if (!alt.success) {
+    return { fieldErrors: imageAltErrors(alt.error) };
+  }
+
+  let publishedCovers: { id: string }[];
+  try {
+    const [updated] = await db
+      .update(media)
+      .set(alt.data)
+      .where(eq(media.id, id.data))
+      .returning({ id: media.id });
+    if (!updated) {
+      return { error: "notFound" };
+    }
+
+    publishedCovers = await db
+      .select({ id: posts.id })
+      .from(posts)
+      .where(and(eq(posts.coverMediaId, id.data), eq(posts.status, "published")));
+  } catch (error) {
+    console.error("Could not save an image's alt text:", error);
+    return { error: "saveFailed" };
+  }
+
+  // The cover's alt is on the article's page and on its cards in the
+  // listings: their cache entries are emptied now, so the next visit reads
+  // the new text. The rooms' photos are decorative (alt=""): nothing to do.
+  if (publishedCovers.length > 0) {
+    updateTag(POSTS_TAG);
+    for (const post of publishedCovers) {
+      updateTag(postTag(post.id));
+    }
+  }
+  // The library and the article pages in the studio show the alt too.
+  refresh();
+
+  return { saved: true };
+}
+
+export type DeleteImageState = { error: "inUse" | "notFound" | "deleteFailed" } | null;
+
+// Deletes an image that is used nowhere: its row, then its file in Blob.
+// Then it goes back to the library, with the same search and the same
+// number of images shown, and a notice.
+//
+// The row goes first. If the file cannot be deleted afterwards, it stays in
+// the store unused, but no page links to it. The other way round, a failed
+// row would leave pages linking to a deleted file.
+export async function deleteImage(
+  _previousState: DeleteImageState,
+  formData: FormData,
+): Promise<DeleteImageState> {
+  await requireRole("editor", "/studio/media");
+
+  // Where to go back. Only the search and the limit come from the form, and
+  // the URL is rebuilt from them: a tampered form cannot send the browser
+  // anywhere else.
+  const { query, limit } = parseMediaListParams({
+    q: formText(formData.get("q")),
+    limit: formText(formData.get("limit")),
+  });
+
+  const id = imageIdSchema.safeParse(formData.get("imageId"));
+  if (!id.success) {
+    return { error: "notFound" };
+  }
+
+  let deleted: { url: string; pathname: string | null } | undefined;
+  try {
+    const [image] = await db.select({ url: media.url }).from(media).where(eq(media.id, id.data));
+    if (!image) {
+      return { error: "notFound" };
+    }
+
+    // The page only offers "Eliminar" for an image used nowhere; this
+    // checks it again, as it is now.
+    const usages = await findImageUsages(id.data, image.url);
+    if (usages.length > 0) {
+      return { error: "inUse" };
+    }
+
+    [deleted] = await db
+      .delete(media)
+      .where(eq(media.id, id.data))
+      .returning({ url: media.url, pathname: media.pathname });
+  } catch (error) {
+    // Among others, an article that took the image as its cover after the
+    // check: the foreign key (ON DELETE RESTRICT) refuses the delete.
+    console.error("Could not delete an image:", error);
+    return { error: "deleteFailed" };
+  }
+
+  if (!deleted) {
+    return { error: "notFound" };
+  }
+
+  // A sample image has no pathname: its file is in /public, part of the
+  // code, and stays.
+  if (deleted.pathname !== null) {
+    try {
+      await del(deleted.url, { token: getBlobReadWriteToken() });
+    } catch (error) {
+      console.error("Could not delete an image's file from Blob:", error);
+    }
+  }
+
+  await setFlash("imageDeleted");
+  refresh();
+  // replace: the closed panel leaves the history, so Back does not open it
+  // again on an image that no longer exists.
+  redirect(mediaListHref({ query, limit }), RedirectType.replace);
+}
+
+// A form field's text, or undefined for a missing field or a file.
+function formText(value: FormDataEntryValue | null): string | undefined {
+  return typeof value === "string" ? value : undefined;
 }
 
 type UploadedFile = {

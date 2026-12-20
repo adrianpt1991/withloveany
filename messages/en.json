@@ -302,7 +302,23 @@
         "title": "Settings",
         "cover": {
           "label": "Cover",
-          "comingSoon": "The cover will be chosen from the image library, which is coming soon."
+          "empty": "This article has no cover yet.",
+          "choose": "Choose cover",
+          "change": "Change",
+          "remove": "Remove",
+          "requiredNote": "A published or scheduled article needs a cover: you can change it, but not remove it.",
+          "pickerTitle": "Choose cover",
+          "pickerConfirm": "Use as cover",
+          "pending": "Saving the cover…",
+          "saved": "Cover saved",
+          "removed": "Cover removed",
+          "errors": {
+            "imageNotFound": "That image is no longer in the library.",
+            "coverRequired": "This article is no longer a draft: it needs a cover.",
+            "notFound": "This article no longer exists.",
+            "saveFailed": "The cover could not be saved. Try again.",
+            "network": "The connection dropped. Check the connection and try again."
+          }
         },
         "season": "Season",
         "rooms": "Rooms",
@@ -323,6 +339,99 @@
     "media": {
       "uploadButton": "Upload image",
       "uploaded": "Image uploaded",
+      "library": {
+        "search": {
+          "label": "Search by alt text",
+          "placeholder": "Search images…",
+          "submit": "Search",
+          "clear": "Clear search"
+        },
+        "loading": "Loading the images…",
+        "shown": "{shown} of {total, plural, one {# image} other {# images}}",
+        "loadMore": "Load more",
+        "limitReached": "To see the rest, search for them by their alt text.",
+        "empty": {
+          "title": "No images yet",
+          "description": "Upload them here to use them as a cover or inside an article."
+        },
+        "noResults": {
+          "title": "No images match",
+          "description": "Try other words from their alt text.",
+          "showAll": "Show all images"
+        }
+      },
+      "detail": {
+        "title": "Image details",
+        "close": "Close",
+        "dimensions": "Size",
+        "dimensionsValue": "{width} × {height} px",
+        "weight": "Weight",
+        "weightKilobytes": "{size} KB",
+        "weightMegabytes": "{size} MB",
+        "format": "Format",
+        "uploaded": "Uploaded",
+        "copyUrl": "Copy URL",
+        "copied": "URL copied",
+        "copyFailed": "The URL could not be copied",
+        "usage": {
+          "title": "Where it is used",
+          "cover": "Cover of “{title}”",
+          "content": "Inside “{title}” ({locales})",
+          "room": "Photo of the room “{name}”",
+          "untitled": "Untitled",
+          "none": "It is not used anywhere."
+        },
+        "alt": {
+          "title": "Alt text",
+          "contentNote": "Images already inside an article's text keep their own alt text: this change does not reach them.",
+          "save": "Save texts",
+          "pending": "Saving…",
+          "saved": "Texts saved",
+          "errors": {
+            "saveFailed": "The texts could not be saved. Try again.",
+            "notFound": "This image no longer exists."
+          }
+        }
+      },
+      "delete": {
+        "trigger": "Delete image",
+        "inUseNote": "To delete it, first remove it from the places where it is used.",
+        "title": "Delete this image?",
+        "description": "It will be deleted from the library along with its file. This cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "pending": "Deleting…",
+        "errors": {
+          "inUse": "Not deleted: the image is used somewhere. Close the panel and open it again to see where.",
+          "notFound": "This image no longer exists.",
+          "deleteFailed": "The image could not be deleted. Try again."
+        }
+      },
+      "picker": {
+        "close": "Close",
+        "searchLabel": "Search by alt text",
+        "searchPlaceholder": "Search images…",
+        "searchSubmit": "Search",
+        "upload": "Upload image",
+        "images": "Images in the library",
+        "loading": "Loading the images…",
+        "loadMore": "Load more",
+        "empty": "No images yet. Upload the first one.",
+        "noResults": "No images match the search.",
+        "error": "The library could not be loaded.",
+        "retry": "Try again",
+        "cancel": "Cancel"
+      },
+      "alt": {
+        "en": "Alt text in English",
+        "es": "Alt text in Spanish (optional)",
+        "esHint": "If you leave it empty, the Spanish site uses the English text.",
+        "count": "{count} of {max}",
+        "helpTitle": "How to write good alt text",
+        "helpDescribe": "Describe what can be seen, as you would to someone who cannot see it: objects, colours, materials and light.",
+        "helpDirect": "Get to the point: do not start with “Image of” or “Photo of”.",
+        "helpTitleRepeat": "Do not repeat the article's title: say what the photo adds."
+      },
       "upload": {
         "title": "Upload image",
         "description": "It is saved at 2400 px at most on its long side, without its camera or location data.",
@@ -333,14 +442,6 @@
         "preparing": "Preparing the image…",
         "previewAlt": "Preview of the chosen image",
         "summary": "{width} × {height} px · {size} MB · {format}",
-        "altEn": "Alt text in English",
-        "altEs": "Alt text in Spanish (optional)",
-        "altEsHint": "If you leave it empty, the Spanish site uses the English text.",
-        "altCount": "{count} of {max}",
-        "altHelpTitle": "How to write good alt text",
-        "altHelpDescribe": "Describe what can be seen, as you would to someone who cannot see it: objects, colours, materials and light.",
-        "altHelpDirect": "Get to the point: do not start with “Image of” or “Photo of”.",
-        "altHelpTitleRepeat": "Do not repeat the article's title: say what the photo adds.",
         "uploading": "Uploading the image",
         "saving": "Saving…",
         "submit": "Upload image",
@@ -361,7 +462,8 @@
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
     },
     "flash": {
-      "postDeleted": "Draft deleted"
+      "postDeleted": "Draft deleted",
+      "imageDeleted": "Image deleted"
     },
     "toast": {
       "close": "Dismiss notice"

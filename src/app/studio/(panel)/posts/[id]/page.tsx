@@ -10,7 +10,7 @@ import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
 import { requireRole } from "@/lib/auth/session";
-import { getStudioPost, getStudioPostSettings } from "@/lib/studio/posts";
+import { getStudioPost, getStudioPostCover, getStudioPostSettings } from "@/lib/studio/posts";
 import { getTaxonomyOptions } from "@/lib/studio/taxonomy";
 import { cn } from "@/lib/utils";
 
@@ -24,9 +24,10 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
   const { id } = await params;
   await requireRole("editor", `/studio/posts/${id}`);
 
-  const [post, settings, options, t] = await Promise.all([
+  const [post, settings, cover, options, t] = await Promise.all([
     getStudioPost(id),
     getStudioPostSettings(id),
+    getStudioPostCover(id),
     getTaxonomyOptions(),
     getTranslations({ locale: siteConfig.studioLocale, namespace: "Studio.posts" }),
   ]);
@@ -83,7 +84,14 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
 
         {/* The key: another article's page gets a new form, with its own
             state, not the previous article's answers. */}
-        <PostSettingsForm key={post.id} postId={post.id} options={options} defaults={settings} />
+        <PostSettingsForm
+          key={post.id}
+          postId={post.id}
+          status={post.status}
+          cover={cover}
+          options={options}
+          defaults={settings}
+        />
       </div>
     </div>
   );

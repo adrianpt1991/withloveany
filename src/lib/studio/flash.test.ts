@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { toFlash } from "./flash";
 
 describe("toFlash", () => {
-  it("reads a known notice", () => {
-    expect(toFlash("postDeleted")).toBe("postDeleted");
+  it.each(["postDeleted", "imageDeleted"] as const)("reads the notice %j", (flash) => {
+    expect(toFlash(flash)).toBe(flash);
   });
 
   it.each([undefined, "", "postdeleted", "<script>"])("ignores %j", (value) => {

@@ -41,6 +41,14 @@ export function imageAltErrors(error: z.ZodError<ImageAlt>): ImageAltErrors {
   return { altEn: first(fieldErrors.altEn), altEs: first(fieldErrors.altEs) };
 }
 
+// The largest id a media row can have: the top of a Postgres integer. A
+// larger number would make the query fail instead of finding no image.
+export const MAX_IMAGE_ID = 2_147_483_647;
+
+// A media row's id. z.coerce reads it from a form field ("12") as well as
+// from a number sent by a direct call.
+export const imageIdSchema = z.coerce.number().int().min(1).max(MAX_IMAGE_ID);
+
 // The URL of a file the browser has just uploaded. Only its shape: whether it
 // belongs to the store is for the Server Action, which knows the store
 // (isOwnBlobUrl in src/lib/media/upload-rules.ts).

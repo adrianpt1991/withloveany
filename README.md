@@ -275,6 +275,28 @@ The file goes from the browser straight to Blob, never through the site's server
 
 The SDK's `onUploadCompleted` callback is not used: Vercel Blob calls it from its own servers once the file is stored, and it cannot reach `localhost`. The Server Action saves the row at once instead, in every environment.
 
+### The image library
+
+`/studio/media` lists the images, newest first, with a search by alt text in either language. Its state lives in the URL:
+
+- `?q=` holds the search.
+- `?limit=` holds how many images are shown; "Cargar más" adds 24, up to 480.
+- `?image=` holds the image open in the detail panel.
+
+The panel edits the alt texts, copies the URL and deletes the image.
+
+- **Where an image is used** (`findImageUsages` in `src/lib/studio/media.ts`):
+  - as the cover of an article, whatever its status;
+  - inside an article's text;
+  - as a room's photo.
+
+  The text is searched by URL, with JSONB containment (`content @> '{"content":[{"type":"image","attrs":{"src":…}}]}'`): Tiptap's image nodes hold the image's `src`, not its id.
+
+- **Deleting.** An image that is used anywhere cannot be deleted. The panel says where it is used, and the `deleteImage` action checks again. Deleting removes the row first, then the file in Blob. A file that fails to delete stays in the store, unused, but never linked. Deleting a sample image only removes its row: the file stays in `public/`, and the next seed brings the row back.
+- **Alt text.** Editing it changes every place the image is shown from its row: article covers, with their cache entries refreshed. Image nodes already inside an article's text keep their own alt.
+- **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it. Today that is an article's cover, in its settings. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
+- **Cost.** Every studio thumbnail is an image transformation on Vercel, which counts toward the Hobby plan's monthly limit. The `sizes` of each grid keep it to one or two widths per image.
+
 ## Languages
 
 [next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.

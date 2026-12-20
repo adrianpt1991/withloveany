@@ -5,6 +5,8 @@ import {
   type ImageAlt,
   imageAltErrors,
   imageAltSchema,
+  imageIdSchema,
+  MAX_IMAGE_ID,
   uploadedUrlSchema,
   uploadPathnameSchema,
 } from "./media";
@@ -101,4 +103,19 @@ describe("uploadedUrlSchema", () => {
       expect(uploadedUrlSchema.safeParse(input).success).toBe(false);
     },
   );
+});
+
+describe("imageIdSchema", () => {
+  it.each([
+    { input: 12, id: 12 },
+    { input: "12", id: 12 },
+    { input: 1, id: 1 },
+    { input: MAX_IMAGE_ID, id: MAX_IMAGE_ID },
+  ])("reads $input", ({ input, id }) => {
+    expect(imageIdSchema.parse(input)).toBe(id);
+  });
+
+  it.each([0, -1, 1.5, MAX_IMAGE_ID + 1, "", "abc", null, undefined, {}])("rejects %j", (input) => {
+    expect(imageIdSchema.safeParse(input).success).toBe(false);
+  });
 });
