@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
@@ -8,7 +8,6 @@ import {
   categories,
   categoryTranslations,
   media,
-  mediaTranslations,
   postRooms,
   posts,
   postTags,
@@ -33,6 +32,14 @@ import type { LocalizedPost } from "@/lib/content/types";
 // cacheLife("max") keeps a result for up to 30 days before it is refreshed in
 // the background. Content changes reach the site sooner through the tags in
 // src/lib/cache-tags.ts, which the code that changes content invalidates.
+
+// The cover's alt text in each locale. Spanish falls back to English, which is
+// always set (media.alt_en is NOT NULL). A Record, so that adding a locale
+// fails to compile until it has an entry here.
+const COVER_ALT: Record<Locale, SQL<string>> = {
+  en: sql<string>`${media.altEn}`,
+  es: sql<string>`coalesce(${media.altEs}, ${media.altEn})`,
+};
 
 type GetPostsOptions = {
   locale: Locale;
@@ -178,7 +185,9 @@ async function findLocalizedPosts(
       coverUrl: media.url,
       coverWidth: media.width,
       coverHeight: media.height,
-      coverAlt: mediaTranslations.alt,
+      coverAlt: COVER_ALT[locale],
+      coverFocalX: media.focalX,
+      coverFocalY: media.focalY,
       seasonKey: seasons.key,
       seasonName: seasonTranslations.name,
       seasonSlug: seasonTranslations.slug,
@@ -199,10 +208,6 @@ async function findLocalizedPosts(
     // LEFT JOIN keeps the post when there is nothing to join: an all-year post
     // has no season. A missing translation comes back as null, and
     // toLocalizedPost reports it.
-    .leftJoin(
-      mediaTranslations,
-      and(eq(mediaTranslations.mediaId, media.id), eq(mediaTranslations.locale, locale)),
-    )
     .leftJoin(seasons, eq(seasons.id, posts.seasonId))
     .leftJoin(
       seasonTranslations,

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import * as z from "zod";
 import { VALIDATION_ERRORS } from "./errors";
-import { deleteDraftSchema, postIdSchema, postSettingsSchema, type PostSettings } from "./post";
+import {
+  deleteDraftSchema,
+  postCoverSchema,
+  postIdSchema,
+  postSettingsSchema,
+  type PostSettings,
+} from "./post";
 
 const ID = "9a66c7a1-71b0-4e6c-bcc1-379a33f2b7bf";
 
@@ -124,5 +130,28 @@ describe("postSettingsSchema", () => {
       roomKeys,
       tagKeys,
     });
+  });
+});
+
+describe("postCoverSchema", () => {
+  it("reads an image", () => {
+    expect(postCoverSchema.parse({ postId: ID, mediaId: 12 })).toEqual({ postId: ID, mediaId: 12 });
+  });
+
+  it("reads null, which removes the cover", () => {
+    expect(postCoverSchema.parse({ postId: ID, mediaId: null })).toEqual({
+      postId: ID,
+      mediaId: null,
+    });
+  });
+
+  it.each([
+    { problem: "no post", input: { mediaId: 12 } },
+    { problem: "a post that is not a uuid", input: { postId: "abc", mediaId: 12 } },
+    { problem: "no image", input: { postId: ID } },
+    { problem: "an image id of 0", input: { postId: ID, mediaId: 0 } },
+    { problem: "an image id with decimals", input: { postId: ID, mediaId: 1.5 } },
+  ])("rejects $problem", ({ input }) => {
+    expect(postCoverSchema.safeParse(input).success).toBe(false);
   });
 });

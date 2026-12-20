@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       new URL("https://i.ytimg.com/vi/**"),
       new URL("https://lh3.googleusercontent.com/a/**"),
+      // The image library in Vercel Blob: only its media/ folder, in the two
+      // public stores. Production for production and for previews, whose
+      // database is a copy of production's; development for local work.
+      new URL("https://zkrflgsaqnvr0d8o.public.blob.vercel-storage.com/media/**"),
+      new URL("https://covyfmryic6jqoyq.public.blob.vercel-storage.com/media/**"),
     ],
   },
   turbopack: {

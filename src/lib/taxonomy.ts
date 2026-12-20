@@ -43,7 +43,13 @@ export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
       slug: roomTranslations.slug,
       // A nested object from a LEFT JOIN: Drizzle returns null when the room
       // has no photo.
-      coverImage: { src: media.url, width: media.width, height: media.height },
+      coverImage: {
+        src: media.url,
+        width: media.width,
+        height: media.height,
+        focalX: media.focalX,
+        focalY: media.focalY,
+      },
     })
     .from(rooms)
     .innerJoin(

@@ -8,10 +8,13 @@
 // Usage: pnpm db:seed. It refuses to run unless the database is the Neon
 // "development" branch; ALLOW_NON_DEV_DATABASE=true is the explicit override.
 
+import { statSync } from "node:fs";
+import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { getTableName, inArray, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { Locale } from "next-intl";
 import { Pool } from "pg";
 import { posts as samplePosts } from "@/content/sample/posts";
 import * as sample from "@/content/sample/taxonomy";
@@ -24,7 +27,6 @@ import {
   categories,
   categoryTranslations,
   media,
-  mediaTranslations,
   postRooms,
   posts,
   postTags,
@@ -76,9 +78,17 @@ async function main() {
   }
 }
 
-// Every distinct cover image, of posts and rooms, plus the alt text of post
-// covers. Images inside the content stay in the Tiptap JSON. Returns the id of
-// each URL.
+// The sample images are JPEG files; the image library also takes PNG and WebP.
+const MIME_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
+// Every distinct cover image, of posts and rooms. They stay static files in
+// public/, not in Blob, so their rows have no pathname. Images inside the
+// content stay in the Tiptap JSON. Returns the id of each URL.
 async function seedMedia(tx: Transaction): Promise<IdsByKey> {
   const images = new Map<string, ImageFile>();
   for (const post of samplePosts) {
@@ -90,35 +100,85 @@ async function seedMedia(tx: Transaction): Promise<IdsByKey> {
     }
   }
 
+  const alts = sampleAltTexts();
   const rows = await tx
     .insert(media)
-    .values([...images.values()].map(({ src, width, height }) => ({ url: src, width, height })))
-    .onConflictDoUpdate({
-      target: media.url,
-      set: { width: excluded(media.width), height: excluded(media.height) },
-    })
-    .returning({ id: media.id, url: media.url });
-  const mediaIds = new Map(rows.map((row) => [row.url, row.id]));
-
-  // Room photos have no alt text: their tiles use them as decoration.
-  await tx
-    .insert(mediaTranslations)
     .values(
-      samplePosts.flatMap((post) =>
-        routing.locales.flatMap((locale) => {
-          const translation = post.translations[locale];
-          return translation
-            ? [{ mediaId: idOf(mediaIds, post.coverImage.src), locale, alt: translation.coverAlt }]
-            : [];
-        }),
-      ),
+      [...images.values()].map(({ src, width, height }) => {
+        const alt = alts.get(src);
+        if (!alt?.en) {
+          throw new Error(`The sample image "${src}" has no English alt text`);
+        }
+        return {
+          url: src,
+          pathname: null,
+          width,
+          height,
+          sizeBytes: statSync(path.join(process.cwd(), "public", src)).size,
+          mimeType: mimeTypeOf(src),
+          altEn: alt.en,
+          altEs: alt.es ?? null,
+        };
+      }),
     )
     .onConflictDoUpdate({
-      target: [mediaTranslations.mediaId, mediaTranslations.locale],
-      set: { alt: excluded(mediaTranslations.alt) },
-    });
+      target: media.url,
+      // Not the focal point: a run keeps the one chosen in /studio/media.
+      set: {
+        width: excluded(media.width),
+        height: excluded(media.height),
+        sizeBytes: excluded(media.sizeBytes),
+        mimeType: excluded(media.mimeType),
+        altEn: excluded(media.altEn),
+        altEs: excluded(media.altEs),
+        updatedAt: sql`now()`,
+      },
+    })
+    .returning({ id: media.id, url: media.url });
 
-  return mediaIds;
+  return new Map(rows.map((row) => [row.url, row.id]));
+}
+
+// The alt text of each sample image, per locale: a post's cover alt first,
+// then the alt of the image nodes in the posts' content. That second source
+// covers the room photos, which are not the cover of any post.
+function sampleAltTexts(): Map<string, Partial<Record<Locale, string>>> {
+  const alts = new Map<string, Partial<Record<Locale, string>>>();
+  // The first alt found for an image and locale wins.
+  function add(src: string, locale: Locale, alt: string) {
+    const byLocale = alts.get(src) ?? {};
+    byLocale[locale] ??= alt;
+    alts.set(src, byLocale);
+  }
+
+  for (const post of samplePosts) {
+    for (const locale of routing.locales) {
+      const translation = post.translations[locale];
+      if (translation) {
+        add(post.coverImage.src, locale, translation.coverAlt);
+      }
+    }
+  }
+  // Image nodes are always top-level blocks of the document.
+  for (const post of samplePosts) {
+    for (const locale of routing.locales) {
+      for (const block of post.translations[locale]?.content.content ?? []) {
+        if (block.type === "image") {
+          add(block.attrs.src, locale, block.attrs.alt);
+        }
+      }
+    }
+  }
+  return alts;
+}
+
+// A typo in the sample data, such as an unknown extension, fails loudly.
+function mimeTypeOf(src: string): string {
+  const mimeType = MIME_TYPES[path.extname(src).toLowerCase()];
+  if (mimeType === undefined) {
+    throw new Error(`Unknown image type for "${src}" in the sample data`);
+  }
+  return mimeType;
 }
 
 // The four taxonomies and their translations. On a first run the terms are
@@ -317,7 +377,6 @@ async function printCounts(db: NodePgDatabase) {
     tags,
     tagTranslations,
     media,
-    mediaTranslations,
     posts,
     postTranslations,
     postRooms,

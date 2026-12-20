@@ -13,6 +13,8 @@ export const VALIDATION_ERRORS = [
   "slugTooShort",
   "slugTooLong",
   "slugFormat",
+  "altRequired",
+  "altTooLong",
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];

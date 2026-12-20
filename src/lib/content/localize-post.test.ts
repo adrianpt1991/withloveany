@@ -28,6 +28,8 @@ function postRow(overrides: Partial<PostRow> = {}): PostRow {
     coverWidth: 1600,
     coverHeight: 1067,
     coverAlt: "Dried hydrangeas in a stoneware vase",
+    coverFocalX: 30,
+    coverFocalY: 70,
     seasonKey: "autumn",
     seasonName: "Autumn",
     seasonSlug: "autumn",
@@ -60,6 +62,8 @@ describe("toLocalizedPost", () => {
         width: 1600,
         height: 1067,
         alt: "Dried hydrangeas in a stoneware vase",
+        focalX: 30,
+        focalY: 70,
       },
       title: "Dried hydrangeas",
       slug: "dried-hydrangeas",
@@ -101,12 +105,6 @@ describe("toLocalizedPost", () => {
     it("the publication date", () => {
       expect(() => toLocalizedPost(postRow({ publishedAt: null }), [], [])).toThrow(
         `Post ${POST_ID} is published but has no publication date.`,
-      );
-    });
-
-    it("the cover's alt text in the post's locale", () => {
-      expect(() => toLocalizedPost(postRow({ locale: "es", coverAlt: null }), [], [])).toThrow(
-        `The cover of post ${POST_ID} has no alt text in "es".`,
       );
     });
 

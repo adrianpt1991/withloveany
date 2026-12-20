@@ -169,9 +169,10 @@ The `db:*` scripts refuse to run against any endpoint other than `NEON_DEV_ENDPO
 3. Run `pnpm db:migrate` to apply it to development.
 4. Commit the schema and `drizzle/` together.
 
-Two rules:
+Three rules:
 
 - **Keep migrations backward compatible.** Production is migrated during the build, while the previous version still serves visitors. Add first; drop or rename in a later deploy, once no code uses the old column.
+- **Fill new required columns by hand.** drizzle-kit adds a `NOT NULL` column without a default in one statement, which fails on a table with rows, and every database has the sample content. Edit the SQL: add the column as nullable, fill it, then `SET NOT NULL`, as `drizzle/0005_media_library.sql` does.
 - **Regenerate after a parallel migration.** drizzle-kit 0.x skips a migration older than the last one applied. If `main` gained a migration while you worked, remove yours with `pnpm exec drizzle-kit drop`, rebase and generate it again.
 
 ### Deployments
@@ -247,18 +248,79 @@ The studio's frame (`src/app/studio/(panel)/layout.tsx`) also reads the session,
 - **No sign-in on preview deployments.** Better Auth takes its base URL from `SITE_URL`, which is the production domain on Preview too, and Google accepts no wildcards in redirect URIs. Google sends the user back to production, which cannot finish a sign-in that started on a preview. Test sign-in locally.
 - **Better Auth is pinned to an exact version** (`1.7.31`, no `^` or `~`): patch releases have shipped breaking changes. Upgrade on purpose: read the changelog, update the version in `package.json`, and compare `src/db/schema/auth.ts` with the schema the new version expects.
 
+## Images
+
+Image files live in [Vercel Blob](https://vercel.com/docs/vercel-blob); what the site needs to know about each one lives in the `media` table: its URL and Blob pathname, intrinsic size, weight, type, alt text per language and focal point. Articles and rooms point to a `media` row, and `next/image` serves the files resized and optimized.
+
+| Blob store    | Used by                     | Credentials                                                               |
+| ------------- | --------------------------- | ------------------------------------------------------------------------- |
+| `development` | Local development           | `BLOB_READ_WRITE_TOKEN` in `.env.local`, copied from Vercel → Storage     |
+| `production`  | Production deployments only | Connected to the project for Production, with its `BLOB_READ_WRITE_TOKEN` |
+
+- Both stores are public: anyone with a file's URL can open it, as on any website.
+- Every Blob call passes `getBlobReadWriteToken()` (`src/lib/env.ts`) as its `token` option. The SDK prefers that option to any other credential, so the code uses the same one locally and in production.
+- `next.config.ts` lets `next/image` load files from the `media/` folder of these two stores only.
+- The sample images are static files in `public/images/sample/`, not in Blob: their `media` rows have no pathname.
+- **No uploads on preview deployments.** The production store is connected to Production only, so previews have no token. They still show the production images: their database is a copy of `main`.
+- **Pending:** `media_translations` is no longer used. Drop it in a later migration, once the version that stopped reading it is live in production.
+
+### Uploading an image
+
+The file goes from the browser straight to Blob, never through the site's server:
+
+1. The upload dialog (`src/components/studio/media/`) shrinks the image to 2400 px at most on its long side and re-encodes it as WebP, or JPEG where the browser cannot write WebP (`src/lib/media/prepare-image.ts`). The new file has no EXIF: no GPS position, camera or date.
+2. `upload()` asks `/api/studio/media/upload` for a client token. The route checks the editor role and signs a token for one pathname under `media/`, JPEG, PNG or WebP only, 10 MB at most, valid for five minutes. Blob adds a random suffix to the name.
+3. The browser sends the file to Blob with that token, showing the progress.
+4. The `saveUploadedImage` Server Action (`src/lib/studio/media-actions.ts`) checks that the URL belongs to this store's `media/` folder, reads the size and type from Blob (`head()`) and the real width and height from the file itself (`image-size`), and saves the `media` row. If the row cannot be saved, it deletes the file, so no file stays in Blob without a row.
+
+The SDK's `onUploadCompleted` callback is not used: Vercel Blob calls it from its own servers once the file is stored, and it cannot reach `localhost`. The Server Action saves the row at once instead, in every environment.
+
+### The image library
+
+`/studio/media` lists the images, newest first, with a search by alt text in either language. Its state lives in the URL:
+
+- `?q=` holds the search.
+- `?limit=` holds how many images are shown; "Cargar más" adds 24, up to 480.
+- `?image=` holds the image open in the detail panel.
+
+The panel edits the alt texts, copies the URL and deletes the image.
+
+- **Where an image is used** (`findImageUsages` in `src/lib/studio/media.ts`):
+  - as the cover of an article, whatever its status;
+  - inside an article's text;
+  - as a room's photo.
+
+  The text is searched by URL, with JSONB containment (`content @> '{"content":[{"type":"image","attrs":{"src":…}}]}'`): Tiptap's image nodes hold the image's `src`, not its id.
+
+- **Deleting.** An image that is used anywhere cannot be deleted. The panel says where it is used, and the `deleteImage` action checks again. Deleting removes the row first, then the file in Blob. A file that fails to delete stays in the store, unused, but never linked. Deleting a sample image only removes its row: the file stays in `public/`, and the next seed brings the row back.
+- **Alt text.** Editing it changes every place the image is shown from its row: article covers, with their cache entries refreshed. Image nodes already inside an article's text keep their own alt.
+- **Focal point.** `media.focal_x` and `media.focal_y` hold the spot every crop keeps in view, as percentages from the top left corner (50/50 by default). The detail panel sets it with a click, a drag or the arrow keys, and previews the site's crops:
+  - 16:9, the article header on a computer;
+  - 4:5, the cards, the home page cover and phones;
+  - 1:1, the room tiles.
+
+  `FocalImage` (`src/components/ui/focal-image.tsx`) applies it as `object-position` to every library image shown with `object-fit: cover`, on the site and in the studio. A percentage there lines up the same point of the image and of the frame, so the focal point always stays inside the crop.
+
+  It does not apply to three images:
+  - the Open Graph image, which goes whole and each network crops;
+  - the images inside an article's text, which are never cropped;
+  - the About photo, which is not in the library.
+
+- **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it. Today that is an article's cover, in its settings. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
+- **Cost.** Every studio thumbnail is an image transformation on Vercel, which counts toward the Hobby plan's monthly limit. The `sizes` of each grid keep it to one or two widths per image.
+
 ## Languages
 
 [next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
 
 ### What is translated, and where
 
-| Content        | Where                                                                                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys   |
-| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language |
-| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every term must exist in every language    |
-| Image alt text | The cover's alt text per language in `media_translations`. Images inside an article carry their alt text and caption in the article's content                        |
+| Content        | Where                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys      |
+| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language    |
+| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every term must exist in every language       |
+| Image alt text | `alt_en` (required) and `alt_es` on each `media` row; Spanish falls back to English. Images inside an article carry their alt text and caption in the article's content |
 
 ### Links between languages
 

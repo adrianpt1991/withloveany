@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { Eyebrow } from "@/components/ui/eyebrow";
+import { FocalImage } from "@/components/ui/focal-image";
 import { Link } from "@/i18n/navigation";
 import type { LocalizedPost } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
@@ -70,12 +70,13 @@ export function PostCard({
     >
       {/* The title already names the post, so the image is decorative here. */}
       <div className="relative aspect-[4/5] overflow-hidden bg-sand">
-        <Image
+        <FocalImage
           src={post.coverImage.src}
           alt=""
-          fill
+          focalX={post.coverImage.focalX}
+          focalY={post.coverImage.focalY}
           sizes={sizes}
-          className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
+          className="transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
         />
       </div>
 

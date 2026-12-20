@@ -3,18 +3,24 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
-import { postRooms, posts, postTags, postTranslations } from "@/db/schema";
+import { media, postRooms, posts, postTags, postTranslations } from "@/db/schema";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { readingTime } from "@/lib/content/reading-time";
 import type { PostStatus } from "@/lib/content/types";
-import { deleteDraftSchema, postIdSchema, postSettingsSchema } from "@/lib/validation/post";
+import {
+  deleteDraftSchema,
+  postCoverSchema,
+  postIdSchema,
+  postSettingsSchema,
+} from "@/lib/validation/post";
 import { emptyDoc, NEW_POST_TITLE, provisionalSlug } from "./draft";
-import { FLASH_COOKIE, type Flash } from "./flash";
+import { setFlash } from "./flash-cookie";
+import { STUDIO_IMAGE_COLUMNS } from "./media";
+import type { StudioImage } from "./media-list";
 import {
   keepOrder,
   type PostSettingsErrors,
@@ -116,15 +122,8 @@ export async function deleteDraft(
     return { error: "notDraft" };
   }
 
-  // The notice for the list (see flash.ts). Not httpOnly: the browser
-  // deletes it once shown. It holds nothing secret.
-  const flash: Flash = "postDeleted";
-  (await cookies()).set(FLASH_COOKIE, flash, {
-    path: "/studio",
-    maxAge: 60,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
+  // The notice for the list (see flash.ts).
+  await setFlash("postDeleted");
 
   refresh();
   // replace: the deleted draft's page leaves the history, so Back does not
@@ -196,6 +195,79 @@ export async function savePostSettings(
   refresh();
 
   return { values, saved: true };
+}
+
+export type SetPostCoverInput = {
+  postId: string;
+  // An image of the library, or null to remove the cover.
+  mediaId: number | null;
+};
+
+export type SetPostCoverResult =
+  // The new cover, or null once removed.
+  | { cover: StudioImage | null }
+  // Keys of Studio.posts.settings.cover.errors.
+  | { error: "imageNotFound" | "coverRequired" | "notFound" | "saveFailed" };
+
+// Sets or removes an article's cover. Called from the cover field as soon as
+// an image is chosen, not from a form: it does not have useActionState's
+// shape.
+//
+// Only a draft can go without a cover: the CHECK posts_complete_unless_draft
+// requires one once an article is scheduled or published.
+export async function setPostCover(input: SetPostCoverInput): Promise<SetPostCoverResult> {
+  await requireRole("editor", "/studio/posts");
+
+  const parsed = postCoverSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "notFound" };
+  }
+  const { postId, mediaId } = parsed.data;
+
+  let cover: StudioImage | null = null;
+  let status: PostStatus;
+  try {
+    if (mediaId !== null) {
+      const [image] = await db
+        .select(STUDIO_IMAGE_COLUMNS)
+        .from(media)
+        .where(eq(media.id, mediaId));
+      if (!image) {
+        return { error: "imageNotFound" };
+      }
+      cover = image;
+    }
+
+    // Removing it, only from a draft: the WHERE checks the status in the
+    // same statement that writes, so the article cannot be published in
+    // between. Drizzle also sets updated_at.
+    const [post] = await db
+      .update(posts)
+      .set({ coverMediaId: mediaId })
+      .where(and(eq(posts.id, postId), mediaId === null ? eq(posts.status, "draft") : undefined))
+      .returning({ status: posts.status });
+
+    if (!post) {
+      // Nothing written: no such article, or one that is not a draft.
+      const exists = (await db.$count(posts, eq(posts.id, postId))) > 0;
+      return { error: exists ? "coverRequired" : "notFound" };
+    }
+    status = post.status;
+  } catch (error) {
+    // Among others, an image deleted after the check above: the foreign key
+    // refuses it.
+    console.error("Could not save a post's cover:", error);
+    return { error: "saveFailed" };
+  }
+
+  // A published article shows its cover on its page and in the listings.
+  if (status === "published") {
+    updateTag(POSTS_TAG);
+    updateTag(postTag(postId));
+  }
+  refresh();
+
+  return { cover };
 }
 
 // Writes the settings in one transaction: the post's season and category,
