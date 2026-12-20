@@ -24,7 +24,8 @@ export type PostRow = {
   coverUrl: string;
   coverWidth: number;
   coverHeight: number;
-  coverAlt: string | null;
+  // Never null: Spanish falls back to English, which is required.
+  coverAlt: string;
   // null means the post belongs to all year.
   seasonKey: Season | null;
   seasonName: string | null;
@@ -44,16 +45,13 @@ export type TermRow = {
 
 // `rooms` and `tags` belong to this post, in the editor's order.
 //
-// Missing data (alt text, a term's translation) throws instead of rendering
-// an empty label: pages are prerendered, so the build stops and says why.
+// Missing data (a term's translation) throws instead of rendering an empty
+// label: pages are prerendered, so the build stops and says why.
 export function toLocalizedPost(row: PostRow, rooms: TermRow[], tags: TermRow[]): LocalizedPost {
   const { id, locale } = row;
 
   if (row.publishedAt === null) {
     throw new Error(`Post ${id} is published but has no publication date.`);
-  }
-  if (row.coverAlt === null) {
-    throw new Error(`The cover of post ${id} has no alt text in "${locale}".`);
   }
 
   return {

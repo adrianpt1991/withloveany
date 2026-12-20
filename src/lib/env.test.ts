@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   getAdminEmails,
   getBetterAuthSecret,
+  getBlobReadWriteToken,
   getDatabaseUrl,
   getGoogleClientId,
   getGoogleClientSecret,
@@ -142,6 +143,37 @@ describe("getGoogleClientSecret", () => {
     expect(() => getGoogleClientSecret()).toThrow(
       "Missing environment variable GOOGLE_CLIENT_SECRET.",
     );
+  });
+});
+
+describe("getBlobReadWriteToken", () => {
+  it("returns a read-write token", () => {
+    const token = `vercel_blob_rw_abc123_${PASSWORD}`;
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", token);
+
+    expect(getBlobReadWriteToken()).toBe(token);
+  });
+
+  it("asks for the variable when it is missing or empty", () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", undefined);
+    expect(() => getBlobReadWriteToken()).toThrow(
+      "Missing environment variable BLOB_READ_WRITE_TOKEN.",
+    );
+
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+    expect(() => getBlobReadWriteToken()).toThrow(
+      "Missing environment variable BLOB_READ_WRITE_TOKEN.",
+    );
+  });
+
+  it("rejects anything else, such as the store ID, without repeating it", () => {
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", `store_${PASSWORD}`);
+
+    const error = errorFrom(() => getBlobReadWriteToken());
+    expect(error.message).toContain(
+      'Environment variable BLOB_READ_WRITE_TOKEN must start with "vercel_blob_rw_".',
+    );
+    expect(error.message).not.toContain(PASSWORD);
   });
 });
 

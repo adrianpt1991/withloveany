@@ -104,12 +104,6 @@ describe("toLocalizedPost", () => {
       );
     });
 
-    it("the cover's alt text in the post's locale", () => {
-      expect(() => toLocalizedPost(postRow({ locale: "es", coverAlt: null }), [], [])).toThrow(
-        `The cover of post ${POST_ID} has no alt text in "es".`,
-      );
-    });
-
     it("a room or tag translation", () => {
       const untranslated = termRow("kitchen", null, null);
 

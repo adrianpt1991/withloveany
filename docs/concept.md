@@ -140,20 +140,20 @@ Todo es una sola app Next.js 16 en TypeScript, desplegada en Vercel, más cuatro
 
 Lectores y Any usan la misma app; las Server Actions hablan con la base de datos, el login, las imágenes y el correo. Los vídeos de YouTube e Instagram se cargan en el navegador, sin pasar por el servidor.
 
-| Pieza              | Elección                                         | Motivo                                                         |
-| ------------------ | ------------------------------------------------ | -------------------------------------------------------------- |
-| Framework          | Next.js 16 (App Router) + TypeScript             | Frontend y backend en un solo proyecto y un solo lenguaje      |
-| Estilos            | Tailwind CSS; shadcn/ui solo en /studio          | La parte pública lleva diseño editorial propio                 |
-| Base de datos      | Postgres en Neon, desde el Marketplace de Vercel | Plan gratuito e integración directa con Vercel                 |
-| ORM                | Drizzle + drizzle-kit                            | Tipos de TypeScript desde la tabla hasta la interfaz           |
-| Login              | Better Auth con Google y plugin de roles         | Librería dentro de la propia app, sin servicio externo de pago |
-| Idiomas            | next-intl                                        | Rutas por idioma y traducciones en servidor y cliente          |
-| Editor             | Tiptap                                           | Editor de texto enriquecido para React con bloques propios     |
-| Imágenes           | Cloudinary o Vercel Blob + next/image            | Proveedor por decidir                                          |
-| Email              | Resend + React Email                             | Plantillas de correo escritas en React                         |
-| Antispam           | Cloudflare Turnstile + límite de frecuencia      | Protege comentarios y newsletter                               |
-| Tareas programadas | Vercel Cron                                      | Arma el borrador del resumen                                   |
-| Tests              | Vitest + Playwright                              | Lógica y flujos clave                                          |
+| Pieza              | Elección                                         | Motivo                                                               |
+| ------------------ | ------------------------------------------------ | -------------------------------------------------------------------- |
+| Framework          | Next.js 16 (App Router) + TypeScript             | Frontend y backend en un solo proyecto y un solo lenguaje            |
+| Estilos            | Tailwind CSS; shadcn/ui solo en /studio          | La parte pública lleva diseño editorial propio                       |
+| Base de datos      | Postgres en Neon, desde el Marketplace de Vercel | Plan gratuito e integración directa con Vercel                       |
+| ORM                | Drizzle + drizzle-kit                            | Tipos de TypeScript desde la tabla hasta la interfaz                 |
+| Login              | Better Auth con Google y plugin de roles         | Librería dentro de la propia app, sin servicio externo de pago       |
+| Idiomas            | next-intl                                        | Rutas por idioma y traducciones en servidor y cliente                |
+| Editor             | Tiptap                                           | Editor de texto enriquecido para React con bloques propios           |
+| Imágenes           | Vercel Blob (almacenes públicos) + next/image    | El navegador sube directo a Blob; next/image redimensiona y optimiza |
+| Email              | Resend + React Email                             | Plantillas de correo escritas en React                               |
+| Antispam           | Cloudflare Turnstile + límite de frecuencia      | Protege comentarios y newsletter                                     |
+| Tareas programadas | Vercel Cron                                      | Arma el borrador del resumen                                         |
+| Tests              | Vitest + Playwright                              | Lógica y flujos clave                                                |
 
 ## Internacionalización
 
@@ -210,20 +210,20 @@ El sitio tiene dos zonas: la parte pública, traducible, y el panel /studio, sol
 
 Los datos viven en Postgres (Neon) y se definen con Drizzle; lo común de un artículo va en posts y lo que cambia por idioma en post\_translations.
 
-| Tabla                            | Campos clave                                                                                           | Notas                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| users, sessions, accounts        | id, name, email, image, role, locale                                                                   | Las crea Better Auth; role = reader, editor o admin                           |
-| posts                            | id, author\_id, type, status, cover\_media\_id, season\_id, category\_id, published\_at, scheduled\_at | type = article; status = draft, scheduled o published                         |
-| post\_translations               | post\_id, locale, title, slug, excerpt, content, seo\_title, seo\_description, reading\_time           | content = JSON de Tiptap; única por (post\_id, locale); slug único por idioma |
-| seasons, rooms, categories, tags | id, key, accent\_color (solo seasons)                                                                  | Nombre y slug en tablas \*\_translations                                      |
-| post\_rooms, post\_tags          | post\_id, room\_id / tag\_id                                                                           | Relaciones muchos a muchos                                                    |
-| media                            | id, url, width, height, focal\_point, uploaded\_by                                                     | Texto alternativo por idioma                                                  |
-| comments                         | id, post\_id, user\_id, parent\_id, body, locale, status                                               | parent\_id permite un solo nivel; status = visible u hidden                   |
-| reactions                        | user\_id, post\_id, created\_at                                                                        | Una por (user\_id, post\_id): el ♡                                            |
-| bookmarks                        | user\_id, post\_id, created\_at                                                                        | Una por (user\_id, post\_id): Guardar                                         |
-| subscribers                      | id, email, locale, status, confirm\_token, confirmed\_at                                               | Independiente de users; status = pending, active o unsubscribed               |
-| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                       | status = draft o sent                                                         |
-| settings                         | active\_season\_id, social\_links                                                                      | Una sola fila de configuración                                                |
+| Tabla                            | Campos clave                                                                                                  | Notas                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| users, sessions, accounts        | id, name, email, image, role, locale                                                                          | Las crea Better Auth; role = reader, editor o admin                                  |
+| posts                            | id, author\_id, type, status, cover\_media\_id, season\_id, category\_id, published\_at, scheduled\_at        | type = article; status = draft, scheduled o published                                |
+| post\_translations               | post\_id, locale, title, slug, excerpt, content, seo\_title, seo\_description, reading\_time                  | content = JSON de Tiptap; única por (post\_id, locale); slug único por idioma        |
+| seasons, rooms, categories, tags | id, key, accent\_color (solo seasons)                                                                         | Nombre y slug en tablas \*\_translations                                             |
+| post\_rooms, post\_tags          | post\_id, room\_id / tag\_id                                                                                  | Relaciones muchos a muchos                                                           |
+| media                            | id, url, pathname, width, height, size\_bytes, mime\_type, alt\_en, alt\_es, focal\_x, focal\_y, uploaded\_by | El archivo vive en Vercel Blob; alt\_en obligatorio y alt\_es usa el inglés si falta |
+| comments                         | id, post\_id, user\_id, parent\_id, body, locale, status                                                      | parent\_id permite un solo nivel; status = visible u hidden                          |
+| reactions                        | user\_id, post\_id, created\_at                                                                               | Una por (user\_id, post\_id): el ♡                                                   |
+| bookmarks                        | user\_id, post\_id, created\_at                                                                               | Una por (user\_id, post\_id): Guardar                                                |
+| subscribers                      | id, email, locale, status, confirm\_token, confirmed\_at                                                      | Independiente de users; status = pending, active o unsubscribed                      |
+| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                              | status = draft o sent                                                                |
+| settings                         | active\_season\_id, social\_links                                                                             | Una sola fila de configuración                                                       |
 
 Las migraciones se generan con drizzle-kit y viven en el repositorio, junto al código.
 
@@ -298,15 +298,16 @@ El proyecto cuesta 0 USD al mes mientras siga siendo personal y no comercial; el
 
 **Calidad:** TypeScript estricto, ESLint y Prettier; Vitest para la lógica y Playwright para los flujos clave (entrar, publicar, suscribirse).
 
-| Servicio                | Plan        | Coste                   | Límite que importa                                                                                                                                                          |
-| ----------------------- | ----------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vercel                  | Hobby       | 0 USD                   | [Solo uso personal y no comercial](https://vercel.com/docs/plans/hobby); [tareas programadas como máximo 1 vez al día](https://vercel.com/docs/cron-jobs/usage-and-pricing) |
-| Neon (Postgres)         | Free        | 0 USD                   | [1 GB y 100 CU-horas por proyecto](https://neon.com/faqs/free-plan-limits-and-quotas); las cuentas creadas desde Vercel siguen en un plan antiguo                           |
-| Resend                  | Free        | 0 USD                   | [3.000 correos al mes, 100 al día; newsletter hasta 1.000 contactos](https://resend.com/docs/knowledge-base/account-quotas-and-limits)                                      |
-| Imágenes                | Por decidir | 0 USD                   | Límites por confirmar al elegir proveedor                                                                                                                                   |
-| Google (login)          | —           | 0 USD                   | Configurar la pantalla de consentimiento de OAuth                                                                                                                           |
-| Dominio withloveany.com | Futuro      | Aprox. 10–15 USD al año | Cifra aproximada; se compra cuando el blog escale                                                                                                                           |
-| Vercel Pro              | Futuro      | 20 USD al mes           | Obligatorio si llega la monetización                                                                                                                                        |
+| Servicio                          | Plan   | Coste                   | Límite que importa                                                                                                                                                                                    |
+| --------------------------------- | ------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel                            | Hobby  | 0 USD                   | [Solo uso personal y no comercial](https://vercel.com/docs/plans/hobby); [tareas programadas como máximo 1 vez al día](https://vercel.com/docs/cron-jobs/usage-and-pricing)                           |
+| Neon (Postgres)                   | Free   | 0 USD                   | [1 GB y 100 CU-horas por proyecto](https://neon.com/faqs/free-plan-limits-and-quotas); las cuentas creadas desde Vercel siguen en un plan antiguo                                                     |
+| Resend                            | Free   | 0 USD                   | [3.000 correos al mes, 100 al día; newsletter hasta 1.000 contactos](https://resend.com/docs/knowledge-base/account-quotas-and-limits)                                                                |
+| Vercel Blob                       | Hobby  | 0 USD                   | [1 GB, 10.000 operaciones simples, 2.000 avanzadas y 10 GB de transferencia al mes](https://vercel.com/docs/vercel-blob/usage-and-pricing); si se supera, Blob queda bloqueado 30 días                |
+| Optimización de imágenes (Vercel) | Hobby  | 0 USD                   | [5.000 transformaciones al mes](https://vercel.com/docs/image-optimization/limits-and-pricing); si se supera, las imágenes nuevas no se optimizan (error 402) y las ya optimizadas siguen funcionando |
+| Google (login)                    | —      | 0 USD                   | Configurar la pantalla de consentimiento de OAuth                                                                                                                                                     |
+| Dominio withloveany.com           | Futuro | Aprox. 10–15 USD al año | Cifra aproximada; se compra cuando el blog escale                                                                                                                                                     |
+| Vercel Pro                        | Futuro | 20 USD al mes           | Obligatorio si llega la monetización                                                                                                                                                                  |
 
 ## Roadmap por fases
 
@@ -332,7 +333,7 @@ El mayor riesgo es el alcance del editor Tiptap; el resto se controla con límit
 
 **Temas abiertos**
 
-- [ ] Proveedor de imágenes: Cloudinary o Vercel Blob.
+- [x] Proveedor de imágenes: Vercel Blob, con un almacén público para desarrollo y otro para producción.
 - [ ] Nombre de la newsletter y frecuencia de arranque: semanal o mensual.
 - [x] Idioma de la interfaz del panel /studio: español (`studioLocale` en src/config/site.ts).
 - [ ] Herramienta de analíticas: Vercel Web Analytics, Plausible o Umami.

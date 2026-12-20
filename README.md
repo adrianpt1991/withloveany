@@ -169,9 +169,10 @@ The `db:*` scripts refuse to run against any endpoint other than `NEON_DEV_ENDPO
 3. Run `pnpm db:migrate` to apply it to development.
 4. Commit the schema and `drizzle/` together.
 
-Two rules:
+Three rules:
 
 - **Keep migrations backward compatible.** Production is migrated during the build, while the previous version still serves visitors. Add first; drop or rename in a later deploy, once no code uses the old column.
+- **Fill new required columns by hand.** drizzle-kit adds a `NOT NULL` column without a default in one statement, which fails on a table with rows, and every database has the sample content. Edit the SQL: add the column as nullable, fill it, then `SET NOT NULL`, as `drizzle/0005_media_library.sql` does.
 - **Regenerate after a parallel migration.** drizzle-kit 0.x skips a migration older than the last one applied. If `main` gained a migration while you worked, remove yours with `pnpm exec drizzle-kit drop`, rebase and generate it again.
 
 ### Deployments
@@ -247,18 +248,34 @@ The studio's frame (`src/app/studio/(panel)/layout.tsx`) also reads the session,
 - **No sign-in on preview deployments.** Better Auth takes its base URL from `SITE_URL`, which is the production domain on Preview too, and Google accepts no wildcards in redirect URIs. Google sends the user back to production, which cannot finish a sign-in that started on a preview. Test sign-in locally.
 - **Better Auth is pinned to an exact version** (`1.7.31`, no `^` or `~`): patch releases have shipped breaking changes. Upgrade on purpose: read the changelog, update the version in `package.json`, and compare `src/db/schema/auth.ts` with the schema the new version expects.
 
+## Images
+
+Image files live in [Vercel Blob](https://vercel.com/docs/vercel-blob); what the site needs to know about each one lives in the `media` table: its URL and Blob pathname, intrinsic size, weight, type, alt text per language and focal point. Articles and rooms point to a `media` row, and `next/image` serves the files resized and optimized.
+
+| Blob store    | Used by                     | Credentials                                                               |
+| ------------- | --------------------------- | ------------------------------------------------------------------------- |
+| `development` | Local development           | `BLOB_READ_WRITE_TOKEN` in `.env.local`, copied from Vercel → Storage     |
+| `production`  | Production deployments only | Connected to the project for Production, with its `BLOB_READ_WRITE_TOKEN` |
+
+- Both stores are public: anyone with a file's URL can open it, as on any website.
+- Every Blob call passes `getBlobReadWriteToken()` (`src/lib/env.ts`) as its `token` option. The SDK prefers that option to any other credential, so the code uses the same one locally and in production.
+- `next.config.ts` lets `next/image` load files from the `media/` folder of these two stores only.
+- The sample images are static files in `public/images/sample/`, not in Blob: their `media` rows have no pathname.
+- **No uploads on preview deployments.** The production store is connected to Production only, so previews have no token. They still show the production images: their database is a copy of `main`.
+- **Pending:** `media_translations` is no longer used. Drop it in a later migration, once the version that stopped reading it is live in production.
+
 ## Languages
 
 [next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
 
 ### What is translated, and where
 
-| Content        | Where                                                                                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys   |
-| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language |
-| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every term must exist in every language    |
-| Image alt text | The cover's alt text per language in `media_translations`. Images inside an article carry their alt text and caption in the article's content                        |
+| Content        | Where                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys      |
+| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language    |
+| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every term must exist in every language       |
+| Image alt text | `alt_en` (required) and `alt_es` on each `media` row; Spanish falls back to English. Images inside an article carry their alt text and caption in the article's content |
 
 ### Links between languages
 

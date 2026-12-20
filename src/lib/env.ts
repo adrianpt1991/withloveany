@@ -65,6 +65,26 @@ export function getGoogleClientSecret(): string {
   return readRequired("GOOGLE_CLIENT_SECRET");
 }
 
+// Read-write token of the Vercel Blob store that holds the image library, e.g.
+// "vercel_blob_rw_<store id>_<secret>". Locally it belongs to the development
+// store; on Vercel, to the production store, in Production only.
+//
+// Every Blob call passes it as the `token` option. The SDK prefers that option
+// to any other credential (then OIDC, then this same variable), so the code
+// behaves the same everywhere, and handleUpload only accepts this kind of
+// token anyway. Read on use, not at build time: a build without it, such as a
+// preview deployment, succeeds, and only an upload, head or delete fails.
+export function getBlobReadWriteToken(): string {
+  const value = readRequired("BLOB_READ_WRITE_TOKEN");
+  if (!value.startsWith("vercel_blob_rw_")) {
+    throw new Error(
+      'Environment variable BLOB_READ_WRITE_TOKEN must start with "vercel_blob_rw_". ' +
+        "Copy the read-write token of the store from Vercel → Storage.",
+    );
+  }
+  return value;
+}
+
 // Comma-separated emails that get the admin role when they sign in, e.g.
 // "any@example.com, dev@example.com". Returned trimmed and in lowercase, to
 // compare with the email Google returns.
