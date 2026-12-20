@@ -7,9 +7,9 @@ import { imageSize } from "image-size";
 import { refresh, updateTag } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
-import { media, posts } from "@/db/schema";
+import { media, posts, rooms } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
-import { POSTS_TAG, postTag } from "@/lib/cache-tags";
+import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
 import { getBlobReadWriteToken } from "@/lib/env";
 import {
   blobStoreHostname,
@@ -20,6 +20,7 @@ import {
   MAX_UPLOAD_BYTES,
 } from "@/lib/media/upload-rules";
 import {
+  focalPointSchema,
   type ImageAltErrors,
   imageAltErrors,
   imageAltSchema,
@@ -136,7 +137,7 @@ export async function updateImageAlt(
     return { fieldErrors: imageAltErrors(alt.error) };
   }
 
-  let publishedCovers: { id: string }[];
+  let coverOf: string[];
   try {
     const [updated] = await db
       .update(media)
@@ -146,29 +147,100 @@ export async function updateImageAlt(
     if (!updated) {
       return { error: "notFound" };
     }
-
-    publishedCovers = await db
-      .select({ id: posts.id })
-      .from(posts)
-      .where(and(eq(posts.coverMediaId, id.data), eq(posts.status, "published")));
+    coverOf = await publishedCoverIds(id.data);
   } catch (error) {
     console.error("Could not save an image's alt text:", error);
     return { error: "saveFailed" };
   }
 
   // The cover's alt is on the article's page and on its cards in the
-  // listings: their cache entries are emptied now, so the next visit reads
-  // the new text. The rooms' photos are decorative (alt=""): nothing to do.
-  if (publishedCovers.length > 0) {
-    updateTag(POSTS_TAG);
-    for (const post of publishedCovers) {
-      updateTag(postTag(post.id));
-    }
-  }
+  // listings. The rooms' photos are decorative (alt=""): nothing to do.
+  expireArticles(coverOf);
   // The library and the article pages in the studio show the alt too.
   refresh();
 
   return { saved: true };
+}
+
+export type UpdateImageFocalPointInput = {
+  imageId: number;
+  focalX: number;
+  focalY: number;
+};
+
+export type UpdateImageFocalPointResult =
+  | { saved: true }
+  // Keys of Studio.media.detail.focal.errors.
+  | { error: "invalidPoint" | "notFound" | "saveFailed" };
+
+// Saves an image's focal point, from the editor in its detail panel. Called
+// with numbers, not from a form. Every crop of the image follows it: the
+// covers of published articles and the room tiles change on the site too.
+export async function updateImageFocalPoint(
+  input: UpdateImageFocalPointInput,
+): Promise<UpdateImageFocalPointResult> {
+  await requireRole("editor", "/studio/media");
+
+  const parsed = focalPointSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "invalidPoint" };
+  }
+  const { imageId, focalX, focalY } = parsed.data;
+
+  let coverOf: string[];
+  let roomPhoto: boolean;
+  try {
+    const [updated] = await db
+      .update(media)
+      .set({ focalX, focalY })
+      .where(eq(media.id, imageId))
+      .returning({ id: media.id });
+    if (!updated) {
+      return { error: "notFound" };
+    }
+    [coverOf, roomPhoto] = await Promise.all([
+      publishedCoverIds(imageId),
+      db.$count(rooms, eq(rooms.coverMediaId, imageId)).then((count) => count > 0),
+    ]);
+  } catch (error) {
+    console.error("Could not save an image's focal point:", error);
+    return { error: "saveFailed" };
+  }
+
+  expireArticles(coverOf);
+  // A room's tile crops its photo, on the home page and the rooms page,
+  // which are cached with the taxonomy.
+  if (roomPhoto) {
+    updateTag(TAXONOMY_TAG);
+  }
+  // The thumbnails in the library and the covers in the studio follow it.
+  refresh();
+
+  return { saved: true };
+}
+
+// The published articles whose cover is this image: the site shows it on
+// their pages and cards. Drafts and scheduled articles are not on the site
+// yet.
+async function publishedCoverIds(imageId: number): Promise<string[]> {
+  const rows = await db
+    .select({ id: posts.id })
+    .from(posts)
+    .where(and(eq(posts.coverMediaId, imageId), eq(posts.status, "published")));
+  return rows.map((row) => row.id);
+}
+
+// Empties the cache entries of these articles' pages, and of the listings
+// that show their cards, so the next visit reads the database again. Only
+// inside a Server Action, where updateTag works.
+function expireArticles(postIds: string[]): void {
+  if (postIds.length === 0) {
+    return;
+  }
+  updateTag(POSTS_TAG);
+  for (const postId of postIds) {
+    updateTag(postTag(postId));
+  }
 }
 
 export type DeleteImageState = { error: "inUse" | "notFound" | "deleteFailed" } | null;

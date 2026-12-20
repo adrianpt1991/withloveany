@@ -49,6 +49,18 @@ export const MAX_IMAGE_ID = 2_147_483_647;
 // from a number sent by a direct call.
 export const imageIdSchema = z.coerce.number().int().min(1).max(MAX_IMAGE_ID);
 
+// A percentage of the image, for its focal point: a whole number from 0 to
+// 100, as the CHECK media_focal_point_in_range requires. No coerce: the
+// editor sends numbers, so a text, even "50", is a tampered request.
+const percentageSchema = z.number().int().min(0).max(100);
+
+// An image's focal point, from the editor in its detail panel.
+export const focalPointSchema = z.object({
+  imageId: imageIdSchema,
+  focalX: percentageSchema,
+  focalY: percentageSchema,
+});
+
 // The URL of a file the browser has just uploaded. Only its shape: whether it
 // belongs to the store is for the Server Action, which knows the store
 // (isOwnBlobUrl in src/lib/media/upload-rules.ts).

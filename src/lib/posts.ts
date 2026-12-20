@@ -186,6 +186,8 @@ async function findLocalizedPosts(
       coverWidth: media.width,
       coverHeight: media.height,
       coverAlt: COVER_ALT[locale],
+      coverFocalX: media.focalX,
+      coverFocalY: media.focalY,
       seasonKey: seasons.key,
       seasonName: seasonTranslations.name,
       seasonSlug: seasonTranslations.slug,

@@ -1,10 +1,10 @@
 "use client";
 
 import { ImageIcon } from "lucide-react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { ImagePickerDialog } from "@/components/studio/media/image-picker-dialog";
+import { FocalImage } from "@/components/ui/focal-image";
 import { Button } from "@/components/studio/ui/button";
 import { useToastManager } from "@/components/studio/ui/toast";
 import type { PostStatus } from "@/lib/content/types";
@@ -66,12 +66,12 @@ export function PostCoverField({ postId, status, cover }: PostCoverFieldProps) {
       <div aria-busy={pending || undefined} className={pending ? "opacity-60" : undefined}>
         {cover ? (
           <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-muted">
-            <Image
+            <FocalImage
               src={cover.url}
               alt={altIn(cover, locale)}
-              fill
+              focalX={cover.focalX}
+              focalY={cover.focalY}
               sizes="(min-width: 1024px) 320px, 100vw"
-              className="object-cover"
             />
           </div>
         ) : (

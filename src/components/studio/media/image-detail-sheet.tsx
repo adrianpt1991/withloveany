@@ -1,21 +1,16 @@
 "use client";
 
 import { CopyIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/studio/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/studio/ui/sheet";
 import { useToastManager } from "@/components/studio/ui/toast";
-import {
-  altIn,
-  formatName,
-  type ImageUsage,
-  type StudioImageDetail,
-} from "@/lib/studio/media-list";
+import { formatName, type ImageUsage, type StudioImageDetail } from "@/lib/studio/media-list";
 import { DeleteImageButton } from "./delete-image-button";
+import { FocalPointEditor } from "./focal-point-editor";
 import { ImageAltForm } from "./image-alt-form";
 
 const KILOBYTE = 1024;
@@ -34,8 +29,9 @@ type ImageDetailSheetProps = {
   now: Date;
 };
 
-// The detail panel of an image, at the right of the library: the image, its
-// file, its alt texts, where it is used, and "Eliminar". The page renders it
+// The detail panel of an image, at the right of the library: the image and
+// its focal point, its file, its alt texts, where it is used, and
+// "Eliminar". The page renders it
 // while the URL has ?image=<id>.
 //
 // It opens at once. Closing it (Escape, a click outside, ×) first plays the
@@ -45,7 +41,6 @@ type ImageDetailSheetProps = {
 export function ImageDetailSheet({ image, closeHref, query, limit, now }: ImageDetailSheetProps) {
   const t = useTranslations("Studio.media.detail");
   const format = useFormatter();
-  const locale = useLocale();
   const router = useRouter();
   const { add } = useToastManager();
   const [open, setOpen] = useState(true);
@@ -91,15 +86,7 @@ export function ImageDetailSheet({ image, closeHref, query, limit, now }: ImageD
         </SheetHeader>
 
         <div className="flex flex-col gap-6 px-4 pb-6">
-          {/* Whole, not cropped: the panel shows what was uploaded. */}
-          <Image
-            src={image.url}
-            alt={altIn(image, locale)}
-            width={image.width}
-            height={image.height}
-            sizes="(min-width: 640px) 416px, 100vw"
-            className="h-auto max-h-72 w-full rounded-lg bg-muted object-contain"
-          />
+          <FocalPointEditor image={image} />
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
             <dt className="text-muted-foreground">{t("dimensions")}</dt>

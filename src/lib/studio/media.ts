@@ -19,6 +19,8 @@ export const STUDIO_IMAGE_COLUMNS = {
   height: media.height,
   altEn: media.altEn,
   altEs: media.altEs,
+  focalX: media.focalX,
+  focalY: media.focalY,
 };
 
 export type StudioImageList = {

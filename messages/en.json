@@ -381,6 +381,30 @@
           "untitled": "Untitled",
           "none": "It is not used anywhere."
         },
+        "focal": {
+          "title": "Focal point",
+          "description": "Click or drag over the most important part of the photo: the site's crops always keep it in view.",
+          "keyboardHint": "With the keyboard, move it with the arrow keys; with Shift, 10 at a time.",
+          "label": "Focal point",
+          "valueText": "{x} from the left, {y} from the top",
+          "previews": "How it is cropped",
+          "horizontal": "Horizontal 16:9",
+          "horizontalHint": "Article header on a computer",
+          "vertical": "Vertical 4:5",
+          "verticalHint": "Cards, home page cover and phones",
+          "square": "Square",
+          "squareHint": "Rooms",
+          "center": "Center",
+          "save": "Save point",
+          "pending": "Saving…",
+          "saved": "Focal point saved",
+          "errors": {
+            "invalidPoint": "The point is not valid. Reload the page and try again.",
+            "notFound": "This image no longer exists.",
+            "saveFailed": "The point could not be saved. Try again.",
+            "network": "The connection dropped. Check the connection and try again."
+          }
+        },
         "alt": {
           "title": "Alt text",
           "contentNote": "Images already inside an article's text keep their own alt text: this change does not reach them.",

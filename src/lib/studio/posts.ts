@@ -193,6 +193,8 @@ export async function getStudioPostCover(id: string): Promise<StudioImage | null
       height: media.height,
       altEn: media.altEn,
       altEs: media.altEs,
+      focalX: media.focalX,
+      focalY: media.focalY,
     })
     .from(posts)
     .innerJoin(media, eq(media.id, posts.coverMediaId))

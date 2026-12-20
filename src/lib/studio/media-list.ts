@@ -1,4 +1,5 @@
 import type { Locale } from "next-intl";
+import type { FocalPoint } from "@/lib/media/focal-point";
 import { imageIdSchema } from "@/lib/validation/media";
 import { MAX_QUERY_LENGTH } from "./post-list";
 
@@ -17,8 +18,9 @@ export const MAX_MEDIA_SHOWN = 480;
 const MAX_PICKER_OFFSET = 10_000;
 
 // An image as the studio shows it: in the library, the picker and an
-// article's cover. altEs is null when the image has no Spanish text.
-export type StudioImage = {
+// article's cover. altEs is null when the image has no Spanish text. Its
+// focal point crops its thumbnails, as on the site.
+export type StudioImage = FocalPoint & {
   id: number;
   url: string;
   width: number;

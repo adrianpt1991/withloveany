@@ -381,6 +381,30 @@
           "untitled": "Sin título",
           "none": "No se usa en ningún sitio."
         },
+        "focal": {
+          "title": "Punto de encuadre",
+          "description": "Haz clic o arrastra sobre lo más importante de la foto: los recortes de la web lo mantienen siempre a la vista.",
+          "keyboardHint": "Con el teclado, muévelo con las flechas; con Mayús, de 10 en 10.",
+          "label": "Punto de encuadre",
+          "valueText": "{x} desde la izquierda, {y} desde arriba",
+          "previews": "Así se recorta",
+          "horizontal": "Horizontal 16:9",
+          "horizontalHint": "Cabecera del artículo en ordenador",
+          "vertical": "Vertical 4:5",
+          "verticalHint": "Tarjetas, portada de la home y móvil",
+          "square": "Cuadrado",
+          "squareHint": "Espacios",
+          "center": "Centrar",
+          "save": "Guardar punto",
+          "pending": "Guardando…",
+          "saved": "Punto de encuadre guardado",
+          "errors": {
+            "invalidPoint": "El punto no es válido. Recarga la página e inténtalo de nuevo.",
+            "notFound": "Esta imagen ya no existe.",
+            "saveFailed": "No se pudo guardar el punto. Inténtalo de nuevo.",
+            "network": "Se cortó la conexión. Comprueba la conexión e inténtalo de nuevo."
+          }
+        },
         "alt": {
           "title": "Texto alternativo",
           "contentNote": "Las imágenes que ya están dentro del texto de un artículo guardan su propio texto alternativo: este cambio no les llega.",

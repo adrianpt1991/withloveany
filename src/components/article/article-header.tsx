@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
+import { FocalImage } from "@/components/ui/focal-image";
 import { PostLabel } from "@/components/content/post-label";
 import { PostMeta } from "@/components/content/post-meta";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -44,14 +44,15 @@ export async function ArticleHeader({
         </div>
 
         <div className={coverFrameStyles}>
-          <Image
+          {/* 4:5 on mobile and 16:9 from md: one focal point serves both. */}
+          <FocalImage
             src={post.coverImage.src}
             alt={post.coverImage.alt}
-            fill
+            focalX={post.coverImage.focalX}
+            focalY={post.coverImage.focalY}
             sizes={COVER_SIZES}
             loading="eager"
             fetchPriority="high"
-            className="object-cover"
           />
         </div>
       </Container>

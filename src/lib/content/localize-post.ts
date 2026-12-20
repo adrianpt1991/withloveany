@@ -26,6 +26,8 @@ export type PostRow = {
   coverHeight: number;
   // Never null: Spanish falls back to English, which is required.
   coverAlt: string;
+  coverFocalX: number;
+  coverFocalY: number;
   // null means the post belongs to all year.
   seasonKey: Season | null;
   seasonName: string | null;
@@ -71,6 +73,8 @@ export function toLocalizedPost(row: PostRow, rooms: TermRow[], tags: TermRow[])
       width: row.coverWidth,
       height: row.coverHeight,
       alt: row.coverAlt,
+      focalX: row.coverFocalX,
+      focalY: row.coverFocalY,
     },
     title: row.title,
     slug: row.slug,

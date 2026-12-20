@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
+import { FocalImage } from "@/components/ui/focal-image";
 import { Link } from "@/i18n/navigation";
 import type { LocalizedRoom } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
@@ -52,12 +52,13 @@ export function RoomGrid({ rooms, layout, postCounts, className }: RoomGridProps
                 decorative. A room without a photo keeps the empty frame. */}
             <div className="relative aspect-square overflow-hidden bg-sand">
               {room.coverImage && (
-                <Image
+                <FocalImage
                   src={room.coverImage.src}
                   alt=""
-                  fill
+                  focalX={room.coverImage.focalX}
+                  focalY={room.coverImage.focalY}
                   sizes={sizes}
-                  className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
+                  className="transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
                 />
               )}
             </div>

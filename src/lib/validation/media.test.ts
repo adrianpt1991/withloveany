@@ -4,6 +4,7 @@ import { VALIDATION_ERRORS } from "./errors";
 import {
   type ImageAlt,
   imageAltErrors,
+  focalPointSchema,
   imageAltSchema,
   imageIdSchema,
   MAX_IMAGE_ID,
@@ -117,5 +118,30 @@ describe("imageIdSchema", () => {
 
   it.each([0, -1, 1.5, MAX_IMAGE_ID + 1, "", "abc", null, undefined, {}])("rejects %j", (input) => {
     expect(imageIdSchema.safeParse(input).success).toBe(false);
+  });
+});
+
+describe("focalPointSchema", () => {
+  it.each([
+    { focalX: 0, focalY: 100 },
+    { focalX: 50, focalY: 50 },
+    { focalX: 100, focalY: 0 },
+  ])("accepts $focalX/$focalY", (point) => {
+    expect(focalPointSchema.parse({ imageId: 12, ...point })).toEqual({ imageId: 12, ...point });
+  });
+
+  it.each([
+    { problem: "a negative percentage", focalX: -1, focalY: 50 },
+    { problem: "more than 100", focalX: 50, focalY: 101 },
+    { problem: "decimals", focalX: 1.5, focalY: 50 },
+    { problem: "text, even a number", focalX: "50", focalY: 50 },
+    { problem: "null", focalX: null, focalY: 50 },
+    { problem: "a missing value", focalX: 50, focalY: undefined },
+  ])("rejects $problem", ({ focalX, focalY }) => {
+    expect(focalPointSchema.safeParse({ imageId: 12, focalX, focalY }).success).toBe(false);
+  });
+
+  it("rejects an image id of 0", () => {
+    expect(focalPointSchema.safeParse({ imageId: 0, focalX: 50, focalY: 50 }).success).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
+import type { FocalPoint } from "@/lib/media/focal-point";
 
 // Rich text: the exact shape of Tiptap's JSON document.
 // Every node is discriminated by its `type` field.
@@ -59,6 +60,10 @@ export type ImageFile = {
   height: number;
 };
 
+// An image of the library shown cropped, with the point its crops keep in
+// view. The sample data has no focal point: the database holds it.
+export type CoverImage = ImageFile & FocalPoint;
+
 export type ImageNode = {
   type: "image";
   attrs: ImageFile & { alt: string; caption?: string };
@@ -114,7 +119,7 @@ export type LocalizedTerm = {
 
 export type LocalizedSeason = LocalizedTerm & { key: Season };
 
-export type LocalizedRoom = LocalizedTerm & { coverImage: ImageFile | null };
+export type LocalizedRoom = LocalizedTerm & { coverImage: CoverImage | null };
 
 // Posts: shared fields on Post, per-locale fields on PostTranslation.
 
@@ -156,7 +161,7 @@ export type LocalizedPost = {
   // null means the post belongs to all year.
   season: LocalizedSeason | null;
   publishedAt: string;
-  coverImage: ImageFile & { alt: string };
+  coverImage: CoverImage & { alt: string };
   title: string;
   slug: string;
   excerpt: string;

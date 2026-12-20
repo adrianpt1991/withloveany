@@ -294,6 +294,18 @@ The panel edits the alt texts, copies the URL and deletes the image.
 
 - **Deleting.** An image that is used anywhere cannot be deleted. The panel says where it is used, and the `deleteImage` action checks again. Deleting removes the row first, then the file in Blob. A file that fails to delete stays in the store, unused, but never linked. Deleting a sample image only removes its row: the file stays in `public/`, and the next seed brings the row back.
 - **Alt text.** Editing it changes every place the image is shown from its row: article covers, with their cache entries refreshed. Image nodes already inside an article's text keep their own alt.
+- **Focal point.** `media.focal_x` and `media.focal_y` hold the spot every crop keeps in view, as percentages from the top left corner (50/50 by default). The detail panel sets it with a click, a drag or the arrow keys, and previews the site's crops:
+  - 16:9, the article header on a computer;
+  - 4:5, the cards, the home page cover and phones;
+  - 1:1, the room tiles.
+
+  `FocalImage` (`src/components/ui/focal-image.tsx`) applies it as `object-position` to every library image shown with `object-fit: cover`, on the site and in the studio. A percentage there lines up the same point of the image and of the frame, so the focal point always stays inside the crop.
+
+  It does not apply to three images:
+  - the Open Graph image, which goes whole and each network crops;
+  - the images inside an article's text, which are never cropped;
+  - the About photo, which is not in the library.
+
 - **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it. Today that is an article's cover, in its settings. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
 - **Cost.** Every studio thumbnail is an image transformation on Vercel, which counts toward the Hobby plan's monthly limit. The `sizes` of each grid keep it to one or two widths per image.
 

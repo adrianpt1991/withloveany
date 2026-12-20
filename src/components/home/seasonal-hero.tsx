@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
+import { FocalImage } from "@/components/ui/focal-image";
 import { highlight } from "@/components/ui/highlight";
 import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
@@ -61,14 +61,14 @@ export async function SeasonalHero({ post }: SeasonalHeroProps) {
             largest element above the fold, so it loads first. */}
         {post && (
           <div className="relative -order-1 aspect-[4/5] bg-linen md:order-none md:aspect-[5/4]">
-            <Image
+            <FocalImage
               src={post.coverImage.src}
               alt={post.coverImage.alt}
-              fill
+              focalX={post.coverImage.focalX}
+              focalY={post.coverImage.focalY}
               sizes={COVER_SIZES}
               loading="eager"
               fetchPriority="high"
-              className="object-cover"
             />
           </div>
         )}
