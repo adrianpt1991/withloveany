@@ -280,11 +280,37 @@
       },
       "editor": {
         "back": "Volver a los artículos",
-        "comingSoon": {
-          "title": "El editor llegará muy pronto",
-          "description": "Aquí escribirás el contenido del artículo, en inglés y en español."
+        "loading": "Cargando el artículo…",
+        "titleLabel": "Título",
+        "titlePlaceholder": "El título del artículo",
+        "excerptLabel": "Extracto",
+        "excerptPlaceholder": "Una o dos frases que presenten el artículo. Aparecen bajo el título, en las tarjetas y en los buscadores.",
+        "contentLabel": "Texto del artículo",
+        "contentPlaceholder": "Empieza a escribir…",
+        "unsupported": {
+          "title": "Este texto aún no se puede editar aquí",
+          "description": "El artículo tiene bloques, como imágenes o vídeos, que el editor todavía no admite. Para no perderlos, el texto no se abre."
         },
-        "loading": "Cargando el artículo…"
+        "toolbar": {
+          "label": "Formato del texto",
+          "undo": "Deshacer",
+          "redo": "Rehacer",
+          "heading2": "Título",
+          "heading3": "Subtítulo",
+          "bold": "Negrita",
+          "italic": "Cursiva",
+          "link": "Enlace",
+          "bulletList": "Lista con viñetas",
+          "orderedList": "Lista numerada"
+        },
+        "link": {
+          "label": "Dirección del enlace",
+          "placeholder": "https://… o /journal/…",
+          "hint": "Una dirección web, un email o una ruta de esta web.",
+          "apply": "Aplicar",
+          "remove": "Quitar enlace",
+          "invalid": "Escribe una dirección web (https://…), un email o una ruta de esta web (/…)."
+        }
       },
       "delete": {
         "trigger": "Eliminar",

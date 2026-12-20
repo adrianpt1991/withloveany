@@ -280,11 +280,37 @@
       },
       "editor": {
         "back": "Back to articles",
-        "comingSoon": {
-          "title": "The editor is coming soon",
-          "description": "This is where you will write the article, in English and in Spanish."
+        "loading": "Loading the article…",
+        "titleLabel": "Title",
+        "titlePlaceholder": "The article's title",
+        "excerptLabel": "Excerpt",
+        "excerptPlaceholder": "A sentence or two that introduce the article. They appear under the title, on cards and in search engines.",
+        "contentLabel": "Article text",
+        "contentPlaceholder": "Start writing…",
+        "unsupported": {
+          "title": "This text cannot be edited here yet",
+          "description": "The article has blocks, such as images or videos, that the editor does not support yet. To keep them safe, the text is not opened."
         },
-        "loading": "Loading the article…"
+        "toolbar": {
+          "label": "Text format",
+          "undo": "Undo",
+          "redo": "Redo",
+          "heading2": "Heading",
+          "heading3": "Subheading",
+          "bold": "Bold",
+          "italic": "Italic",
+          "link": "Link",
+          "bulletList": "Bulleted list",
+          "orderedList": "Numbered list"
+        },
+        "link": {
+          "label": "Link address",
+          "placeholder": "https://… or /journal/…",
+          "hint": "A web address, an email or a path on this site.",
+          "apply": "Apply",
+          "remove": "Remove link",
+          "invalid": "Enter a web address (https://…), an email or a path on this site (/…)."
+        }
       },
       "delete": {
         "trigger": "Delete",

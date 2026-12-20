@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, exists, ilike, inArray } from "drizzle-orm";
+import type { Locale } from "next-intl";
 import { siteConfig } from "@/config/site";
 import { db } from "@/db";
 import {
@@ -15,7 +16,9 @@ import {
   tags,
   users,
 } from "@/db/schema";
+import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
+import type { RichTextDoc } from "@/lib/content/types";
 import { postIdSchema } from "@/lib/validation/post";
 import type { StudioImage } from "./media-list";
 import {
@@ -201,6 +204,55 @@ export async function getStudioPostCover(id: string): Promise<StudioImage | null
     .where(eq(posts.id, id));
 
   return cover ?? null;
+}
+
+// One translation of an article: the fields its editor edits.
+export type StudioPostTranslation = {
+  locale: Locale;
+  title: string;
+  excerpt: string;
+  content: RichTextDoc;
+};
+
+// The translation an article's editor opens: the one in `locale`; without
+// one, the default language's (English), or else the first that exists, in
+// the site's order. null when there is none, or no post has this id.
+export async function getStudioPostTranslation(
+  id: string,
+  locale?: Locale,
+): Promise<StudioPostTranslation | null> {
+  await requireRole("editor", `/studio/posts/${id}`);
+
+  // As in getStudioPost: a malformed id matches no post.
+  if (!postIdSchema.safeParse(id).success) {
+    return null;
+  }
+
+  // At most one row per language: two today.
+  const rows = await db
+    .select({
+      locale: postTranslations.locale,
+      title: postTranslations.title,
+      excerpt: postTranslations.excerpt,
+      content: postTranslations.content,
+    })
+    .from(postTranslations)
+    .where(
+      and(
+        eq(postTranslations.postId, id),
+        locale ? eq(postTranslations.locale, locale) : undefined,
+      ),
+    );
+
+  // routing.locales starts with the default language.
+  const order = locale ? [locale] : routing.locales;
+  for (const candidate of order) {
+    const translation = rows.find((row) => row.locale === candidate);
+    if (translation) {
+      return translation;
+    }
+  }
+  return null;
 }
 
 // Adds each post's title and languages, with one query for the translations

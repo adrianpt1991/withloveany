@@ -1,6 +1,7 @@
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
 import type { FocalPoint } from "@/lib/media/focal-point";
+import type { HeadingLevel } from "./rich-text";
 
 // Rich text: the exact shape of Tiptap's JSON document.
 // Every node is discriminated by its `type` field.
@@ -22,7 +23,7 @@ export type ParagraphNode = {
 
 export type HeadingNode = {
   type: "heading";
-  attrs: { level: 2 | 3 };
+  attrs: { level: HeadingLevel };
   content?: TextNode[];
 };
 

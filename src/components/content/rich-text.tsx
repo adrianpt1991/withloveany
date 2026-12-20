@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Divider } from "@/components/ui/divider";
 import { Link } from "@/i18n/navigation";
+import { isInternalPath, isSafeHref } from "@/lib/content/links";
 import type {
   BlockNode,
   BlockquoteNode,
@@ -213,15 +214,28 @@ const linkStyles =
   "underline decoration-brass underline-offset-4 transition-colors hover:text-accent";
 
 function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  // Paths on this site go through the localized Link, which adds /es when needed.
-  // "//host" is a protocol-relative URL to another site, so it counts as external.
-  const isInternal = href.startsWith("/") && !href.startsWith("//");
+  // The Zod schema already turns unsafe addresses away when the studio
+  // saves; a document written any other way still never gets a
+  // javascript: link. Its text stays, without the link.
+  if (!isSafeHref(href)) {
+    return children;
+  }
 
-  if (isInternal) {
+  // Paths on this site go through the localized Link, which adds /es when needed.
+  if (isInternalPath(href)) {
     return (
       <Link href={href} className={linkStyles}>
         {children}
       </Link>
+    );
+  }
+
+  // An email address opens the mail app, not a new tab.
+  if (URL.parse(href)?.protocol === "mailto:") {
+    return (
+      <a href={href} className={linkStyles}>
+        {children}
+      </a>
     );
   }
 

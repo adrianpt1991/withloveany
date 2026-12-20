@@ -1,8 +1,8 @@
-import { ArrowLeftIcon, PencilLineIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EmptyState } from "@/components/studio/empty-state";
+import { PostEditor } from "@/components/studio/editor/post-editor";
 import { DeleteDraftButton } from "@/components/studio/posts/delete-draft-button";
 import { PostLocales } from "@/components/studio/posts/post-locales";
 import { PostSettingsForm } from "@/components/studio/posts/post-settings-form";
@@ -10,13 +10,18 @@ import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
 import { requireRole } from "@/lib/auth/session";
-import { getStudioPost, getStudioPostCover, getStudioPostSettings } from "@/lib/studio/posts";
+import {
+  getStudioPost,
+  getStudioPostCover,
+  getStudioPostSettings,
+  getStudioPostTranslation,
+} from "@/lib/studio/posts";
 import { getTaxonomyOptions } from "@/lib/studio/taxonomy";
 import { cn } from "@/lib/utils";
 
-// An article's page in the studio, at /studio/posts/[id]: its title, its
-// status, "Eliminar" for a draft, and its settings. The content editor
-// arrives in step 3.11, in the main column.
+// An article's page in the studio, at /studio/posts/[id]: its status,
+// "Eliminar" for a draft, the editor of one of its translations (English,
+// or the first that exists) and its settings.
 //
 // params only exists once a request arrives, so the page renders on each
 // request, inside loading.tsx's <Suspense>.
@@ -24,9 +29,10 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
   const { id } = await params;
   await requireRole("editor", `/studio/posts/${id}`);
 
-  const [post, settings, cover, options, t] = await Promise.all([
+  const [post, settings, translation, cover, options, t] = await Promise.all([
     getStudioPost(id),
     getStudioPostSettings(id),
+    getStudioPostTranslation(id),
     getStudioPostCover(id),
     getTaxonomyOptions(),
     getTranslations({ locale: siteConfig.studioLocale, namespace: "Studio.posts" }),
@@ -34,8 +40,9 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
 
   // An id that matches no post, or is not a uuid. The studio's 404 is the
   // site's own (studio/not-found.tsx), as for any unknown path under
-  // /studio.
-  if (!post || !settings) {
+  // /studio. Every post has at least one translation: a draft is created
+  // with its English one.
+  if (!post || !settings || !translation) {
     notFound();
   }
 
@@ -53,14 +60,9 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
-          <h2
-            className={cn(
-              "text-xl break-words",
-              post.title === null && "font-normal text-muted-foreground italic",
-            )}
-          >
-            {title}
-          </h2>
+          {/* For screen readers: on screen, the title is the editor's
+              field. */}
+          <h2 className="sr-only">{title}</h2>
           <div className="flex flex-wrap items-center gap-3">
             <PostStatusBadge status={post.status} />
             <PostLocales locales={post.locales} />
@@ -75,12 +77,9 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
       {/* Two columns on wide screens: the editor, and the settings beside
           it. On narrow ones, the settings come after the editor. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <EmptyState
-          icon={PencilLineIcon}
-          title={t("editor.comingSoon.title")}
-          description={t("editor.comingSoon.description")}
-          className="rounded-lg border border-dashed py-16"
-        />
+        {/* The key: another article or language gets a new editor, with
+            its own state. */}
+        <PostEditor key={`${post.id}:${translation.locale}`} translation={translation} />
 
         {/* The key: another article's page gets a new form, with its own
             state, not the previous article's answers. */}
