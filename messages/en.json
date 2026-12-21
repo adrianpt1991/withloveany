@@ -204,6 +204,11 @@
       "scheduled": "Scheduled",
       "published": "Published"
     },
+    "preview": {
+      "metaTitle": "Preview",
+      "label": "Preview",
+      "backToEditor": "Back to the editor"
+    },
     "dashboard": {
       "greeting": "Hello, {name}",
       "intro": "Here is what is happening in the journal.",
@@ -351,6 +356,10 @@
         "quote": {
           "attributionLabel": "Quote attribution",
           "attributionPlaceholder": "Attribution (optional)"
+        },
+        "preview": {
+          "open": "Preview",
+          "publishedUnsaved": "Update the article to see your changes in the preview"
         },
         "save": {
           "status": {

@@ -10,6 +10,7 @@ import { NEW_POST_TITLE } from "@/lib/studio/draft";
 import type { StudioImage } from "@/lib/studio/media-list";
 import type { StudioPostTranslation } from "@/lib/studio/posts";
 import { canEditContent, editorDocument } from "./extensions";
+import { PreviewButton } from "./preview-button";
 import { RichTextEditor } from "./rich-text-editor";
 import { SaveStatus } from "./save-status";
 import { useTranslationSaver } from "./use-translation-saver";
@@ -23,12 +24,14 @@ type PostEditorProps = {
   translation: StudioPostTranslation;
   // The library images its text shows.
   images: StudioImage[];
+  // The preview of this translation, on the site.
+  previewHref: string;
 };
 
 // One translation of an article: its title, its excerpt and its text, saved
 // by useTranslationSaver. A draft saves itself; a published or scheduled
 // article has a button.
-export function PostEditor({ postId, status, translation, images }: PostEditorProps) {
+export function PostEditor({ postId, status, translation, images, previewHref }: PostEditorProps) {
   const t = useTranslations("Studio.posts.editor");
   // A new draft's placeholder title ("Untitled") shows as an empty field,
   // so Any does not have to delete it first.
@@ -131,6 +134,13 @@ export function PostEditor({ postId, status, translation, images }: PostEditorPr
           toolbarEnd={
             <>
               <SaveStatus indicator={indicator} onRetry={canRetry ? requestSave : undefined} />
+              <PreviewButton
+                href={previewHref}
+                postId={postId}
+                status={status}
+                indicator={indicator}
+                requestSave={requestSave}
+              />
               {/* A published or scheduled article is saved on purpose:
                   each save changes what readers see, or will see. */}
               {status !== "draft" && (

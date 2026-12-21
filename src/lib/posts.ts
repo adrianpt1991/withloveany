@@ -20,11 +20,13 @@ import {
   tagTranslations,
 } from "@/db/schema";
 import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
-import { toLocalizedPost } from "@/lib/content/localize-post";
+import { type TermRow, toLocalizedPost } from "@/lib/content/localize-post";
 import { contentMediaIds } from "@/lib/content/rich-text";
 import type { ContentImage, LocalizedArticle, LocalizedPost } from "@/lib/content/types";
 
-// Posts read from Postgres. Only published posts are ever returned.
+// Posts read from Postgres. Only published posts are ever returned. A few
+// helpers that read no posts (IMAGE_ALT, findPostRooms, findContentImages)
+// also serve the studio's preview of any article (src/lib/studio/preview.ts).
 //
 // "use cache" stores a function's result, keyed by its arguments. Pages built
 // from these functions can then be prerendered: with Cache Components, an
@@ -37,8 +39,9 @@ import type { ContentImage, LocalizedArticle, LocalizedPost } from "@/lib/conten
 // An image's alt text in each locale, for covers and for the images of the
 // text. Spanish falls back to English, which is always set (media.alt_en is
 // NOT NULL). A Record, so that adding a locale fails to compile until it has
-// an entry here.
-const IMAGE_ALT: Record<Locale, SQL<string>> = {
+// an entry here. The studio's preview (src/lib/studio/preview.ts) uses it
+// too.
+export const IMAGE_ALT: Record<Locale, SQL<string>> = {
   en: sql<string>`${media.altEn}`,
   es: sql<string>`coalesce(${media.altEs}, ${media.altEn})`,
 };
@@ -118,10 +121,12 @@ export async function getPostBySlug(
 // Same season first (all-year posts share a season too), then a shared room.
 // Posts with neither are left out.
 //
-// Not cached itself: its argument is a whole post, which would become part of
-// the cache key. getPosts, which does the query, is cached, with its tags.
+// Not cached itself: its argument is a post, which would become part of the
+// cache key. getPosts, which does the query, is cached, with its tags. The
+// post may be a draft, in the studio's preview: only its id, season and
+// rooms are needed.
 export async function getRelatedPosts(
-  post: LocalizedPost,
+  post: Pick<LocalizedPost, "id" | "season" | "rooms">,
   locale: Locale,
   limit: number,
 ): Promise<LocalizedPost[]> {
@@ -242,21 +247,7 @@ async function findLocalizedPosts(
 
   const postIds = rows.map((row) => row.id);
   const [roomRows, tagRows] = await Promise.all([
-    db
-      .select({
-        postId: postRooms.postId,
-        key: rooms.key,
-        name: roomTranslations.name,
-        slug: roomTranslations.slug,
-      })
-      .from(postRooms)
-      .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
-      .leftJoin(
-        roomTranslations,
-        and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
-      )
-      .where(inArray(postRooms.postId, postIds))
-      .orderBy(asc(postRooms.position)),
+    findPostRooms(locale, postIds),
     db
       .select({
         postId: postTags.postId,
@@ -284,11 +275,33 @@ async function findLocalizedPosts(
   );
 }
 
+// The rooms of these posts, all at once, in each post's order, with their
+// names in `locale`. Also for the studio's preview, whatever the posts'
+// status.
+export async function findPostRooms(locale: Locale, postIds: string[]): Promise<TermRow[]> {
+  return db
+    .select({
+      postId: postRooms.postId,
+      key: rooms.key,
+      name: roomTranslations.name,
+      slug: roomTranslations.slug,
+    })
+    .from(postRooms)
+    .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
+    .leftJoin(
+      roomTranslations,
+      and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
+    )
+    .where(inArray(postRooms.postId, postIds))
+    .orderBy(asc(postRooms.position));
+}
+
 // The images of an article's text, by id, with their alt text in `locale`.
 // One query, however many images the text has: one per image would send a
 // query for each, one after another (the N+1 problem). An id the library no
-// longer has is left out, and the article shows without that image.
-async function findContentImages(
+// longer has is left out, and the article shows without that image. Also
+// for the studio's preview.
+export async function findContentImages(
   locale: Locale,
   ids: number[],
 ): Promise<Map<number, ContentImage>> {
@@ -317,7 +330,10 @@ function postIdsInRoom(roomKey: string) {
     .where(eq(rooms.key, roomKey));
 }
 
-function relatedScore(post: LocalizedPost, candidate: LocalizedPost): number {
+function relatedScore(
+  post: Pick<LocalizedPost, "season" | "rooms">,
+  candidate: LocalizedPost,
+): number {
   // Two all-year posts (season null) compare undefined === undefined: same season.
   const sameSeason = candidate.season?.key === post.season?.key;
   const sharesRoom = candidate.rooms.some((room) =>

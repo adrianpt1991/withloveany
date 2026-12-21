@@ -3,7 +3,13 @@ import type { LocalizedPost } from "@/lib/content/types";
 
 // "Autumn · Living room", or only the room for all-year posts.
 // The first room is the main one.
-export function PostLabel({ post, className }: { post: LocalizedPost; className?: string }) {
+export function PostLabel({
+  post,
+  className,
+}: {
+  post: Pick<LocalizedPost, "season" | "rooms">;
+  className?: string;
+}) {
   const label = [post.season?.name, post.rooms[0]?.name].filter(Boolean).join(" · ");
 
   return (

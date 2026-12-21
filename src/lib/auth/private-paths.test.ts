@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAccountPath, isStudioPath } from "./private-paths";
+import { isAccountPath, isPreviewPath, isStudioPath } from "./private-paths";
 
 describe("isStudioPath", () => {
   it("matches the studio and the paths under it", () => {
@@ -29,5 +29,21 @@ describe("isAccountPath", () => {
     expect(isAccountPath("/journal/account")).toBe(false);
     expect(isAccountPath("/es")).toBe(false);
     expect(isAccountPath("/")).toBe(false);
+  });
+});
+
+describe("isPreviewPath", () => {
+  it("matches an article's preview in every language", () => {
+    expect(isPreviewPath("/preview/6c1fe166-bdc8-4392-984f-6e41a35fb1d6")).toBe(true);
+    expect(isPreviewPath("/es/preview/6c1fe166-bdc8-4392-984f-6e41a35fb1d6")).toBe(true);
+    expect(isPreviewPath("/en/preview/x")).toBe(true);
+    expect(isPreviewPath("/preview")).toBe(true);
+  });
+
+  it("does not match paths that only look like it", () => {
+    expect(isPreviewPath("/previews")).toBe(false);
+    expect(isPreviewPath("/journal/preview")).toBe(false);
+    expect(isPreviewPath("/es/journal/preview")).toBe(false);
+    expect(isPreviewPath("/")).toBe(false);
   });
 });

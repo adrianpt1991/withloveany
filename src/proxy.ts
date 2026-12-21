@@ -3,13 +3,14 @@ import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { signInUrl } from "./lib/auth/callback-url";
-import { isAccountPath, isStudioPath } from "./lib/auth/private-paths";
+import { isAccountPath, isPreviewPath, isStudioPath } from "./lib/auth/private-paths";
 
 const handleI18nRouting = createMiddleware(routing);
 
 // Runs before every page. Two jobs:
-// - Private pages (/studio, /account) only check that a session cookie
-//   exists, and otherwise send the visitor to sign in with a real redirect.
+// - Private pages (/studio, /account, /preview) only check that a session
+//   cookie exists, and otherwise send the visitor to sign in with a real
+//   redirect.
 // - next-intl serves English without a prefix and Spanish under /es. /studio
 //   has no language prefix, so next-intl must not touch it.
 //
@@ -24,7 +25,7 @@ export default function proxy(request: NextRequest) {
     return hasSessionCookie ? NextResponse.next() : redirectToSignIn(request);
   }
 
-  if (isAccountPath(pathname) && !hasSessionCookie) {
+  if ((isAccountPath(pathname) || isPreviewPath(pathname)) && !hasSessionCookie) {
     return redirectToSignIn(request);
   }
 

@@ -12,7 +12,13 @@ const TITLE_ID = "related-posts-title";
 // gaps, a third of the container (1120 px at most) minus the gaps.
 const CARD_SIZES = "(min-width: 1200px) 347px, (min-width: 768px) calc((100vw - 160px) / 3), 120px";
 
-export async function RelatedPosts({ post, locale }: { post: LocalizedPost; locale: Locale }) {
+export async function RelatedPosts({
+  post,
+  locale,
+}: {
+  post: Pick<LocalizedPost, "id" | "season" | "rooms">;
+  locale: Locale;
+}) {
   const t = await getTranslations("Article");
   const relatedPosts = await getRelatedPosts(post, locale, 3);
 

@@ -169,3 +169,20 @@ export type LocalizedPost = {
 // their id in the library. An id missing from the map is an image the
 // library no longer has.
 export type LocalizedArticle = LocalizedPost & { images: Map<number, ContentImage> };
+
+// What an article's page shows (src/components/article/article-view.tsx):
+// a published article (LocalizedArticle fits it as it is), or any article
+// in the studio's preview. A draft may have no cover yet: null. The page
+// shows neither the category nor the tags, which a draft may lack too.
+export type ArticlePageData = Pick<
+  LocalizedArticle,
+  | "id"
+  | "season"
+  | "rooms"
+  | "title"
+  | "excerpt"
+  | "publishedAt"
+  | "readingTime"
+  | "content"
+  | "images"
+> & { coverImage: LocalizedPost["coverImage"] | null };

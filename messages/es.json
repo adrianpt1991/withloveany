@@ -204,6 +204,11 @@
       "scheduled": "Programado",
       "published": "Publicado"
     },
+    "preview": {
+      "metaTitle": "Vista previa",
+      "label": "Vista previa",
+      "backToEditor": "Volver al editor"
+    },
     "dashboard": {
       "greeting": "Hola, {name}",
       "intro": "Esto es lo que está pasando en el journal.",
@@ -351,6 +356,10 @@
         "quote": {
           "attributionLabel": "Autoría de la cita",
           "attributionPlaceholder": "Autoría (opcional)"
+        },
+        "preview": {
+          "open": "Vista previa",
+          "publishedUnsaved": "Actualiza el artículo para ver los cambios en la vista previa"
         },
         "save": {
           "status": {

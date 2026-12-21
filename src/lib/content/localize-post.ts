@@ -95,8 +95,9 @@ export function toLocalizedPost(row: PostRow, rooms: TermRow[], tags: TermRow[])
 }
 
 // Generic over the key, so a season's key stays a Season instead of widening
-// to string.
-function toTerm<K extends string>(
+// to string. The studio's preview (src/lib/studio/preview-article.ts) uses it
+// too.
+export function toTerm<K extends string>(
   term: { key: K; name: string | null; slug: string | null },
   kind: "season" | "room" | "category" | "tag",
   locale: Locale,

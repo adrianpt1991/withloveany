@@ -9,6 +9,7 @@ import { PostSettingsForm } from "@/components/studio/posts/post-settings-form";
 import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
+import { getPathname } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { contentMediaIds } from "@/lib/content/rich-text";
 import { getStudioImagesByIds } from "@/lib/studio/media";
@@ -90,6 +91,11 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
           status={post.status}
           translation={translation}
           images={images}
+          // In the translation's language: /preview/[id], /es/preview/[id].
+          previewHref={getPathname({
+            locale: translation.locale,
+            href: `/preview/${post.id}`,
+          })}
         />
 
         {/* The key: another article's page gets a new form, with its own

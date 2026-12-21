@@ -12,8 +12,18 @@ export function isStudioPath(pathname: string): boolean {
 // /account in any language (/account, /es/account, /en/account) and
 // everything under it.
 export function isAccountPath(pathname: string): boolean {
+  return firstSegment(pathname) === "account";
+}
+
+// The studio's preview of an article, /preview/[id], in any language.
+export function isPreviewPath(pathname: string): boolean {
+  return firstSegment(pathname) === "preview";
+}
+
+// The first segment of a path after its language prefix, if it has one:
+// "account" for /es/account/saved.
+function firstSegment(pathname: string): string | undefined {
   const [, first, second] = pathname.split("/");
   const locales: readonly string[] = routing.locales;
-  const segment = locales.includes(first) ? second : first;
-  return segment === "account";
+  return locales.includes(first) ? second : first;
 }
