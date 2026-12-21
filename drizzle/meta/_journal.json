@@ -50,6 +50,13 @@
       "when": 1797787327028,
       "tag": "0006_translation_updated_at",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797856582980,
+      "tag": "0007_publishing",
+      "breakpoints": true
     }
   ]
 }

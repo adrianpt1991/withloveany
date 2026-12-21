@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import * as z from "zod";
 import { VALIDATION_ERRORS } from "./errors";
 import {
+  addTranslationSchema,
   deleteDraftSchema,
+  deleteTranslationSchema,
   postCoverSchema,
   postIdSchema,
   postSettingsSchema,
   type PostSettings,
   postTranslationSchema,
+  readinessErrors,
   translationErrors,
 } from "./post";
 
@@ -204,11 +207,12 @@ describe("postTranslationSchema", () => {
     expect(postTranslationSchema.safeParse(draft).success).toBe(true);
   });
 
-  it.each(["published", "scheduled"])("requires a title and an excerpt when %s", (status) => {
-    expect(errorsOf({ ...TRANSLATION, status, title: " ", excerpt: "" })).toEqual({
-      title: "titleRequired",
-      excerpt: "excerptRequired",
-    });
+  // Whether an article on the site may lose them is up to the Server
+  // Action, with translationReadiness(): a Spanish version can be saved
+  // half written while the article is published.
+  it.each(["published", "scheduled"])("accepts an empty title and excerpt when %s", (status) => {
+    const translation = { ...TRANSLATION, status, title: " ", excerpt: "" };
+    expect(postTranslationSchema.safeParse(translation).success).toBe(true);
   });
 
   it("rejects a title or an excerpt that is too long", () => {
@@ -230,5 +234,48 @@ describe("postTranslationSchema", () => {
     { problem: "a malformed post id", input: { postId: "abc" } },
   ])("rejects $problem", ({ input }) => {
     expect(postTranslationSchema.safeParse({ ...TRANSLATION, ...input }).success).toBe(false);
+  });
+});
+
+describe("addTranslationSchema", () => {
+  it.each(["blank", "copy"])("reads a Spanish version, %s", (source) => {
+    const input = { postId: ID, locale: "es", source };
+    expect(addTranslationSchema.parse(input)).toEqual(input);
+  });
+
+  it.each([
+    { problem: "English, which every article already has", input: { locale: "en" } },
+    { problem: "a locale the site does not have", input: { locale: "fr" } },
+    { problem: "an unknown source", input: { source: "translate" } },
+  ])("rejects $problem", ({ input }) => {
+    const translation = { postId: ID, locale: "es", source: "blank", ...input };
+    expect(addTranslationSchema.safeParse(translation).success).toBe(false);
+  });
+});
+
+describe("deleteTranslationSchema", () => {
+  it("reads the Spanish version", () => {
+    expect(deleteTranslationSchema.parse({ postId: ID, locale: "es" })).toEqual({
+      postId: ID,
+      locale: "es",
+    });
+  });
+
+  it("never deletes the English version", () => {
+    expect(deleteTranslationSchema.safeParse({ postId: ID, locale: "en" }).success).toBe(false);
+  });
+});
+
+describe("readinessErrors", () => {
+  it("says what each field lacks", () => {
+    expect(readinessErrors(["title", "excerpt", "content"])).toEqual({
+      title: "titleRequired",
+      excerpt: "excerptRequired",
+      content: "contentRequired",
+    });
+  });
+
+  it("has nothing to show for the slug, which the editor does not edit", () => {
+    expect(readinessErrors(["slug"])).toEqual({});
   });
 });

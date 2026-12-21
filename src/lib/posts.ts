@@ -24,7 +24,10 @@ import { type TermRow, toLocalizedPost } from "@/lib/content/localize-post";
 import { contentMediaIds } from "@/lib/content/rich-text";
 import type { ContentImage, LocalizedArticle, LocalizedPost } from "@/lib/content/types";
 
-// Posts read from Postgres. Only published posts are ever returned. A few
+// Posts read from Postgres. Only published posts are ever returned, and of
+// those only their ready translations (post_translations.ready, set with
+// translationReadiness() on every save): a translation still being written
+// does not exist for the site, in its listings, pages or hreflang links. A few
 // helpers that read no posts (IMAGE_ALT, findPostRooms, findContentImages)
 // also serve the studio's preview of any article (src/lib/studio/preview.ts).
 //
@@ -89,7 +92,7 @@ export async function getPostCountsByRoom(locale: Locale): Promise<Record<string
       postTranslations,
       and(eq(postTranslations.postId, posts.id), eq(postTranslations.locale, locale)),
     )
-    .where(eq(posts.status, "published"))
+    .where(and(eq(posts.status, "published"), eq(postTranslations.ready, true)))
     .groupBy(rooms.key);
 
   return Object.fromEntries(rows.map((row) => [row.key, row.count]));
@@ -144,8 +147,8 @@ export async function getRelatedPosts(
   );
 }
 
-// The slug of each translation of a published post, e.g. { en: "dried-hydrangeas" }.
-// Locales without a translation are left out.
+// The slug of each ready translation of a published post, e.g.
+// { en: "dried-hydrangeas" }. Locales without one are left out.
 export async function getPostSlugs(postId: string): Promise<Partial<Record<Locale, string>>> {
   "use cache";
   cacheLife("max");
@@ -154,7 +157,9 @@ export async function getPostSlugs(postId: string): Promise<Partial<Record<Local
     .select({ locale: postTranslations.locale, slug: postTranslations.slug })
     .from(postTranslations)
     .innerJoin(posts, eq(posts.id, postTranslations.postId))
-    .where(and(eq(posts.id, postId), eq(posts.status, "published")))
+    .where(
+      and(eq(posts.id, postId), eq(posts.status, "published"), eq(postTranslations.ready, true)),
+    )
     .orderBy(asc(postTranslations.locale));
 
   return Object.fromEntries(rows.map((row) => [row.locale, row.slug]));
@@ -169,12 +174,12 @@ export async function getAllPostParams(): Promise<{ locale: Locale; slug: string
     .select({ locale: postTranslations.locale, slug: postTranslations.slug })
     .from(postTranslations)
     .innerJoin(posts, eq(posts.id, postTranslations.postId))
-    .where(eq(posts.status, "published"))
+    .where(and(eq(posts.status, "published"), eq(postTranslations.ready, true)))
     .orderBy(asc(postTranslations.locale), asc(posts.publishedAt));
 }
 
-// Published posts in `locale` that match `where`, newest first, with their
-// rooms and tags. Always three queries, however many posts there are:
+// Published posts with a ready translation in `locale` that match `where`,
+// newest first, with their rooms and tags. Always three queries, however many posts there are:
 //   1. the posts, joined with their translation, cover, season and category;
 //   2. the rooms of all those posts at once;
 //   3. the tags of all those posts at once.
@@ -210,10 +215,14 @@ async function findLocalizedPosts(
       categorySlug: categoryTranslations.slug,
     })
     .from(posts)
-    // INNER JOIN: a post without a translation in `locale` is left out.
+    // INNER JOIN: a post without a ready translation in `locale` is left out.
     .innerJoin(
       postTranslations,
-      and(eq(postTranslations.postId, posts.id), eq(postTranslations.locale, locale)),
+      and(
+        eq(postTranslations.postId, posts.id),
+        eq(postTranslations.locale, locale),
+        eq(postTranslations.ready, true),
+      ),
     )
     // INNER JOIN is safe for the cover and the category: the CHECK constraint
     // posts_complete_unless_draft makes them required once a post is published.

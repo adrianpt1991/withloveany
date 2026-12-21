@@ -16,7 +16,6 @@ import {
   tags,
   users,
 } from "@/db/schema";
-import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import type { RichTextDoc } from "@/lib/content/types";
 import { postIdSchema } from "@/lib/validation/post";
@@ -206,10 +205,12 @@ export async function getStudioPostCover(id: string): Promise<StudioImage | null
   return cover ?? null;
 }
 
-// One translation of an article: the fields its editor edits.
+// One translation of an article: the fields its editor edits, and its
+// slug, which tells whether it is ready.
 export type StudioPostTranslation = {
   locale: Locale;
   title: string;
+  slug: string;
   excerpt: string;
   content: RichTextDoc;
   // When it was last saved: the editor sends it back with each save
@@ -217,12 +218,11 @@ export type StudioPostTranslation = {
   updatedAt: Date;
 };
 
-// The translation an article's editor opens: the one in `locale`; without
-// one, the default language's (English), or else the first that exists, in
-// the site's order. null when there is none, or no post has this id.
+// An article's translation in `locale`, for its tab in the editor. null when
+// it has none in that language, or no post has this id.
 export async function getStudioPostTranslation(
   id: string,
-  locale?: Locale,
+  locale: Locale,
 ): Promise<StudioPostTranslation | null> {
   await requireRole("editor", `/studio/posts/${id}`);
 
@@ -231,40 +231,28 @@ export async function getStudioPostTranslation(
     return null;
   }
 
-  // At most one row per language: two today.
-  const rows = await db
+  const [translation] = await db
     .select({
       locale: postTranslations.locale,
       title: postTranslations.title,
+      slug: postTranslations.slug,
       excerpt: postTranslations.excerpt,
       content: postTranslations.content,
       updatedAt: postTranslations.updatedAt,
     })
     .from(postTranslations)
-    .where(
-      and(
-        eq(postTranslations.postId, id),
-        locale ? eq(postTranslations.locale, locale) : undefined,
-      ),
-    );
+    .where(and(eq(postTranslations.postId, id), eq(postTranslations.locale, locale)));
 
-  // routing.locales starts with the default language.
-  const order = locale ? [locale] : routing.locales;
-  for (const candidate of order) {
-    const translation = rows.find((row) => row.locale === candidate);
-    if (translation) {
-      return translation;
-    }
-  }
-  return null;
+  return translation ?? null;
 }
 
-// Adds each post's title and languages, with one query for the translations
-// of all of them, whatever their number. Only for the functions here and in
-// dashboard.ts, which check the role before calling it.
+// Adds each post's title and languages, each with whether it is ready, with
+// one query for the translations of all of them, whatever their number. Only
+// for the functions here and in dashboard.ts, which check the role before
+// calling it.
 export async function withTitles<T extends PostRow>(
   rows: T[],
-): Promise<(T & Pick<PostSummary, "title" | "locales">)[]> {
+): Promise<(T & Pick<PostSummary, "title" | "languages">)[]> {
   if (rows.length === 0) {
     return [];
   }
@@ -274,6 +262,7 @@ export async function withTitles<T extends PostRow>(
       postId: postTranslations.postId,
       locale: postTranslations.locale,
       title: postTranslations.title,
+      ready: postTranslations.ready,
     })
     .from(postTranslations)
     .where(

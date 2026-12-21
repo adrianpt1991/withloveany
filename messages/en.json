@@ -204,6 +204,11 @@
       "scheduled": "Scheduled",
       "published": "Published"
     },
+    "languages": {
+      "en": "English",
+      "es": "Spanish"
+    },
+    "languageStatus": "{language} ({status, select, ready {ready} incomplete {incomplete} other {no version}})",
     "preview": {
       "metaTitle": "Preview",
       "label": "Preview",
@@ -388,6 +393,42 @@
         "errors": {
           "notDraft": "Not deleted: this article is no longer a draft, or no longer exists.",
           "deleteFailed": "The draft could not be deleted. Please try again."
+        }
+      },
+      "translations": {
+        "label": "Article languages",
+        "ready": "Ready for the site.",
+        "incomplete": "Incomplete: it needs {fields}. The site will not show it until it is ready.",
+        "fields": {
+          "title": "a title",
+          "slug": "a slug",
+          "excerpt": "an excerpt",
+          "content": "some text"
+        },
+        "stayed": "You are still on this language: its changes were not saved.",
+        "updateFirst": "To switch languages, the published article is updated with your changes first. Update and switch?",
+        "add": {
+          "title": "Add the {locale, select, en {English} es {Spanish} other {{locale}}} version",
+          "description": "Start blank or copy the English to translate over it. The images stay and their captions are copied.",
+          "blank": "Start blank",
+          "copy": "Copy the English",
+          "pending": "Adding…",
+          "errors": {
+            "notFound": "Not added: this article no longer exists.",
+            "addFailed": "The version could not be added. Try again."
+          }
+        },
+        "delete": {
+          "trigger": "Delete version",
+          "title": "Delete the {locale, select, en {English} es {Spanish} other {{locale}}} version?",
+          "description": "Its title, excerpt and text will be deleted. This cannot be undone.",
+          "live": "It is on the site now: its links will stop working.",
+          "cancel": "Cancel",
+          "confirm": "Delete",
+          "pending": "Deleting…",
+          "errors": {
+            "deleteFailed": "The version could not be deleted. Try again."
+          }
         }
       },
       "settings": {
@@ -579,7 +620,8 @@
     },
     "flash": {
       "postDeleted": "Draft deleted",
-      "imageDeleted": "Image deleted"
+      "imageDeleted": "Image deleted",
+      "translationDeleted": "Version deleted"
     },
     "toast": {
       "close": "Dismiss notice"
@@ -593,10 +635,11 @@
       "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another.",
       "altRequired": "Write the alt text in English.",
       "altTooLong": "Use 200 characters at most.",
-      "titleRequired": "Write a title: a published or scheduled article needs one.",
+      "titleRequired": "Write a title: the English version of a published or scheduled article needs one.",
       "titleTooLong": "Use at most 150 characters.",
-      "excerptRequired": "Write an excerpt: a published or scheduled article needs one.",
+      "excerptRequired": "Write an excerpt: the English version of a published or scheduled article needs one.",
       "excerptTooLong": "Use at most 300 characters.",
+      "contentRequired": "Write the text: the English version of a published or scheduled article needs it.",
       "contentInvalid": "The text has something that cannot be saved. Reload the page and try again.",
       "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it."
     }

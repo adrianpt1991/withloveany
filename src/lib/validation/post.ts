@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { SEASONS } from "@/config/site";
 import { routing } from "@/i18n/routing";
+import type { TranslationField } from "@/lib/content/translation-readiness";
 import { POST_STATUSES } from "@/lib/content/types";
 import { toValidationError, type ValidationError } from "./errors";
 import { imageIdSchema } from "./media";
@@ -67,34 +68,24 @@ export const EXCERPT_MAX_LENGTH = 300;
 
 // One translation of an article, as its editor saves it. Spaces around the
 // title and the excerpt are dropped.
-export const postTranslationSchema = z
-  .object({
-    postId: postIdSchema,
-    locale: z.enum(routing.locales),
-    // The status the editor opened the article with. The Server Action
-    // checks it is still the article's: a draft that someone published in
-    // the meantime must not take the editor's autosaves.
-    status: z.enum(POST_STATUSES),
-    // The translation's updated_at when the editor opened it or last saved
-    // it: the Server Action only writes if the row still has this one.
-    updatedAt: z.date(),
-    title: z.string().trim().max(TITLE_MAX_LENGTH, { error: "titleTooLong" }),
-    excerpt: z.string().trim().max(EXCERPT_MAX_LENGTH, { error: "excerptTooLong" }),
-    content: richTextDocSchema,
-  })
-  // A draft may be saved half written, without a title or an excerpt. An
-  // article on the site, or about to be, needs both.
-  .superRefine((translation, ctx) => {
-    if (translation.status === "draft") {
-      return;
-    }
-    if (translation.title === "") {
-      ctx.addIssue({ code: "custom", path: ["title"], message: "titleRequired" });
-    }
-    if (translation.excerpt === "") {
-      ctx.addIssue({ code: "custom", path: ["excerpt"], message: "excerptRequired" });
-    }
-  });
+//
+// Any field may be empty: a translation can be saved half written. Whether
+// it is ready for the site is translationReadiness()'s rule, which the
+// Server Action applies (src/lib/content/translation-readiness.ts).
+export const postTranslationSchema = z.object({
+  postId: postIdSchema,
+  locale: z.enum(routing.locales),
+  // The status the editor opened the article with. The Server Action checks
+  // it is still the article's: a draft that someone published in the
+  // meantime must not take the editor's autosaves.
+  status: z.enum(POST_STATUSES),
+  // The translation's updated_at when the editor opened it or last saved it:
+  // the Server Action only writes if the row still has this one.
+  updatedAt: z.date(),
+  title: z.string().trim().max(TITLE_MAX_LENGTH, { error: "titleTooLong" }),
+  excerpt: z.string().trim().max(EXCERPT_MAX_LENGTH, { error: "excerptTooLong" }),
+  content: richTextDocSchema,
+});
 
 export type PostTranslation = z.infer<typeof postTranslationSchema>;
 
@@ -116,3 +107,42 @@ export function translationErrors(error: z.ZodError<PostTranslation>): PostTrans
     content: fieldErrors.content ? "contentInvalid" : undefined,
   };
 }
+
+// What a translation lacks to be ready (translationReadiness), as errors
+// next to the editor's fields. The slug has no field there yet: an English
+// version can only be published once it has its own slug, and no save
+// changes it.
+export function readinessErrors(missing: TranslationField[]): PostTranslationErrors {
+  const errors: PostTranslationErrors = {};
+  for (const field of missing) {
+    if (field !== "slug") {
+      errors[field] = REQUIRED_ERRORS[field];
+    }
+  }
+  return errors;
+}
+
+const REQUIRED_ERRORS = {
+  title: "titleRequired",
+  excerpt: "excerptRequired",
+  content: "contentRequired",
+} as const satisfies Record<Exclude<TranslationField, "slug">, ValidationError>;
+
+// A language an article can gain or lose: any but the default one. The
+// English translation is created with the article and lasts as long as it.
+const otherLocaleSchema = z
+  .enum(routing.locales)
+  .refine((locale) => locale !== routing.defaultLocale);
+
+// "Añadir versión en español": empty, or a copy of the English translation's
+// title, excerpt and text, to translate over.
+export const addTranslationSchema = z.object({
+  postId: postIdSchema,
+  locale: otherLocaleSchema,
+  source: z.enum(["blank", "copy"]),
+});
+
+export const deleteTranslationSchema = z.object({
+  postId: postIdSchema,
+  locale: otherLocaleSchema,
+});

@@ -9,7 +9,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
 import { media, posts, postTranslations, rooms } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
-import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
+import { TAXONOMY_TAG } from "@/lib/cache-tags";
 import { getBlobReadWriteToken } from "@/lib/env";
 import {
   blobStoreHostname,
@@ -30,6 +30,7 @@ import {
 import { setFlash } from "./flash-cookie";
 import { containsImage, findImageUsages, STUDIO_IMAGE_COLUMNS } from "./media";
 import { mediaListHref, parseMediaListParams, type StudioImage } from "./media-list";
+import { revalidatePost } from "./revalidate";
 
 // The studio's Server Actions on images. As in post-actions.ts, anyone can
 // call an exported function here with arguments of their choosing, so each
@@ -244,15 +245,10 @@ async function publishedArticleIds(imageId: number): Promise<string[]> {
 }
 
 // Empties the cache entries of these articles' pages, and of the listings
-// that show their cards, so the next visit reads the database again. Only
-// inside a Server Action, where updateTag works.
+// that show their cards, so the next visit reads the database again.
 function expireArticles(postIds: string[]): void {
-  if (postIds.length === 0) {
-    return;
-  }
-  updateTag(POSTS_TAG);
   for (const postId of postIds) {
-    updateTag(postTag(postId));
+    revalidatePost(postId);
   }
 }
 

@@ -41,7 +41,8 @@ type TranslationSaverOptions = {
 // - A draft saves itself AUTOSAVE_DELAY_MS after the last change, and at
 //   once when Any leaves the page.
 // - Cmd+S (Ctrl+S) saves at once, and so does requestSave, for the
-//   "Actualizar" and "Reintentar" buttons.
+//   "Actualizar" and "Reintentar" buttons. saveNow also saves at once, and
+//   says when it is done, for whoever has to wait for it (the tabs).
 // - One save at a time: a change made during a save waits for it to end.
 // - Nothing is sent when the fields are as they were last saved.
 // - The browser asks before closing or reloading a page with unsaved
@@ -74,14 +75,22 @@ export function useTranslationSaver({
   const hasUnsavedWork = (isDirty || isSaving) && !conflict;
   const leaveMessage = t("leave");
 
-  // An Effect Event: a function the effects below call, which always sees
-  // this render's values (the fields, saved.updatedAt…) without being one of
-  // their dependencies. As a dependency, it would change on every keystroke
-  // and restart the effects that call it.
-  const save = useEffectEvent(async () => {
+  // Saves the fields, if they changed since the last save. Resolves to
+  // whether they are saved now: true if they already were or the save
+  // worked, false if it failed or nothing can be saved (a save already on
+  // its way, a conflict).
+  //
+  // A plain function, created on each render, so it always sees this
+  // render's values (the fields, saved.updatedAt…). Event handlers call it
+  // directly, as the language tabs do before switching; the effects below
+  // call it through `save`.
+  async function saveNow(): Promise<boolean> {
     setSaveRequested(false);
-    if (!isDirty || isSaving || conflict) {
-      return;
+    if (isSaving || conflict) {
+      return false;
+    }
+    if (!isDirty) {
+      return true;
     }
 
     setIsSaving(true);
@@ -114,6 +123,15 @@ export function useTranslationSaver({
       });
     }
     setIsSaving(false);
+    return "updatedAt" in result;
+  }
+
+  // An Effect Event: what the effects below call. It always runs this
+  // render's saveNow without being one of their dependencies. As a
+  // dependency, it would change on every keystroke and restart the effects
+  // that call it.
+  const save = useEffectEvent(() => {
+    void saveNow();
   });
 
   // The only effect that starts saves. It runs again whenever one of its
@@ -180,7 +198,7 @@ export function useTranslationSaver({
   // does not ask. For a draft, the changes are saved at once instead.
   const saveDraftNow = useEffectEvent(() => {
     if (autosave) {
-      void save();
+      save();
     }
   });
   // No dependencies: the effect runs when the page appears, and its cleanup
@@ -239,5 +257,6 @@ export function useTranslationSaver({
     canSave: isDirty && !isSaving && !conflict,
     conflict,
     requestSave: () => setSaveRequested(true),
+    saveNow,
   };
 }

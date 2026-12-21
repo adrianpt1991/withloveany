@@ -1,25 +1,28 @@
 "use server";
 
 import "server-only";
-import { and, asc, eq, exists, inArray } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, ne, sql } from "drizzle-orm";
 import type { Locale } from "next-intl";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
 import { media, postRooms, posts, postTags, postTranslations } from "@/db/schema";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
-import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { readingTime } from "@/lib/content/reading-time";
 import { contentMediaIds } from "@/lib/content/rich-text";
+import { type TranslationField, translationReadiness } from "@/lib/content/translation-readiness";
 import type { PostStatus, RichTextDoc } from "@/lib/content/types";
 import {
+  addTranslationSchema,
   deleteDraftSchema,
+  deleteTranslationSchema,
   postCoverSchema,
   postIdSchema,
   postSettingsSchema,
   type PostTranslationErrors,
   postTranslationSchema,
+  readinessErrors,
   translationErrors,
 } from "@/lib/validation/post";
 import { emptyDoc, NEW_POST_TITLE, provisionalSlug } from "./draft";
@@ -33,6 +36,7 @@ import {
   readPostSettingsForm,
   settingsErrors,
 } from "./post-settings";
+import { revalidatePost } from "./revalidate";
 import { findSettingsTerms, type SettingsTermIds } from "./taxonomy";
 
 // The studio's Server Actions on articles. "use server" makes every function
@@ -188,12 +192,10 @@ export async function savePostSettings(
   }
 
   // A published article changes on the site: its page, and the listings
-  // that show its season, rooms and category. updateTag empties those cache
-  // entries now, so the next visit reads the new settings. Drafts and
-  // scheduled articles are not on the site yet.
+  // that show its season, rooms and category. Drafts and scheduled articles
+  // are not on the site yet.
   if (status === "published") {
-    updateTag(POSTS_TAG);
-    updateTag(postTag(postId.data));
+    revalidatePost(postId.data);
   }
   // The pages the browser keeps for Back and Forward: the list shows each
   // article's season and last edit.
@@ -267,8 +269,7 @@ export async function setPostCover(input: SetPostCoverInput): Promise<SetPostCov
 
   // A published article shows its cover on its page and in the listings.
   if (status === "published") {
-    updateTag(POSTS_TAG);
-    updateTag(postTag(postId));
+    revalidatePost(postId);
   }
   refresh();
 
@@ -305,6 +306,11 @@ export type SavePostTranslationResult =
 // open. It sends back the updated_at it read, and the write only happens if
 // the translation still has it; otherwise another tab or device saved in
 // between, and this save is turned down instead of overwriting their work.
+//
+// Each save also stores whether the translation is ready for the site
+// (translationReadiness). The English version of an article that is
+// published or scheduled must stay ready; any other may be saved half
+// written, and the site leaves it out until it is ready.
 export async function savePostTranslation(
   input: SavePostTranslationInput,
 ): Promise<SavePostTranslationResult> {
@@ -320,14 +326,36 @@ export async function savePostTranslation(
   // would turn down an id the library does not have. This is the check.
   const mediaIds = contentMediaIds(content);
 
-  let savedAt: Date | "conflict" | "imageMissing";
+  let outcome: { savedAt: Date } | { missing: TranslationField[] } | "conflict" | "imageMissing";
   try {
-    savedAt = await db.transaction(async (tx) => {
+    outcome = await db.transaction(async (tx) => {
       if (mediaIds.length > 0) {
         const found = await tx.$count(media, inArray(media.id, mediaIds));
         if (found < mediaIds.length) {
           return "imageMissing";
         }
+      }
+
+      // The editor does not change the slug, but whether the translation is
+      // ready depends on it too.
+      const [current] = await tx
+        .select({ slug: postTranslations.slug })
+        .from(postTranslations)
+        .where(and(eq(postTranslations.postId, postId), eq(postTranslations.locale, locale)));
+      if (!current) {
+        return "conflict";
+      }
+
+      const { ready, missing } = translationReadiness({
+        title,
+        slug: current.slug,
+        excerpt,
+        content,
+      });
+      // Publishing needs the English version ready, and an article on the
+      // site, or about to be, keeps it that way.
+      if (!ready && status !== "draft" && locale === routing.defaultLocale) {
+        return { missing };
       }
 
       // One statement checks and writes, as in deleteDraft: there is no
@@ -343,6 +371,14 @@ export async function savePostTranslation(
           excerpt,
           content,
           readingTime: readingTime(content),
+          ready,
+          // Ready while its article is published: it appears on the site
+          // now. coalesce keeps the date it first did, if it had already.
+          // undefined leaves the column as it is.
+          firstPublishedAt:
+            ready && status === "published"
+              ? sql`coalesce(${postTranslations.firstPublishedAt}, now())`
+              : undefined,
         })
         .where(
           and(
@@ -368,33 +404,181 @@ export async function savePostTranslation(
 
       // The list and the dashboard show the article as just edited.
       await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
-      return translation.updatedAt;
+      return { savedAt: translation.updatedAt };
     });
   } catch (error) {
     console.error("Could not save a post's translation:", error);
     return { error: "saveFailed" };
   }
 
-  if (savedAt === "conflict") {
+  if (outcome === "conflict") {
     return { error: "conflict" };
   }
   // Someone deleted an image from the library after Any put it in the text.
-  if (savedAt === "imageMissing") {
+  if (outcome === "imageMissing") {
     return { error: "invalid", fieldErrors: { content: "imageMissing" } };
+  }
+  if ("missing" in outcome) {
+    return { error: "invalid", fieldErrors: readinessErrors(outcome.missing) };
   }
 
   // A published article changes on the site: its page, and the listings
   // that show its title, excerpt and reading time.
   if (status === "published") {
-    updateTag(POSTS_TAG);
-    updateTag(postTag(postId));
+    revalidatePost(postId);
   }
   // No refresh() for a draft: it would render the editor's page again, with
   // all its queries, after every autosave. The studio's lists are dynamic
-  // and read the database again on each visit. (updateTag does render the
-  // page again, but only when Any updates a published article.)
+  // and read the database again on each visit. (revalidatePost does render
+  // the page again, but only when Any updates a published article.)
 
-  return { updatedAt: savedAt };
+  return { updatedAt: outcome.savedAt };
+}
+
+export type AddPostTranslationState = { error: "notFound" | "addFailed" } | null;
+
+// Adds a translation to an article: empty, or a copy of the English one's
+// title, excerpt and text to translate over. The copy keeps the images,
+// which are the same in every language, and their captions, to translate.
+//
+// The form has one submit button per choice, each with name="source": the
+// form data carries the value of the one pressed.
+//
+// The new translation gets the provisional slug, so it is not ready, and the
+// site does not show it until Any finishes it: nothing to revalidate.
+export async function addPostTranslation(
+  _previousState: AddPostTranslationState,
+  formData: FormData,
+): Promise<AddPostTranslationState> {
+  await requireRole("editor", "/studio/posts");
+
+  const parsed = addTranslationSchema.safeParse({
+    postId: formData.get("postId"),
+    locale: formData.get("locale"),
+    source: formData.get("source"),
+  });
+  if (!parsed.success) {
+    return { error: "notFound" };
+  }
+  const { postId, locale, source } = parsed.data;
+
+  let added: boolean;
+  try {
+    added = await db.transaction(async (tx) => {
+      let fields = { title: NEW_POST_TITLE, excerpt: "", content: emptyDoc() };
+      if (source === "copy") {
+        const [english] = await tx
+          .select({
+            title: postTranslations.title,
+            excerpt: postTranslations.excerpt,
+            content: postTranslations.content,
+          })
+          .from(postTranslations)
+          .where(
+            and(
+              eq(postTranslations.postId, postId),
+              eq(postTranslations.locale, routing.defaultLocale),
+            ),
+          );
+        // No English translation: no such article, since every article
+        // has one.
+        if (!english) {
+          return false;
+        }
+        fields = english;
+      }
+
+      // Unique in its locale, as for a new draft.
+      const slug = provisionalSlug(postId);
+      await tx
+        .insert(postTranslations)
+        .values({
+          postId,
+          locale,
+          ...fields,
+          slug,
+          readingTime: readingTime(fields.content),
+          ready: translationReadiness({ ...fields, slug }).ready,
+        })
+        // Another tab may have added it first: then it is already there,
+        // and the page shows it.
+        .onConflictDoNothing({ target: [postTranslations.postId, postTranslations.locale] });
+
+      // The list and the dashboard show the article as just edited.
+      await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
+      return true;
+    });
+  } catch (error) {
+    // Among others, an article deleted in the meantime: the foreign key
+    // refuses the row.
+    console.error("Could not add a post's translation:", error);
+    return { error: "addFailed" };
+  }
+
+  if (!added) {
+    return { error: "notFound" };
+  }
+
+  // The page, already on this language's tab, renders again with the new
+  // translation in its editor.
+  refresh();
+  return null;
+}
+
+export type DeletePostTranslationState = { error: "deleteFailed" } | null;
+
+// Deletes a translation, after the dialog asked, then goes back to the
+// article's English tab with a notice. Never the English one: the schema
+// refuses it, and so does the WHERE, should the schema ever change.
+export async function deletePostTranslation(
+  _previousState: DeletePostTranslationState,
+  formData: FormData,
+): Promise<DeletePostTranslationState> {
+  await requireRole("editor", "/studio/posts");
+
+  const input = deleteTranslationSchema.safeParse({
+    postId: formData.get("postId"),
+    locale: formData.get("locale"),
+  });
+  if (!input.success) {
+    return { error: "deleteFailed" };
+  }
+  const { postId, locale } = input.data;
+
+  let status: PostStatus | undefined;
+  try {
+    status = await db.transaction(async (tx) => {
+      await tx
+        .delete(postTranslations)
+        .where(
+          and(
+            eq(postTranslations.postId, postId),
+            eq(postTranslations.locale, locale),
+            ne(postTranslations.locale, routing.defaultLocale),
+          ),
+        );
+      const [post] = await tx
+        .update(posts)
+        .set({ updatedAt: new Date() })
+        .where(eq(posts.id, postId))
+        .returning({ status: posts.status });
+      return post?.status;
+    });
+  } catch (error) {
+    console.error("Could not delete a post's translation:", error);
+    return { error: "deleteFailed" };
+  }
+
+  // The translation may have been on the site: its page, its listings and
+  // the hreflang links of the other languages lose it.
+  if (status === "published") {
+    revalidatePost(postId);
+  }
+
+  await setFlash("translationDeleted");
+  refresh();
+  // replace: the deleted translation's tab leaves the history.
+  redirect(`/studio/posts/${postId}`, RedirectType.replace);
 }
 
 // Writes the settings in one transaction: the post's season and category,

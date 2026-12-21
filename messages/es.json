@@ -204,6 +204,11 @@
       "scheduled": "Programado",
       "published": "Publicado"
     },
+    "languages": {
+      "en": "Inglés",
+      "es": "Español"
+    },
+    "languageStatus": "{language} ({status, select, ready {lista} incomplete {incompleta} other {sin versión}})",
     "preview": {
       "metaTitle": "Vista previa",
       "label": "Vista previa",
@@ -388,6 +393,42 @@
         "errors": {
           "notDraft": "No se ha eliminado: este artículo ya no es un borrador o ya no existe.",
           "deleteFailed": "No se pudo eliminar el borrador. Inténtalo de nuevo."
+        }
+      },
+      "translations": {
+        "label": "Idiomas del artículo",
+        "ready": "Lista para la web.",
+        "incomplete": "Incompleta: falta {fields}. La web no la mostrará hasta que esté lista.",
+        "fields": {
+          "title": "el título",
+          "slug": "el slug",
+          "excerpt": "el extracto",
+          "content": "el texto"
+        },
+        "stayed": "Sigues en este idioma: sus cambios no se han guardado.",
+        "updateFirst": "Para cambiar de idioma, primero se actualiza el artículo publicado con tus cambios. ¿Actualizar y cambiar?",
+        "add": {
+          "title": "Añadir versión en {locale, select, en {inglés} es {español} other {{locale}}}",
+          "description": "Empieza en blanco o copia el inglés para traducirlo encima. Las imágenes se mantienen y sus pies de foto se copian.",
+          "blank": "Empezar en blanco",
+          "copy": "Copiar el inglés",
+          "pending": "Añadiendo…",
+          "errors": {
+            "notFound": "No se ha añadido: este artículo ya no existe.",
+            "addFailed": "No se pudo añadir la versión. Inténtalo de nuevo."
+          }
+        },
+        "delete": {
+          "trigger": "Eliminar versión",
+          "title": "¿Eliminar la versión en {locale, select, en {inglés} es {español} other {{locale}}}?",
+          "description": "Se eliminarán su título, su extracto y su texto. No se puede deshacer.",
+          "live": "Ahora está en la web: sus enlaces dejarán de funcionar.",
+          "cancel": "Cancelar",
+          "confirm": "Eliminar",
+          "pending": "Eliminando…",
+          "errors": {
+            "deleteFailed": "No se pudo eliminar la versión. Inténtalo de nuevo."
+          }
         }
       },
       "settings": {
@@ -579,7 +620,8 @@
     },
     "flash": {
       "postDeleted": "Borrador eliminado",
-      "imageDeleted": "Imagen eliminada"
+      "imageDeleted": "Imagen eliminada",
+      "translationDeleted": "Versión eliminada"
     },
     "toast": {
       "close": "Cerrar aviso"
@@ -593,10 +635,11 @@
       "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos.",
       "altRequired": "Escribe el texto alternativo en inglés.",
       "altTooLong": "Usa como máximo 200 caracteres.",
-      "titleRequired": "Escribe un título: un artículo publicado o programado lo necesita.",
+      "titleRequired": "Escribe un título: la versión en inglés de un artículo publicado o programado lo necesita.",
       "titleTooLong": "Usa como máximo 150 caracteres.",
-      "excerptRequired": "Escribe un extracto: un artículo publicado o programado lo necesita.",
+      "excerptRequired": "Escribe un extracto: la versión en inglés de un artículo publicado o programado lo necesita.",
       "excerptTooLong": "Usa como máximo 300 caracteres.",
+      "contentRequired": "Escribe el texto: la versión en inglés de un artículo publicado o programado lo necesita.",
       "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo.",
       "imageMissing": "Una imagen del texto ya no está en la biblioteca. Recarga la página para ver cuál y reemplázala o quítala."
     }

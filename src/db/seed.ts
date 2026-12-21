@@ -22,6 +22,7 @@ import * as sample from "@/content/sample/taxonomy";
 import type { SampleImageNode, SamplePostTranslation } from "@/content/sample/types";
 import { routing } from "@/i18n/routing";
 import { readingTime } from "@/lib/content/reading-time";
+import { translationReadiness } from "@/lib/content/translation-readiness";
 import type { ImageFile, TaxonomyTerm } from "@/lib/content/types";
 import { getDatabaseUrlUnpooled } from "@/lib/env";
 import { assertDevelopmentDatabase } from "./guard";
@@ -300,6 +301,8 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
         seasonId: post.season ? idOf(termIds.seasons, post.season) : null,
         categoryId: idOf(termIds.categories, post.categoryKey),
         publishedAt: new Date(post.publishedAt),
+        // The sample posts are published once, on their date.
+        firstPublishedAt: post.status === "published" ? new Date(post.publishedAt) : null,
       })),
     )
     .onConflictDoUpdate({
@@ -311,6 +314,7 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
         seasonId: excluded(posts.seasonId),
         categoryId: excluded(posts.categoryId),
         publishedAt: excluded(posts.publishedAt),
+        firstPublishedAt: excluded(posts.firstPublishedAt),
         updatedAt: sql`now()`,
       },
     });
@@ -326,6 +330,7 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
           }
           // Each image of the text gets its id in the library.
           const content = toRichTextDoc(translation.content, (src) => idOf(mediaIds, src));
+          const { ready } = translationReadiness({ ...translation, content });
           return [
             {
               postId: post.id,
@@ -337,6 +342,10 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
               seoTitle: translation.seoTitle ?? null,
               seoDescription: translation.seoDescription ?? null,
               readingTime: readingTime(content),
+              ready,
+              // On the site since its post was published, if ready.
+              firstPublishedAt:
+                ready && post.status === "published" ? new Date(post.publishedAt) : null,
             },
           ];
         }),
@@ -352,6 +361,8 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
         seoTitle: excluded(postTranslations.seoTitle),
         seoDescription: excluded(postTranslations.seoDescription),
         readingTime: excluded(postTranslations.readingTime),
+        ready: excluded(postTranslations.ready),
+        firstPublishedAt: excluded(postTranslations.firstPublishedAt),
         // An editor open on this translation finds it changed (a conflict)
         // instead of saving over it.
         updatedAt: sql`now()`,
