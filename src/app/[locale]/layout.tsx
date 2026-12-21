@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { siteConfig, titleTemplate } from "@/config/site";
 import { routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
+import { getSiteSettings } from "@/lib/site-settings";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -39,8 +40,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     notFound();
   }
 
+  // The active season's accent colors (globals.css), for the whole page. A
+  // cached read (see getSiteSettings): it does not keep the page from being
+  // prerendered.
+  const { activeSeason } = await getSiteSettings();
+
   return (
-    <html lang={locale} data-season={siteConfig.activeSeason} className={fontVariables}>
+    <html lang={locale} data-season={activeSeason} className={fontVariables}>
       <body className="antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

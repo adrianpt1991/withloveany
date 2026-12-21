@@ -41,6 +41,13 @@ export const VALIDATION_ERRORS = [
   "contentInvalid",
   // An image in the text that the library no longer has.
   "imageMissing",
+  // The site settings: the season's year out of range, a social link that
+  // is not a full https address or not a profile on its platform, and a
+  // featured video that is not a YouTube address.
+  "yearInvalid",
+  "urlInvalid",
+  "urlWrongSite",
+  "videoUrlInvalid",
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];

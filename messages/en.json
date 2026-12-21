@@ -821,6 +821,50 @@
         "cancel": "Cancel"
       }
     },
+    "siteSettings": {
+      "intro": "What changes across the whole site without touching the code. Saving updates the site right away.",
+      "season": {
+        "title": "Season",
+        "legend": "Active season",
+        "description": "Gives the whole site its accent color, the home page its texts and the Seasons link its destination.",
+        "warning": "This affects the whole site: every page changes color as soon as you save.",
+        "year": "Year",
+        "yearHint": "Shown on the home page, e.g. “Autumn 2026”."
+      },
+      "social": {
+        "title": "Social",
+        "description": "The links in the footer, at the end of every article and on the About page. Leave one empty to hide it.",
+        "youtube": "YouTube",
+        "instagram": "Instagram",
+        "pinterest": "Pinterest",
+        "hint": "Your profile's full address, starting with https://.",
+        "placeholders": {
+          "youtube": "https://www.youtube.com/@yourchannel",
+          "instagram": "https://www.instagram.com/yourprofile/",
+          "pinterest": "https://www.pinterest.com/yourprofile/"
+        }
+      },
+      "video": {
+        "title": "Featured video",
+        "description": "The video in the home page's YouTube block.",
+        "label": "Video address",
+        "hint": "Paste the video's address as YouTube's Share button gives it.",
+        "preview": "Preview",
+        "empty": "Paste a YouTube video's address to see its thumbnail."
+      },
+      "spanish": {
+        "title": "Spanish version",
+        "label": "Show the language switcher",
+        "description": "Shows the EN · ES switcher in the header and the mobile menu, so readers can change language from any page. Turn it on once there are enough articles in Spanish.",
+        "note": "With the switcher hidden, the Spanish site still exists: the pages under /es, the “Also available in” link of every translated article, and the hreflang tags that tell Google which version to show."
+      },
+      "save": "Save settings",
+      "pending": "Saving…",
+      "saved": "Settings saved",
+      "errors": {
+        "saveFailed": "The settings could not be saved. Try again."
+      }
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
@@ -858,7 +902,11 @@
       "excerptTooLong": "Use at most 300 characters.",
       "contentRequired": "Write the text: the English version of a published or scheduled article needs it.",
       "contentInvalid": "The text has something that cannot be saved. Reload the page and try again.",
-      "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it."
+      "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it.",
+      "yearInvalid": "Enter a year between 2000 and 2100.",
+      "urlInvalid": "Paste the full address, starting with https://.",
+      "urlWrongSite": "This is not the address of a profile on this network. Copy it from your profile.",
+      "videoUrlInvalid": "This is not a YouTube video's address. Copy it with the video's Share button."
     }
   },
   "Account": {

@@ -3,8 +3,9 @@ import { cacheLife } from "next/cache";
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { activeSocialPlatforms, siteConfig } from "@/config/site";
+import { siteConfig, socialLinks } from "@/config/site";
 import { Link } from "@/i18n/navigation";
+import { getSiteSettings } from "@/lib/site-settings";
 import { getNavItems } from "./nav-items";
 
 // The global focus ring uses the seasonal accent, which is hard to see on cocoa.
@@ -36,8 +37,11 @@ function FooterNav({ label, children }: { label: string; children: ReactNode }) 
 export async function SiteFooter() {
   const t = await getTranslations("Footer");
   const tHeader = await getTranslations("Header");
-  const year = await getCurrentYear();
-  const navItems = await getNavItems(await getLocale());
+  const [year, navItems, settings] = await Promise.all([
+    getCurrentYear(),
+    getNavItems(await getLocale()),
+    getSiteSettings(),
+  ]);
 
   return (
     <footer className="bg-cocoa text-sand">
@@ -70,14 +74,9 @@ export async function SiteFooter() {
           </FooterNav>
 
           <FooterNav label={t("follow")}>
-            {activeSocialPlatforms.map((platform) => (
+            {socialLinks(settings.social).map(({ platform, url }) => (
               <li key={platform}>
-                <a
-                  href={siteConfig.social[platform]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkStyles}
-                >
+                <a href={url} target="_blank" rel="noopener noreferrer" className={linkStyles}>
                   {t(platform)}
                 </a>
               </li>

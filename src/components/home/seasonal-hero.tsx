@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { FocalImage } from "@/components/ui/focal-image";
 import { highlight } from "@/components/ui/highlight";
-import { siteConfig } from "@/config/site";
+import type { Season } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import type { LocalizedPost } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
@@ -17,15 +17,17 @@ const TITLE_ID = "seasonal-hero-title";
 const COVER_SIZES = "(min-width: 1200px) 560px, (min-width: 768px) 50vw, calc(100vw - 40px)";
 
 type SeasonalHeroProps = {
+  // The active season and its year (the site settings).
+  season: Season;
+  year: number;
   // The newest post of the active season, or null when this locale has none.
   post: LocalizedPost | null;
 };
 
 // The opening of the home page. Its texts change with the active season; the
 // cover and the button come from the season's newest post.
-export async function SeasonalHero({ post }: SeasonalHeroProps) {
+export async function SeasonalHero({ season, year, post }: SeasonalHeroProps) {
   const t = await getTranslations("Home.hero");
-  const season = siteConfig.activeSeason;
 
   return (
     <section aria-labelledby={TITLE_ID} className="pt-6 pb-16 md:pt-14 md:pb-24">
@@ -36,9 +38,7 @@ export async function SeasonalHero({ post }: SeasonalHeroProps) {
         )}
       >
         <div>
-          <Eyebrow tone="accent">
-            {t(`${season}.eyebrow`, { year: siteConfig.activeSeasonYear })}
-          </Eyebrow>
+          <Eyebrow tone="accent">{t(`${season}.eyebrow`, { year })}</Eyebrow>
 
           <h1 id={TITLE_ID} className="mt-4 text-[2.625rem] md:text-6xl">
             {t.rich(`${season}.title`, { highlight })}

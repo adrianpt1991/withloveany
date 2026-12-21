@@ -7,7 +7,6 @@ import { useSignInHref } from "@/components/auth/use-sign-in-href";
 import { useSignOut } from "@/components/auth/use-sign-out";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
-import { siteConfig } from "@/config/site";
 import { Link, usePathname } from "@/i18n/navigation";
 import { hasRole, toRole } from "@/lib/auth/roles";
 import { authClient } from "@/lib/auth-client";
@@ -29,7 +28,13 @@ const secondaryLinkStyles = eyebrowStyles(
   "inline-flex min-h-11 items-center text-espresso transition-colors hover:text-accent",
 );
 
-export function MobileNav({ items }: { items: NavItem[] }) {
+type MobileNavProps = {
+  items: NavItem[];
+  // The EN · ES switcher, while the site settings publish Spanish.
+  showLanguageSwitcher: boolean;
+};
+
+export function MobileNav({ items, showLanguageSwitcher }: MobileNavProps) {
   const t = useTranslations("Header");
   const tAccount = useTranslations("Auth.userMenu");
   const [isOpen, setIsOpen] = useState(false);
@@ -208,7 +213,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           {/* Closes the menu itself: next-intl's usePathname leaves out the
               locale prefix, so /about and /es/about look like the same route
               to the effect that closes it on navigation. */}
-          {siteConfig.spanishPublished && <LanguageSwitcher onClick={closeMenu} className="mt-7" />}
+          {showLanguageSwitcher && <LanguageSwitcher onClick={closeMenu} className="mt-7" />}
         </Container>
       </dialog>
     </>

@@ -821,6 +821,50 @@
         "cancel": "Cancelar"
       }
     },
+    "siteSettings": {
+      "intro": "Lo que cambia en toda la web sin tocar el código. Al guardar, la web se actualiza en el momento.",
+      "season": {
+        "title": "Temporada",
+        "legend": "Temporada activa",
+        "description": "Da su color de acento a toda la web, los textos de la portada y el destino del enlace Temporadas.",
+        "warning": "Afecta a toda la web: en cuanto guardes, todas las páginas cambian de color.",
+        "year": "Año",
+        "yearHint": "Aparece en la portada, por ejemplo «Otoño 2026»."
+      },
+      "social": {
+        "title": "Redes",
+        "description": "Los enlaces del pie de página, del cierre de cada artículo y de la página Sobre mí. Deja vacía una red para no mostrarla.",
+        "youtube": "YouTube",
+        "instagram": "Instagram",
+        "pinterest": "Pinterest",
+        "hint": "La dirección de tu perfil, completa, empezando por https://.",
+        "placeholders": {
+          "youtube": "https://www.youtube.com/@tucanal",
+          "instagram": "https://www.instagram.com/tuperfil/",
+          "pinterest": "https://www.pinterest.com/tuperfil/"
+        }
+      },
+      "video": {
+        "title": "Vídeo destacado",
+        "description": "El vídeo del bloque de YouTube de la portada.",
+        "label": "Dirección del vídeo",
+        "hint": "Pega la dirección del vídeo tal y como la da el botón Compartir de YouTube.",
+        "preview": "Vista previa",
+        "empty": "Pega la dirección de un vídeo de YouTube para ver su miniatura."
+      },
+      "spanish": {
+        "title": "Versión en español",
+        "label": "Mostrar el selector de idioma",
+        "description": "Muestra el selector EN · ES en la cabecera y en el menú móvil, para que los lectores cambien de idioma desde cualquier página. Actívalo cuando haya suficientes artículos en español.",
+        "note": "Con el selector oculto, la web en español sigue existiendo: las páginas bajo /es, el enlace «También disponible en» de cada artículo traducido y las etiquetas hreflang que le dicen a Google qué versión mostrar."
+      },
+      "save": "Guardar ajustes",
+      "pending": "Guardando…",
+      "saved": "Ajustes guardados",
+      "errors": {
+        "saveFailed": "No se pudieron guardar los ajustes. Inténtalo de nuevo."
+      }
+    },
     "comingSoon": {
       "title": "Próximamente",
       "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
@@ -858,7 +902,11 @@
       "excerptTooLong": "Usa como máximo 300 caracteres.",
       "contentRequired": "Escribe el texto: la versión en inglés de un artículo publicado o programado lo necesita.",
       "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo.",
-      "imageMissing": "Una imagen del texto ya no está en la biblioteca. Recarga la página para ver cuál y reemplázala o quítala."
+      "imageMissing": "Una imagen del texto ya no está en la biblioteca. Recarga la página para ver cuál y reemplázala o quítala.",
+      "yearInvalid": "Escribe un año entre 2000 y 2100.",
+      "urlInvalid": "Pega la dirección completa, empezando por https://.",
+      "urlWrongSite": "Esta no es la dirección de un perfil en esta red. Cópiala desde tu perfil.",
+      "videoUrlInvalid": "No es la dirección de un vídeo de YouTube. Cópiala con el botón Compartir del vídeo."
     }
   },
   "Account": {

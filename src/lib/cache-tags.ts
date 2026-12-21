@@ -1,6 +1,7 @@
-// Cache tags. The read functions in src/lib/posts.ts and src/lib/taxonomy.ts
-// attach them with cacheTag(); code that changes content invalidates them with
-// updateTag() or revalidateTag() (next/cache), so the next visit reads fresh data.
+// Cache tags. The read functions in src/lib/posts.ts, src/lib/taxonomy.ts and
+// src/lib/site-settings.ts attach them with cacheTag(); code that changes
+// content invalidates them with updateTag() or revalidateTag() (next/cache),
+// so the next visit reads fresh data.
 
 // Entries that depend on which posts are published or on what a listing shows:
 // listings, room counts, static params, and slug lookups that found nothing.
@@ -13,3 +14,7 @@ export function postTag(postId: string): string {
 
 // Entries that show the names or slugs of seasons, rooms, categories or tags.
 export const TAXONOMY_TAG = "taxonomy";
+
+// Entries that read the site settings (getSiteSettings): every page, through
+// its root layout's data-season.
+export const SITE_SETTINGS_TAG = "site-settings";

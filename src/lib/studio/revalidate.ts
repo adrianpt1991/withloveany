@@ -1,6 +1,6 @@
 import "server-only";
 import { revalidateTag, updateTag } from "next/cache";
-import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
+import { POSTS_TAG, postTag, SITE_SETTINGS_TAG, TAXONOMY_TAG } from "@/lib/cache-tags";
 
 // The one function that refreshes the site after a change to an article.
 // Every action that changes what the site shows of an article calls it, and
@@ -55,4 +55,19 @@ export function revalidatePost(postId: string, caller: "action" | "route" = "act
 // next visit wait for fresh data, and renders the current studio page again.
 export function revalidateTaxonomy(): void {
   updateTag(TAXONOMY_TAG);
+}
+
+// The one function that refreshes the site after the settings are saved in
+// /studio/settings. Only from a Server Action.
+//
+// It expires SITE_SETTINGS_TAG (src/lib/cache-tags.ts), the tag of
+// getSiteSettings(). Every page of the site reads the settings in its root
+// layout (data-season), so every page carries the tag and is rendered again
+// on its next visit, with the new season, links, video and switcher.
+//
+// No other tag: the home page asks getPosts for the active season's posts
+// with the season as an argument, so a new season is a different cache
+// entry, read fresh, and the taxonomy does not change.
+export function revalidateSiteSettings(): void {
+  updateTag(SITE_SETTINGS_TAG);
 }
