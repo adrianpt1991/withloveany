@@ -204,6 +204,11 @@
       "scheduled": "Programado",
       "published": "Publicado"
     },
+    "preview": {
+      "metaTitle": "Vista previa",
+      "label": "Vista previa",
+      "backToEditor": "Volver al editor"
+    },
     "dashboard": {
       "greeting": "Hola, {name}",
       "intro": "Esto es lo que está pasando en el journal.",
@@ -280,11 +285,98 @@
       },
       "editor": {
         "back": "Volver a los artículos",
-        "comingSoon": {
-          "title": "El editor llegará muy pronto",
-          "description": "Aquí escribirás el contenido del artículo, en inglés y en español."
+        "loading": "Cargando el artículo…",
+        "titleLabel": "Título",
+        "titlePlaceholder": "El título del artículo",
+        "excerptLabel": "Extracto",
+        "excerptPlaceholder": "Una o dos frases que presenten el artículo. Aparecen bajo el título, en las tarjetas y en los buscadores.",
+        "contentLabel": "Texto del artículo",
+        "contentPlaceholder": "Empieza a escribir…",
+        "unsupported": {
+          "title": "Este texto no se puede editar aquí",
+          "description": "El artículo tiene contenido que el editor no puede abrir sin perder una parte. Para no perder nada, el texto no se abre."
         },
-        "loading": "Cargando el artículo…"
+        "toolbar": {
+          "label": "Formato del texto",
+          "undo": "Deshacer",
+          "redo": "Rehacer",
+          "heading2": "Título",
+          "heading3": "Subtítulo",
+          "bold": "Negrita",
+          "italic": "Cursiva",
+          "link": "Enlace",
+          "bulletList": "Lista con viñetas",
+          "orderedList": "Lista numerada",
+          "image": "Imagen",
+          "quote": "Cita destacada",
+          "video": "Vídeo de YouTube",
+          "divider": "Separador"
+        },
+        "link": {
+          "label": "Dirección del enlace",
+          "placeholder": "https://… o /journal/…",
+          "hint": "Una dirección web, un email o una ruta de esta web.",
+          "apply": "Aplicar",
+          "remove": "Quitar enlace",
+          "invalid": "Escribe una dirección web (https://…), un email o una ruta de esta web (/…)."
+        },
+        "image": {
+          "insertTitle": "Insertar una imagen",
+          "insert": "Insertar",
+          "replaceTitle": "Reemplazar la imagen",
+          "replace": "Reemplazar imagen",
+          "remove": "Quitar",
+          "menu": "Opciones de la imagen",
+          "size": "Tamaño",
+          "sizes": {
+            "normal": "Normal: como el texto",
+            "wide": "Ancha: como la portada"
+          },
+          "captionLabel": "Pie de foto",
+          "captionPlaceholder": "Pie de foto (opcional)",
+          "missing": {
+            "title": "Esta imagen ya no está en la biblioteca",
+            "description": "Alguien la ha eliminado. Reemplázala por otra o quítala del texto."
+          }
+        },
+        "video": {
+          "label": "Vídeo de YouTube",
+          "insertTitle": "Insertar un vídeo de YouTube",
+          "insert": "Insertar",
+          "changeTitle": "Cambiar el vídeo",
+          "change": "Cambiar vídeo",
+          "remove": "Quitar",
+          "menu": "Opciones del vídeo",
+          "cancel": "Cancelar",
+          "urlLabel": "Dirección del vídeo",
+          "urlPlaceholder": "https://youtu.be/…",
+          "hint": "Pega la dirección de un vídeo o de un Short, tal como la da el botón Compartir de YouTube o la barra del navegador.",
+          "invalid": "No reconozco esta dirección de YouTube. Cópiala desde el botón Compartir del vídeo."
+        },
+        "quote": {
+          "attributionLabel": "Autoría de la cita",
+          "attributionPlaceholder": "Autoría (opcional)"
+        },
+        "preview": {
+          "open": "Vista previa",
+          "publishedUnsaved": "Actualiza el artículo para ver los cambios en la vista previa"
+        },
+        "save": {
+          "status": {
+            "saved": "Guardado",
+            "saving": "Guardando…",
+            "unsaved": "Cambios sin guardar",
+            "error": "Error al guardar",
+            "conflict": "Sin guardar"
+          },
+          "retry": "Reintentar",
+          "updatePublished": "Actualizar artículo publicado",
+          "update": "Actualizar",
+          "saveScheduled": "Guardar cambios",
+          "conflict": "Este artículo se ha modificado en otra pestaña o dispositivo, así que tus cambios de esta pestaña no se han guardado. Copia lo que quieras conservar y recarga para ver la versión más reciente.",
+          "reload": "Recargar",
+          "leave": "Tienes cambios sin guardar. ¿Salir sin guardarlos?"
+        }
       },
       "delete": {
         "trigger": "Eliminar",
@@ -500,7 +592,13 @@
       "slugTooLong": "Usa como máximo 80 caracteres.",
       "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos.",
       "altRequired": "Escribe el texto alternativo en inglés.",
-      "altTooLong": "Usa como máximo 200 caracteres."
+      "altTooLong": "Usa como máximo 200 caracteres.",
+      "titleRequired": "Escribe un título: un artículo publicado o programado lo necesita.",
+      "titleTooLong": "Usa como máximo 150 caracteres.",
+      "excerptRequired": "Escribe un extracto: un artículo publicado o programado lo necesita.",
+      "excerptTooLong": "Usa como máximo 300 caracteres.",
+      "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo.",
+      "imageMissing": "Una imagen del texto ya no está en la biblioteca. Recarga la página para ver cuál y reemplázala o quítala."
     }
   },
   "Account": {

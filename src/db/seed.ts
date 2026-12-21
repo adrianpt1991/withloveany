@@ -16,8 +16,10 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Locale } from "next-intl";
 import { Pool } from "pg";
+import { toRichTextDoc } from "@/content/sample/content";
 import { posts as samplePosts } from "@/content/sample/posts";
 import * as sample from "@/content/sample/taxonomy";
+import type { SampleImageNode, SamplePostTranslation } from "@/content/sample/types";
 import { routing } from "@/i18n/routing";
 import { readingTime } from "@/lib/content/reading-time";
 import type { ImageFile, TaxonomyTerm } from "@/lib/content/types";
@@ -86,13 +88,20 @@ const MIME_TYPES: Record<string, string> = {
   ".webp": "image/webp",
 };
 
-// Every distinct cover image, of posts and rooms. They stay static files in
-// public/, not in Blob, so their rows have no pathname. Images inside the
-// content stay in the Tiptap JSON. Returns the id of each URL.
+// Every distinct sample image: the covers of posts and rooms, and the
+// images inside the posts' text. They stay static files in public/, not in
+// Blob, so their rows have no pathname. Returns the id of each URL.
 async function seedMedia(tx: Transaction): Promise<IdsByKey> {
   const images = new Map<string, ImageFile>();
   for (const post of samplePosts) {
     images.set(post.coverImage.src, post.coverImage);
+  }
+  for (const post of samplePosts) {
+    for (const translation of Object.values(post.translations)) {
+      for (const block of contentImages(translation)) {
+        images.set(block.attrs.src, block.attrs);
+      }
+    }
   }
   for (const room of sample.rooms) {
     if (room.coverImage) {
@@ -141,7 +150,8 @@ async function seedMedia(tx: Transaction): Promise<IdsByKey> {
 
 // The alt text of each sample image, per locale: a post's cover alt first,
 // then the alt of the image nodes in the posts' content. That second source
-// covers the room photos, which are not the cover of any post.
+// covers the images of the text, and the room photos, which are not the
+// cover of any post.
 function sampleAltTexts(): Map<string, Partial<Record<Locale, string>>> {
   const alts = new Map<string, Partial<Record<Locale, string>>>();
   // The first alt found for an image and locale wins.
@@ -159,17 +169,21 @@ function sampleAltTexts(): Map<string, Partial<Record<Locale, string>>> {
       }
     }
   }
-  // Image nodes are always top-level blocks of the document.
   for (const post of samplePosts) {
     for (const locale of routing.locales) {
-      for (const block of post.translations[locale]?.content.content ?? []) {
-        if (block.type === "image") {
-          add(block.attrs.src, locale, block.attrs.alt);
-        }
+      for (const block of contentImages(post.translations[locale])) {
+        add(block.attrs.src, locale, block.attrs.alt);
       }
     }
   }
   return alts;
+}
+
+// The images in the text of one translation of a sample post; none for a
+// translation the post does not have. Image nodes are always top-level
+// blocks of the document.
+function contentImages(translation: SamplePostTranslation | undefined): SampleImageNode[] {
+  return translation?.content.content.filter((block) => block.type === "image") ?? [];
 }
 
 // A typo in the sample data, such as an unknown extension, fails loudly.
@@ -310,6 +324,8 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
           if (!translation) {
             return [];
           }
+          // Each image of the text gets its id in the library.
+          const content = toRichTextDoc(translation.content, (src) => idOf(mediaIds, src));
           return [
             {
               postId: post.id,
@@ -317,10 +333,10 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
               title: translation.title,
               slug: translation.slug,
               excerpt: translation.excerpt,
-              content: translation.content,
+              content,
               seoTitle: translation.seoTitle ?? null,
               seoDescription: translation.seoDescription ?? null,
-              readingTime: readingTime(translation.content),
+              readingTime: readingTime(content),
             },
           ];
         }),
@@ -336,6 +352,9 @@ async function seedPosts(tx: Transaction, mediaIds: IdsByKey, termIds: TermIds) 
         seoTitle: excluded(postTranslations.seoTitle),
         seoDescription: excluded(postTranslations.seoDescription),
         readingTime: excluded(postTranslations.readingTime),
+        // An editor open on this translation finds it changed (a conflict)
+        // instead of saving over it.
+        updatedAt: sql`now()`,
       },
     });
 

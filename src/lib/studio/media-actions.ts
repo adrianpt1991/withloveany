@@ -2,12 +2,12 @@
 
 import "server-only";
 import { BlobNotFoundError, del, head } from "@vercel/blob";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { imageSize } from "image-size";
 import { refresh, updateTag } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
-import { media, posts, rooms } from "@/db/schema";
+import { media, posts, postTranslations, rooms } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
 import { getBlobReadWriteToken } from "@/lib/env";
@@ -28,7 +28,7 @@ import {
   uploadedUrlSchema,
 } from "@/lib/validation/media";
 import { setFlash } from "./flash-cookie";
-import { findImageUsages, STUDIO_IMAGE_COLUMNS } from "./media";
+import { containsImage, findImageUsages, STUDIO_IMAGE_COLUMNS } from "./media";
 import { mediaListHref, parseMediaListParams, type StudioImage } from "./media-list";
 
 // The studio's Server Actions on images. As in post-actions.ts, anyone can
@@ -114,11 +114,8 @@ export type UpdateImageAltState = {
 } | null;
 
 // Saves an image's alt texts, from the detail panel. They describe the image
-// wherever it appears, so a published article whose cover it is changes on
-// the site too.
-//
-// The images inside an article's text are not affected: their node in
-// Tiptap's JSON keeps its own alt.
+// wherever it appears, so a published article that shows it, as its cover
+// or in its text, changes on the site too.
 export async function updateImageAlt(
   _previousState: UpdateImageAltState,
   formData: FormData,
@@ -137,7 +134,7 @@ export async function updateImageAlt(
     return { fieldErrors: imageAltErrors(alt.error) };
   }
 
-  let coverOf: string[];
+  let shownIn: string[];
   try {
     const [updated] = await db
       .update(media)
@@ -147,15 +144,15 @@ export async function updateImageAlt(
     if (!updated) {
       return { error: "notFound" };
     }
-    coverOf = await publishedCoverIds(id.data);
+    shownIn = await publishedArticleIds(id.data);
   } catch (error) {
     console.error("Could not save an image's alt text:", error);
     return { error: "saveFailed" };
   }
 
-  // The cover's alt is on the article's page and on its cards in the
-  // listings. The rooms' photos are decorative (alt=""): nothing to do.
-  expireArticles(coverOf);
+  // The alt is on the article's page, and a cover's on its cards in the
+  // listings too. The rooms' photos are decorative (alt=""): nothing to do.
+  expireArticles(shownIn);
   // The library and the article pages in the studio show the alt too.
   refresh();
 
@@ -221,12 +218,28 @@ export async function updateImageFocalPoint(
 
 // The published articles whose cover is this image: the site shows it on
 // their pages and cards. Drafts and scheduled articles are not on the site
-// yet.
+// yet. Only covers are cropped, so only they follow the focal point.
 async function publishedCoverIds(imageId: number): Promise<string[]> {
   const rows = await db
     .select({ id: posts.id })
     .from(posts)
     .where(and(eq(posts.coverMediaId, imageId), eq(posts.status, "published")));
+  return rows.map((row) => row.id);
+}
+
+// The published articles that show this image: as their cover, or in the
+// text of any of their translations.
+async function publishedArticleIds(imageId: number): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ id: posts.id })
+    .from(posts)
+    .leftJoin(postTranslations, eq(postTranslations.postId, posts.id))
+    .where(
+      and(
+        eq(posts.status, "published"),
+        or(eq(posts.coverMediaId, imageId), containsImage(imageId)),
+      ),
+    );
   return rows.map((row) => row.id);
 }
 
@@ -280,7 +293,7 @@ export async function deleteImage(
 
     // The page only offers "Eliminar" for an image used nowhere; this
     // checks it again, as it is now.
-    const usages = await findImageUsages(id.data, image.url);
+    const usages = await findImageUsages(id.data);
     if (usages.length > 0) {
       return { error: "inUse" };
     }

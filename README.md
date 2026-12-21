@@ -182,6 +182,7 @@ Vercel runs `pnpm db:migrate && pnpm build` (`vercel.json`), so every deployment
 - The guard needs `ALLOW_NON_DEV_DATABASE=true` in the Vercel environment variables for Production and Preview.
 - Preview branches copy `main`, data included, and are deleted when their deployments expire. The Neon Free plan allows 10 branches per project: delete stale `preview/*` branches in the Neon console if you get close.
 - A new production database starts empty: migrate it and load the sample content once, with `pnpm db:migrate` and `pnpm db:seed` run against `main` as shown above.
+- **Pending, once the image node (step 3.13) is deployed:** `main`, and the preview branches copied from it, still hold the images in the sample articles' text the old way, by file. Run `pnpm db:seed` against each once, as shown above, then redeploy. Until then, those articles show without the images in their text.
 
 ### Caching
 

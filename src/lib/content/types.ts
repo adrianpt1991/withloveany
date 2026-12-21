@@ -1,6 +1,7 @@
 import type { Locale } from "next-intl";
 import type { Season } from "@/config/site";
 import type { FocalPoint } from "@/lib/media/focal-point";
+import type { HeadingLevel, ImageSize } from "./rich-text";
 
 // Rich text: the exact shape of Tiptap's JSON document.
 // Every node is discriminated by its `type` field.
@@ -22,7 +23,7 @@ export type ParagraphNode = {
 
 export type HeadingNode = {
   type: "heading";
-  attrs: { level: 2 | 3 };
+  attrs: { level: HeadingLevel };
   content?: TextNode[];
 };
 
@@ -42,9 +43,11 @@ export type OrderedListNode = {
   content: ListItemNode[];
 };
 
-// Rendered as the pull quote.
+// Rendered as the pull quote. Its attribution, if it has one, is plain text
+// shown under it. Quotes saved before it existed have no attrs.
 export type BlockquoteNode = {
   type: "blockquote";
+  attrs?: { attribution?: string };
   content: ParagraphNode[];
 };
 
@@ -64,11 +67,19 @@ export type ImageFile = {
 // view. The sample data has no focal point: the database holds it.
 export type CoverImage = ImageFile & FocalPoint;
 
+// An image of the library inside the text. Only its id: the file, its size
+// and its alt text are the library's, read when the article is shown. The
+// caption is the article's, so each translation has its own.
 export type ImageNode = {
   type: "image";
-  attrs: ImageFile & { alt: string; caption?: string };
+  attrs: { mediaId: number; caption?: string; size: ImageSize };
 };
 
+// What the site needs to show an image of the text: its file, and its alt
+// text in the page's language.
+export type ContentImage = ImageFile & { alt: string };
+
+// A YouTube video: only its id (src/lib/content/youtube.ts).
 export type YoutubeNode = {
   type: "youtube";
   attrs: { videoId: string };
@@ -121,7 +132,11 @@ export type LocalizedSeason = LocalizedTerm & { key: Season };
 
 export type LocalizedRoom = LocalizedTerm & { coverImage: CoverImage | null };
 
-// Posts: shared fields on Post, per-locale fields on PostTranslation.
+// Posts.
+
+// Only articles for now. The database enum (src/db/schema/enums.ts) has the
+// same values.
+export type PostType = "article";
 
 // In the order of a post's life. The database enum (src/db/schema/enums.ts)
 // and the studio's filters are built from this list.
@@ -129,35 +144,10 @@ export const POST_STATUSES = ["draft", "scheduled", "published"] as const;
 
 export type PostStatus = (typeof POST_STATUSES)[number];
 
-export type PostTranslation = {
-  title: string;
-  slug: string;
-  excerpt: string;
-  coverAlt: string;
-  content: RichTextDoc;
-  seoTitle?: string;
-  seoDescription?: string;
-};
-
-export type Post = {
-  id: string;
-  type: "article";
-  status: PostStatus;
-  coverImage: ImageFile;
-  // null means the post belongs to all year.
-  season: Season | null;
-  roomKeys: string[];
-  categoryKey: string;
-  tagKeys: string[];
-  // ISO 8601 date-time, e.g. "2026-11-28T09:00:00Z".
-  publishedAt: string;
-  translations: Partial<Record<Locale, PostTranslation>>;
-};
-
 // A post flattened for one locale: what pages receive.
 export type LocalizedPost = {
   id: string;
-  type: Post["type"];
+  type: PostType;
   // null means the post belongs to all year.
   season: LocalizedSeason | null;
   publishedAt: string;
@@ -174,3 +164,25 @@ export type LocalizedPost = {
   category: LocalizedTerm;
   tags: LocalizedTerm[];
 };
+
+// A published article for its page: the post, and the images of its text by
+// their id in the library. An id missing from the map is an image the
+// library no longer has.
+export type LocalizedArticle = LocalizedPost & { images: Map<number, ContentImage> };
+
+// What an article's page shows (src/components/article/article-view.tsx):
+// a published article (LocalizedArticle fits it as it is), or any article
+// in the studio's preview. A draft may have no cover yet: null. The page
+// shows neither the category nor the tags, which a draft may lack too.
+export type ArticlePageData = Pick<
+  LocalizedArticle,
+  | "id"
+  | "season"
+  | "rooms"
+  | "title"
+  | "excerpt"
+  | "publishedAt"
+  | "readingTime"
+  | "content"
+  | "images"
+> & { coverImage: LocalizedPost["coverImage"] | null };

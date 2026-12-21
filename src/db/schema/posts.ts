@@ -84,6 +84,15 @@ export const postTranslations = pgTable(
     seoDescription: text("seo_description"),
     // Minutes, computed with readingTime() whenever the content is saved.
     readingTime: integer("reading_time").notNull(),
+    // When the translation was last saved. The editor sends back the one it
+    // opened: if the row has another, someone saved in between (optimistic
+    // concurrency, in savePostTranslation). Milliseconds (precision 3), as a
+    // JavaScript Date holds: with Postgres' default microseconds, a date read
+    // and sent back would never equal the stored one.
+    updatedAt: timestamp("updated_at", { withTimezone: true, precision: 3 })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => [primaryKey({ columns: [t.postId, t.locale] }), unique().on(t.locale, t.slug)],
 );

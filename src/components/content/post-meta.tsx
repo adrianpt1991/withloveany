@@ -2,7 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { LocalizedPost } from "@/lib/content/types";
 
 type PostMetaProps = {
-  post: LocalizedPost;
+  post: Pick<LocalizedPost, "publishedAt" | "readingTime">;
   // "Nov 28 · 6 min" instead of "Nov 28, 2026 · 6 min read", for narrow cards.
   short?: boolean;
 };

@@ -4,7 +4,7 @@ import { FocalImage } from "@/components/ui/focal-image";
 import { PostLabel } from "@/components/content/post-label";
 import { PostMeta } from "@/components/content/post-meta";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import type { LocalizedPost } from "@/lib/content/types";
+import type { ArticlePageData } from "@/lib/content/types";
 import type { LocalizedPaths } from "@/lib/localized-paths";
 import { TranslationLink } from "./translation-link";
 
@@ -17,11 +17,14 @@ const coverFrameStyles =
   "relative -mx-5 mt-10 aspect-[4/5] bg-linen md:mx-0 md:mt-14 md:aspect-video";
 
 // `paths` are the article's paths in each locale, for the link to its translation.
+//
+// A draft in the studio's preview may have no cover yet: its frame stays
+// empty, with the same size, so the page looks as it will.
 export async function ArticleHeader({
   post,
   paths,
 }: {
-  post: LocalizedPost;
+  post: ArticlePageData;
   paths: LocalizedPaths;
 }) {
   const t = await getTranslations("Article");
@@ -45,15 +48,17 @@ export async function ArticleHeader({
 
         <div className={coverFrameStyles}>
           {/* 4:5 on mobile and 16:9 from md: one focal point serves both. */}
-          <FocalImage
-            src={post.coverImage.src}
-            alt={post.coverImage.alt}
-            focalX={post.coverImage.focalX}
-            focalY={post.coverImage.focalY}
-            sizes={COVER_SIZES}
-            loading="eager"
-            fetchPriority="high"
-          />
+          {post.coverImage && (
+            <FocalImage
+              src={post.coverImage.src}
+              alt={post.coverImage.alt}
+              focalX={post.coverImage.focalX}
+              focalY={post.coverImage.focalY}
+              sizes={COVER_SIZES}
+              loading="eager"
+              fetchPriority="high"
+            />
+          )}
         </div>
       </Container>
     </header>

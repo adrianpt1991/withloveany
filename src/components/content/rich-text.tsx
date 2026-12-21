@@ -1,11 +1,14 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Divider } from "@/components/ui/divider";
+import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link } from "@/i18n/navigation";
+import { isInternalPath, isSafeHref } from "@/lib/content/links";
 import type {
   BlockNode,
   BlockquoteNode,
   BulletListNode,
+  ContentImage,
   HeadingNode,
   ImageNode,
   ListItemNode,
@@ -24,6 +27,12 @@ import { YoutubeEmbed } from "./youtube-embed";
 
 // Nodes have no id. The document never changes after it is rendered, so the
 // index is a stable key.
+//
+// An image node holds only the id of a library image: `images` has the
+// image itself, as getPostBySlug (src/lib/posts.ts) loads them all, in one
+// query, before rendering.
+
+type Images = Map<number, ContentImage>;
 
 // Drop cap on the first letter of the first paragraph, in pure CSS. The `>`
 // keeps it to paragraphs directly in the column, not those in lists or quotes.
@@ -37,7 +46,7 @@ const dropCap = [
   "md:[&>p:first-of-type]:first-letter:text-[6rem]",
 ].join(" ");
 
-export function RichText({ doc }: { doc: RichTextDoc }) {
+export function RichText({ doc, images }: { doc: RichTextDoc; images: Images }) {
   return (
     <div
       className={cn(
@@ -46,24 +55,24 @@ export function RichText({ doc }: { doc: RichTextDoc }) {
       )}
     >
       {doc.content.map((node, index) => (
-        <Block key={index} node={node} />
+        <Block key={index} node={node} images={images} />
       ))}
     </div>
   );
 }
 
-function Block({ node }: { node: BlockNode }) {
+function Block({ node, images }: { node: BlockNode; images: Images }) {
   switch (node.type) {
     case "paragraph":
       return <Paragraph node={node} />;
     case "heading":
       return <Heading node={node} />;
     case "bulletList":
-      return <BulletList node={node} />;
+      return <BulletList node={node} images={images} />;
     case "orderedList":
-      return <OrderedList node={node} />;
+      return <OrderedList node={node} images={images} />;
     case "image":
-      return <ImageFigure node={node} />;
+      return <ImageFigure node={node} image={images.get(node.attrs.mediaId)} />;
     case "blockquote":
       return <PullQuote node={node} />;
     case "horizontalRule":
@@ -110,49 +119,69 @@ function Heading({ node }: { node: HeadingNode }) {
 
 const listStyles = "mt-6 space-y-3 pl-6 marker:text-oak";
 
-function BulletList({ node }: { node: BulletListNode }) {
+function BulletList({ node, images }: { node: BulletListNode; images: Images }) {
   return (
     <ul className={cn(listStyles, "list-disc")}>
       {node.content.map((item, index) => (
-        <ListItem key={index} node={item} />
+        <ListItem key={index} node={item} images={images} />
       ))}
     </ul>
   );
 }
 
-function OrderedList({ node }: { node: OrderedListNode }) {
+function OrderedList({ node, images }: { node: OrderedListNode; images: Images }) {
   return (
     <ol start={node.attrs?.start} className={cn(listStyles, "list-decimal")}>
       {node.content.map((item, index) => (
-        <ListItem key={index} node={item} />
+        <ListItem key={index} node={item} images={images} />
       ))}
     </ol>
   );
 }
 
-function ListItem({ node }: { node: ListItemNode }) {
+function ListItem({ node, images }: { node: ListItemNode; images: Images }) {
   return (
     <li className="pl-1">
       {node.content.map((child, index) => (
-        <Block key={index} node={child} />
+        <Block key={index} node={child} images={images} />
       ))}
     </li>
   );
 }
 
-// On mobile the image bleeds to the screen edges; from md it fills the text
-// column. It keeps its own aspect ratio, so photos are never cropped.
-function ImageFigure({ node }: { node: ImageNode }) {
-  const { src, width, height, alt, caption } = node.attrs;
+// How wide each size of image is, for next/image. A wide image is as wide
+// as the cover (src/components/article/article-header.tsx).
+const IMAGE_SIZES_ATTR = {
+  normal: "(min-width: 768px) 640px, 100vw",
+  wide: "(min-width: 1200px) 1120px, (min-width: 768px) calc(100vw - 80px), 100vw",
+} as const;
+
+// On mobile the image bleeds to the screen edges. From md, a normal image
+// fills the text column, and a wide one grows to the cover's width, centered
+// on the column: 70rem is the page container (75rem) without its padding.
+// It keeps its own aspect ratio, so photos are never cropped.
+//
+// An image the library no longer has is left out.
+function ImageFigure({ node, image }: { node: ImageNode; image: ContentImage | undefined }) {
+  if (!image) {
+    return null;
+  }
+  const { caption, size } = node.attrs;
 
   return (
-    <figure className="-mx-5 my-10 md:mx-0 md:my-12">
+    <figure
+      className={cn(
+        "-mx-5 my-10 md:mx-0 md:my-12",
+        size === "wide" &&
+          "md:relative md:left-1/2 md:my-16 md:w-[min(70rem,calc(100vw-5rem))] md:-translate-x-1/2",
+      )}
+    >
       <Image
-        src={src}
-        width={width}
-        height={height}
-        alt={alt}
-        sizes="(min-width: 768px) 640px, 100vw"
+        src={image.src}
+        width={image.width}
+        height={image.height}
+        alt={image.alt}
+        sizes={IMAGE_SIZES_ATTR[size]}
         className="h-auto w-full bg-linen"
       />
       {caption && (
@@ -166,18 +195,36 @@ function ImageFigure({ node }: { node: ImageNode }) {
 
 // The quotation marks come from CSS (open-quote / close-quote), not from the
 // data: globals.css sets “…” for English and «…» for Spanish.
+//
+// The attribution goes under the quote, in a figcaption: HTML keeps it
+// outside the blockquote, which holds only the quoted words. The dash before
+// it is CSS too. Empty paragraphs are skipped, so the marks never open on an
+// empty line.
 function PullQuote({ node }: { node: BlockquoteNode }) {
+  const paragraphs = node.content.filter((paragraph) => paragraph.content);
+  if (paragraphs.length === 0) {
+    return null;
+  }
+  const attribution = node.attrs?.attribution;
+
   return (
-    <blockquote className="my-12 border-y border-brass px-4 py-8 text-center font-display text-2xl leading-[1.4] italic md:text-[2rem]">
-      {node.content.map((paragraph, index) => (
-        <p
-          key={index}
-          className="first:before:content-[open-quote] last:after:content-[close-quote]"
-        >
-          <InlineContent nodes={paragraph.content ?? []} />
-        </p>
-      ))}
-    </blockquote>
+    <figure className="my-12 border-y border-brass px-4 py-8 text-center">
+      <blockquote className="font-display text-2xl leading-[1.4] italic md:text-[2rem]">
+        {paragraphs.map((paragraph, index) => (
+          <p
+            key={index}
+            className="first:before:content-[open-quote] last:after:content-[close-quote]"
+          >
+            <InlineContent nodes={paragraph.content ?? []} />
+          </p>
+        ))}
+      </blockquote>
+      {attribution && (
+        <figcaption className={eyebrowStyles("muted", "mt-5 before:content-['—_']")}>
+          {attribution}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
@@ -213,15 +260,28 @@ const linkStyles =
   "underline decoration-brass underline-offset-4 transition-colors hover:text-accent";
 
 function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  // Paths on this site go through the localized Link, which adds /es when needed.
-  // "//host" is a protocol-relative URL to another site, so it counts as external.
-  const isInternal = href.startsWith("/") && !href.startsWith("//");
+  // The Zod schema already turns unsafe addresses away when the studio
+  // saves; a document written any other way still never gets a
+  // javascript: link. Its text stays, without the link.
+  if (!isSafeHref(href)) {
+    return children;
+  }
 
-  if (isInternal) {
+  // Paths on this site go through the localized Link, which adds /es when needed.
+  if (isInternalPath(href)) {
     return (
       <Link href={href} className={linkStyles}>
         {children}
       </Link>
+    );
+  }
+
+  // An email address opens the mail app, not a new tab.
+  if (URL.parse(href)?.protocol === "mailto:") {
+    return (
+      <a href={href} className={linkStyles}>
+        {children}
+      </a>
     );
   }
 

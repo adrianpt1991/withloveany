@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, ilike, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { siteConfig } from "@/config/site";
 import { db } from "@/db";
 import { media, posts, postTranslations, rooms, roomTranslations } from "@/db/schema";
@@ -84,17 +84,26 @@ export async function getStudioImageDetail(id: number): Promise<StudioImageDetai
   if (!image) {
     return null;
   }
-  return { ...image, usages: await findImageUsages(image.id, image.url) };
+  return { ...image, usages: await findImageUsages(image.id) };
+}
+
+// The images of an article's text, for its editor: each image once, in no
+// particular order. An id the library no longer has is left out, and the
+// editor shows a notice in its place.
+export async function getStudioImagesByIds(ids: number[]): Promise<StudioImage[]> {
+  await requireRole("editor", "/studio/posts");
+
+  if (ids.length === 0) {
+    return [];
+  }
+  return db.select(STUDIO_IMAGE_COLUMNS).from(media).where(inArray(media.id, ids));
 }
 
 // Everywhere an image appears: as an article's cover, inside an article's
 // text, and as a room's photo. Three queries at once, then the articles'
 // titles. Only for the functions here and in media-actions.ts, which check
 // the role before calling it.
-//
-// The text is searched by URL: an image node in Tiptap's JSON holds the
-// image's src, not its id.
-export async function findImageUsages(id: number, url: string): Promise<ImageUsage[]> {
+export async function findImageUsages(id: number): Promise<ImageUsage[]> {
   const [coverRows, contentRows, roomRows] = await Promise.all([
     db
       .select({ id: posts.id, status: posts.status, updatedAt: posts.updatedAt })
@@ -110,7 +119,7 @@ export async function findImageUsages(id: number, url: string): Promise<ImageUsa
       })
       .from(postTranslations)
       .innerJoin(posts, eq(posts.id, postTranslations.postId))
-      .where(containsImage(url))
+      .where(containsImage(id))
       // The locale enum sorts in the site's order: en, es.
       .orderBy(desc(posts.updatedAt), asc(postTranslations.locale)),
     db
@@ -153,15 +162,16 @@ export async function findImageUsages(id: number, url: string): Promise<ImageUsa
   ];
 }
 
-// True when a translation's content has an image node with this src among
-// its blocks, where Tiptap keeps images. @> is JSONB containment: the left
-// document contains the right one, and an array contains another when every
-// element of the second matches some element of the first. So this matches
-// any document whose blocks include { type: "image", attrs: { src: url } },
-// whatever else that node and the document hold.
+// True when a translation's content shows this image: an image node with
+// its id among the document's blocks, where the model keeps images. @> is
+// JSONB containment: the left document contains the right one, and an
+// array contains another when every element of the second matches some
+// element of the first. So this matches any document whose blocks include
+// { type: "image", attrs: { mediaId: id } }, whatever else that node and the
+// document hold.
 //
 // The JSON travels as a query parameter, never inside the SQL.
-function containsImage(url: string): SQL {
-  const pattern = { content: [{ type: "image", attrs: { src: url } }] };
+export function containsImage(id: number): SQL {
+  const pattern = { content: [{ type: "image", attrs: { mediaId: id } }] };
   return sql`${postTranslations.content} @> ${JSON.stringify(pattern)}::jsonb`;
 }

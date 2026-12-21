@@ -20,10 +20,13 @@ import {
   tagTranslations,
 } from "@/db/schema";
 import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
-import { toLocalizedPost } from "@/lib/content/localize-post";
-import type { LocalizedPost } from "@/lib/content/types";
+import { type TermRow, toLocalizedPost } from "@/lib/content/localize-post";
+import { contentMediaIds } from "@/lib/content/rich-text";
+import type { ContentImage, LocalizedArticle, LocalizedPost } from "@/lib/content/types";
 
-// Posts read from Postgres. Only published posts are ever returned.
+// Posts read from Postgres. Only published posts are ever returned. A few
+// helpers that read no posts (IMAGE_ALT, findPostRooms, findContentImages)
+// also serve the studio's preview of any article (src/lib/studio/preview.ts).
 //
 // "use cache" stores a function's result, keyed by its arguments. Pages built
 // from these functions can then be prerendered: with Cache Components, an
@@ -33,10 +36,12 @@ import type { LocalizedPost } from "@/lib/content/types";
 // the background. Content changes reach the site sooner through the tags in
 // src/lib/cache-tags.ts, which the code that changes content invalidates.
 
-// The cover's alt text in each locale. Spanish falls back to English, which is
-// always set (media.alt_en is NOT NULL). A Record, so that adding a locale
-// fails to compile until it has an entry here.
-const COVER_ALT: Record<Locale, SQL<string>> = {
+// An image's alt text in each locale, for covers and for the images of the
+// text. Spanish falls back to English, which is always set (media.alt_en is
+// NOT NULL). A Record, so that adding a locale fails to compile until it has
+// an entry here. The studio's preview (src/lib/studio/preview.ts) uses it
+// too.
+export const IMAGE_ALT: Record<Locale, SQL<string>> = {
   en: sql<string>`${media.altEn}`,
   es: sql<string>`coalesce(${media.altEs}, ${media.altEn})`,
 };
@@ -90,7 +95,11 @@ export async function getPostCountsByRoom(locale: Locale): Promise<Record<string
   return Object.fromEntries(rows.map((row) => [row.key, row.count]));
 }
 
-export async function getPostBySlug(locale: Locale, slug: string): Promise<LocalizedPost | null> {
+// A published article for its page: the post, and the images of its text.
+export async function getPostBySlug(
+  locale: Locale,
+  slug: string,
+): Promise<LocalizedArticle | null> {
   "use cache";
   cacheLife("max");
   const [post] = await findLocalizedPosts(locale, eq(postTranslations.slug, slug), 1);
@@ -103,16 +112,21 @@ export async function getPostBySlug(locale: Locale, slug: string): Promise<Local
     return null;
   }
   cacheTag(postTag(post.id), TAXONOMY_TAG);
-  return post;
+  // In the same cache entry, with the same tags: changing an image's alt
+  // text expires the articles that show it (updateImageAlt).
+  const images = await findContentImages(locale, contentMediaIds(post.content));
+  return { ...post, images };
 }
 
 // Same season first (all-year posts share a season too), then a shared room.
 // Posts with neither are left out.
 //
-// Not cached itself: its argument is a whole post, which would become part of
-// the cache key. getPosts, which does the query, is cached, with its tags.
+// Not cached itself: its argument is a post, which would become part of the
+// cache key. getPosts, which does the query, is cached, with its tags. The
+// post may be a draft, in the studio's preview: only its id, season and
+// rooms are needed.
 export async function getRelatedPosts(
-  post: LocalizedPost,
+  post: Pick<LocalizedPost, "id" | "season" | "rooms">,
   locale: Locale,
   limit: number,
 ): Promise<LocalizedPost[]> {
@@ -185,7 +199,7 @@ async function findLocalizedPosts(
       coverUrl: media.url,
       coverWidth: media.width,
       coverHeight: media.height,
-      coverAlt: COVER_ALT[locale],
+      coverAlt: IMAGE_ALT[locale],
       coverFocalX: media.focalX,
       coverFocalY: media.focalY,
       seasonKey: seasons.key,
@@ -233,21 +247,7 @@ async function findLocalizedPosts(
 
   const postIds = rows.map((row) => row.id);
   const [roomRows, tagRows] = await Promise.all([
-    db
-      .select({
-        postId: postRooms.postId,
-        key: rooms.key,
-        name: roomTranslations.name,
-        slug: roomTranslations.slug,
-      })
-      .from(postRooms)
-      .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
-      .leftJoin(
-        roomTranslations,
-        and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
-      )
-      .where(inArray(postRooms.postId, postIds))
-      .orderBy(asc(postRooms.position)),
+    findPostRooms(locale, postIds),
     db
       .select({
         postId: postTags.postId,
@@ -275,6 +275,52 @@ async function findLocalizedPosts(
   );
 }
 
+// The rooms of these posts, all at once, in each post's order, with their
+// names in `locale`. Also for the studio's preview, whatever the posts'
+// status.
+export async function findPostRooms(locale: Locale, postIds: string[]): Promise<TermRow[]> {
+  return db
+    .select({
+      postId: postRooms.postId,
+      key: rooms.key,
+      name: roomTranslations.name,
+      slug: roomTranslations.slug,
+    })
+    .from(postRooms)
+    .innerJoin(rooms, eq(rooms.id, postRooms.roomId))
+    .leftJoin(
+      roomTranslations,
+      and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
+    )
+    .where(inArray(postRooms.postId, postIds))
+    .orderBy(asc(postRooms.position));
+}
+
+// The images of an article's text, by id, with their alt text in `locale`.
+// One query, however many images the text has: one per image would send a
+// query for each, one after another (the N+1 problem). An id the library no
+// longer has is left out, and the article shows without that image. Also
+// for the studio's preview.
+export async function findContentImages(
+  locale: Locale,
+  ids: number[],
+): Promise<Map<number, ContentImage>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  const rows = await db
+    .select({
+      id: media.id,
+      src: media.url,
+      width: media.width,
+      height: media.height,
+      alt: IMAGE_ALT[locale],
+    })
+    .from(media)
+    .where(inArray(media.id, ids));
+  return new Map(rows.map(({ id, ...image }) => [id, image]));
+}
+
 // The ids of the posts in a room, as a subquery: posts.id IN (SELECT …).
 function postIdsInRoom(roomKey: string) {
   return db
@@ -284,7 +330,10 @@ function postIdsInRoom(roomKey: string) {
     .where(eq(rooms.key, roomKey));
 }
 
-function relatedScore(post: LocalizedPost, candidate: LocalizedPost): number {
+function relatedScore(
+  post: Pick<LocalizedPost, "season" | "rooms">,
+  candidate: LocalizedPost,
+): number {
   // Two all-year posts (season null) compare undefined === undefined: same season.
   const sameSeason = candidate.season?.key === post.season?.key;
   const sharesRoom = candidate.rooms.some((room) =>

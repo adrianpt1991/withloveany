@@ -204,6 +204,11 @@
       "scheduled": "Scheduled",
       "published": "Published"
     },
+    "preview": {
+      "metaTitle": "Preview",
+      "label": "Preview",
+      "backToEditor": "Back to the editor"
+    },
     "dashboard": {
       "greeting": "Hello, {name}",
       "intro": "Here is what is happening in the journal.",
@@ -280,11 +285,98 @@
       },
       "editor": {
         "back": "Back to articles",
-        "comingSoon": {
-          "title": "The editor is coming soon",
-          "description": "This is where you will write the article, in English and in Spanish."
+        "loading": "Loading the article…",
+        "titleLabel": "Title",
+        "titlePlaceholder": "The article's title",
+        "excerptLabel": "Excerpt",
+        "excerptPlaceholder": "A sentence or two that introduce the article. They appear under the title, on cards and in search engines.",
+        "contentLabel": "Article text",
+        "contentPlaceholder": "Start writing…",
+        "unsupported": {
+          "title": "This text cannot be edited here",
+          "description": "The article has content the editor cannot open without losing part of it. To keep everything, the text is not opened."
         },
-        "loading": "Loading the article…"
+        "toolbar": {
+          "label": "Text format",
+          "undo": "Undo",
+          "redo": "Redo",
+          "heading2": "Heading",
+          "heading3": "Subheading",
+          "bold": "Bold",
+          "italic": "Italic",
+          "link": "Link",
+          "bulletList": "Bulleted list",
+          "orderedList": "Numbered list",
+          "image": "Image",
+          "quote": "Pull quote",
+          "video": "YouTube video",
+          "divider": "Divider"
+        },
+        "link": {
+          "label": "Link address",
+          "placeholder": "https://… or /journal/…",
+          "hint": "A web address, an email or a path on this site.",
+          "apply": "Apply",
+          "remove": "Remove link",
+          "invalid": "Enter a web address (https://…), an email or a path on this site (/…)."
+        },
+        "image": {
+          "insertTitle": "Insert an image",
+          "insert": "Insert",
+          "replaceTitle": "Replace the image",
+          "replace": "Replace image",
+          "remove": "Remove",
+          "menu": "Image options",
+          "size": "Size",
+          "sizes": {
+            "normal": "Normal: as wide as the text",
+            "wide": "Wide: as wide as the cover"
+          },
+          "captionLabel": "Image caption",
+          "captionPlaceholder": "Caption (optional)",
+          "missing": {
+            "title": "This image is no longer in the library",
+            "description": "Someone deleted it. Replace it with another image, or remove it from the text."
+          }
+        },
+        "video": {
+          "label": "YouTube video",
+          "insertTitle": "Insert a YouTube video",
+          "insert": "Insert",
+          "changeTitle": "Change the video",
+          "change": "Change video",
+          "remove": "Remove",
+          "menu": "Video options",
+          "cancel": "Cancel",
+          "urlLabel": "Video address",
+          "urlPlaceholder": "https://youtu.be/…",
+          "hint": "Paste the address of a video or a Short, as YouTube's Share button or the browser's address bar gives it.",
+          "invalid": "This does not look like a YouTube address. Copy it from the video's Share button."
+        },
+        "quote": {
+          "attributionLabel": "Quote attribution",
+          "attributionPlaceholder": "Attribution (optional)"
+        },
+        "preview": {
+          "open": "Preview",
+          "publishedUnsaved": "Update the article to see your changes in the preview"
+        },
+        "save": {
+          "status": {
+            "saved": "Saved",
+            "saving": "Saving…",
+            "unsaved": "Unsaved changes",
+            "error": "Couldn't save",
+            "conflict": "Not saved"
+          },
+          "retry": "Retry",
+          "updatePublished": "Update published article",
+          "update": "Update",
+          "saveScheduled": "Save changes",
+          "conflict": "This article has been changed in another tab or on another device, so your changes in this tab have not been saved. Copy anything you want to keep, then reload to see the latest version.",
+          "reload": "Reload",
+          "leave": "You have unsaved changes. Leave without saving them?"
+        }
       },
       "delete": {
         "trigger": "Delete",
@@ -500,7 +592,13 @@
       "slugTooLong": "Use 80 characters at most.",
       "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another.",
       "altRequired": "Write the alt text in English.",
-      "altTooLong": "Use 200 characters at most."
+      "altTooLong": "Use 200 characters at most.",
+      "titleRequired": "Write a title: a published or scheduled article needs one.",
+      "titleTooLong": "Use at most 150 characters.",
+      "excerptRequired": "Write an excerpt: a published or scheduled article needs one.",
+      "excerptTooLong": "Use at most 300 characters.",
+      "contentInvalid": "The text has something that cannot be saved. Reload the page and try again.",
+      "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it."
     }
   },
   "Account": {

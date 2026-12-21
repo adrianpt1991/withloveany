@@ -3,12 +3,9 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArticleClosing } from "@/components/article/article-closing";
-import { ArticleHeader, ArticleHeaderSkeleton } from "@/components/article/article-header";
-import { RelatedPosts } from "@/components/article/related-posts";
-import { RichText } from "@/components/content/rich-text";
+import { ArticleHeaderSkeleton } from "@/components/article/article-header";
+import { ArticleView } from "@/components/article/article-view";
 import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
-import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/i18n/routing";
 import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
@@ -115,17 +112,7 @@ async function Article({ params }: { params: ArticleParams }) {
   return (
     <>
       <CurrentPagePaths paths={paths} />
-
-      <article className="pb-16 md:pb-20">
-        <ArticleHeader post={post} paths={paths} />
-
-        <Container className="mt-10 md:mt-16">
-          <RichText doc={post.content} />
-          <ArticleClosing />
-        </Container>
-      </article>
-
-      <RelatedPosts post={post} locale={locale} />
+      <ArticleView post={post} locale={locale} paths={paths} />
     </>
   );
 }
