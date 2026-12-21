@@ -168,13 +168,28 @@ export const deleteTranslationSchema = z.object({
   locale: otherLocaleSchema,
 });
 
-// "Publicar": the article, and the status its page showed. The action only
-// publishes it from that status: a page left open must not publish an
-// article that someone has changed in another tab since. Drafts only, for
-// now; scheduled articles come with step 3.19.
+// The statuses an article can be published or scheduled from.
+const unpublishedStatusSchema = z.enum(["draft", "scheduled"]);
+
+// "Publicar" on a draft, "Publicar ahora" on a scheduled article: the
+// article, and the status its page showed. The action only publishes it
+// from that status: a page left open must not publish an article that
+// someone has changed in another tab since.
 export const publishPostSchema = z.object({
   postId: postIdSchema,
-  expectedStatus: z.enum(["draft"]),
+  expectedStatus: unpublishedStatusSchema,
+});
+
+// "Programar" on a draft, "Cambiar fecha" on a scheduled article: as above,
+// and the day, from an <input type="date">. Zod checks it is a real day
+// ("2026-02-30" is not); whether it is late enough is for the action, which
+// knows what day it is.
+export const schedulePostSchema = z.object({
+  postId: postIdSchema,
+  expectedStatus: unpublishedStatusSchema,
+  day: z.iso.date(),
 });
 
 export const unpublishPostSchema = z.object({ postId: postIdSchema });
+
+export const cancelScheduleSchema = z.object({ postId: postIdSchema });

@@ -85,6 +85,22 @@ export function getBlobReadWriteToken(): string {
   return value;
 }
 
+// The password of the cron job that publishes scheduled articles. Vercel
+// Cron sends it in every call, as "Authorization: Bearer <CRON_SECRET>", and
+// the route refuses any request without it: otherwise anyone who found the
+// URL could make it run. At least 32 characters, as BETTER_AUTH_SECRET. Read
+// on use, so a build without it, such as a preview deployment, succeeds.
+export function getCronSecret(): string {
+  const value = readRequired("CRON_SECRET");
+  if (value.length < 32) {
+    throw new Error(
+      "Environment variable CRON_SECRET must be at least 32 characters long. " +
+        "Generate one with: openssl rand -hex 32",
+    );
+  }
+  return value;
+}
+
 // Comma-separated emails that get the admin role when they sign in, e.g.
 // "any@example.com, dev@example.com". Returned trimmed and in lowercase, to
 // compare with the email Google returns.

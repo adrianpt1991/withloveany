@@ -111,7 +111,12 @@ export async function getStudioPosts({
 
 // An article for its page in the studio: its summary, and when it was last
 // published (null unless it is published now).
-export type StudioPostDetail = PostSummary & { publishedAt: Date | null };
+export type StudioPostDetail = PostSummary & {
+  publishedAt: Date | null;
+  // The instant its day begins, in the site's time zone, while it is
+  // scheduled; null otherwise.
+  scheduledAt: Date | null;
+};
 
 // One article, for its page in the studio, whatever its status. null when
 // no post has this id.
@@ -130,6 +135,7 @@ export async function getStudioPost(id: string): Promise<StudioPostDetail | null
       status: posts.status,
       updatedAt: posts.updatedAt,
       publishedAt: posts.publishedAt,
+      scheduledAt: posts.scheduledAt,
     })
     .from(posts)
     .where(eq(posts.id, id));

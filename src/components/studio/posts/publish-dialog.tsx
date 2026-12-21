@@ -3,7 +3,7 @@
 import { CheckIcon, CircleAlertIcon, CircleDashedIcon, LoaderCircleIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useId, useState, useTransition } from "react";
 import { useEditorSave } from "@/components/studio/editor/editor-save-context";
 import { Button } from "@/components/studio/ui/button";
 import {
@@ -16,41 +16,73 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/studio/ui/dialog";
+import { Input } from "@/components/studio/ui/input";
 import { useToastManager } from "@/components/studio/ui/toast";
-import { type PublishPostState, publishPost } from "@/lib/studio/publish-actions";
+import { siteConfig } from "@/config/site";
+import {
+  type PublishPostState,
+  publishPost,
+  type SchedulePostState,
+  schedulePost,
+} from "@/lib/studio/publish-actions";
 import type { ChecklistItem, PublishChecklist } from "@/lib/studio/publish-checklist";
+import { type Day, startOfLocalDay, timeZoneCity } from "@/lib/studio/schedule";
 
 type PublishDialogProps = {
   postId: string;
+  // Which button and dialog:
+  // - "draft": "Publicar…" on a draft, to publish it now or schedule it;
+  // - "publishNow": "Publicar ahora" on a scheduled article;
+  // - "reschedule": "Cambiar fecha" on a scheduled article.
+  variant: "draft" | "publishNow" | "reschedule";
   // Computed by the page, on the server, from the article as saved.
   checklist: PublishChecklist;
   // The season's name, in the studio's language; null for all year.
   seasonName: string | null;
+  // The first day that can be chosen, tomorrow in the site's time zone.
+  // The page computes it on the server: the browser's clock and time zone
+  // may say otherwise.
+  minDay: Day;
+  // For "reschedule": the day the article is scheduled for, to start from.
+  scheduledDay?: Day;
 };
 
-// "Publicar…" on a draft's page: a dialog with the checklist, and the
-// button that publishes, disabled while something is missing. The action
-// checks the list again on the server.
+// Publishing or scheduling an article, from its page: a dialog with the
+// checklist, and the button that publishes or schedules, disabled while
+// something is missing. The actions check the list again on the server.
 //
 // Opening it saves the editor's changes first, then asks the server for the
 // page again: the checklist the page computed may predate Any's last
-// keystrokes, since autosaves do not render the page again.
-export function PublishDialog({ postId, checklist, seasonName }: PublishDialogProps) {
+// keystrokes, since autosaves do not render the page again. "Cambiar fecha"
+// only asks for the page: it changes the day, not the text, and the
+// changes to a scheduled article wait for "Actualizar", as always.
+export function PublishDialog({
+  postId,
+  variant,
+  checklist,
+  seasonName,
+  minDay,
+  scheduledDay,
+}: PublishDialogProps) {
   const t = useTranslations("Studio.posts.publish");
   const router = useRouter();
   const saveEditor = useEditorSave();
+  // Controlled, so the form can close it once it worked: after "Cambiar
+  // fecha", the page renders again with the same dialog.
+  const [open, setOpen] = useState(false);
   const [checking, startChecking] = useTransition();
   const [saveFailed, setSaveFailed] = useState(false);
 
-  function handleOpenChange(open: boolean) {
-    if (!open) {
+  function handleOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen);
+    if (!nextOpen) {
       return;
     }
     setSaveFailed(false);
     // A transition: `checking` stays true while it runs, until the page
     // the refresh asks for is on screen, with its new checklist.
     startChecking(async () => {
-      const saved = await saveEditor();
+      const saved = variant === "reschedule" || (await saveEditor());
       // After an await, updates need their own startTransition to belong
       // to the transition.
       startChecking(() => {
@@ -63,13 +95,15 @@ export function PublishDialog({ postId, checklist, seasonName }: PublishDialogPr
   const blocked = checking || saveFailed || !checklist.canPublish;
 
   return (
-    <Dialog onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>{t("trigger")}</DialogTrigger>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button variant={variant === "reschedule" ? "outline" : "default"} />}>
+        {t(`${variant}.trigger`)}
+      </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogTitle>{t(`${variant}.title`)}</DialogTitle>
+          <DialogDescription>{t(`${variant}.description`)}</DialogDescription>
         </DialogHeader>
 
         {checking ? (
@@ -87,18 +121,25 @@ export function PublishDialog({ postId, checklist, seasonName }: PublishDialogPr
 
         {/* Inside the dialog's content, which only exists while it is open:
             each time it opens, the form starts again, without the last
-            attempt's error. */}
+            attempt's choices or error. */}
         <PublishForm
           postId={postId}
+          variant={variant}
+          minDay={minDay}
+          scheduledDay={scheduledDay}
           blocked={blocked}
           showBlocked={!checking && !saveFailed && !checklist.canPublish}
+          onDone={() => setOpen(false)}
         />
       </DialogContent>
     </Dialog>
   );
 }
 
-function Checklist({ checklist, seasonName }: Omit<PublishDialogProps, "postId">) {
+function Checklist({
+  checklist,
+  seasonName,
+}: Pick<PublishDialogProps, "checklist" | "seasonName">) {
   const t = useTranslations("Studio.posts");
   const format = useFormatter();
 
@@ -165,49 +206,159 @@ function Checklist({ checklist, seasonName }: Omit<PublishDialogProps, "postId">
   );
 }
 
-type PublishFormProps = {
-  postId: string;
+type PublishFormProps = Pick<
+  PublishDialogProps,
+  "postId" | "variant" | "minDay" | "scheduledDay"
+> & {
   // The button stays disabled: something is missing, or not known yet.
   blocked: boolean;
   // Says why: something is missing.
   showBlocked: boolean;
+  // It worked: the dialog closes.
+  onDone: () => void;
 };
 
-function PublishForm({ postId, blocked, showBlocked }: PublishFormProps) {
-  const t = useTranslations("Studio.posts.publish");
+// What either action may answer.
+type PublishFormState = PublishPostState | SchedulePostState;
+
+function PublishForm({
+  postId,
+  variant,
+  minDay,
+  scheduledDay,
+  blocked,
+  showBlocked,
+  onDone,
+}: PublishFormProps) {
+  const t = useTranslations("Studio.posts");
+  const format = useFormatter();
   const { add } = useToastManager();
-  // The action, and a toast when it works. Once published, the page renders
-  // again without this dialog, which belongs to drafts: the toast lives in
-  // the studio's frame, and stays.
+  const id = useId();
+  // Publish now, or on a day: Any chooses on a draft. Tomorrow, to start
+  // with, or the day it is scheduled for.
+  const [mode, setMode] = useState<"now" | "schedule">(
+    variant === "reschedule" ? "schedule" : "now",
+  );
+  const [day, setDay] = useState<Day>(scheduledDay ?? minDay);
+
+  // A day in full, in the site's time zone: "miércoles, 23 de diciembre de
+  // 2026". Its first instant is on that day there, wherever Any is.
+  function fullDate(value: Day): string {
+    return format.dateTime(startOfLocalDay(value, siteConfig.timeZone), {
+      dateStyle: "full",
+      timeZone: siteConfig.timeZone,
+    });
+  }
+
+  // One form, two actions: the wrapper calls the one the form asks for,
+  // and shows a toast when it works. Once published or scheduled, the page
+  // renders again with other buttons: the toast lives in the studio's
+  // frame, and stays.
   const [state, formAction, pending] = useActionState(
-    async (previousState: PublishPostState, formData: FormData) => {
-      const result = await publishPost(previousState, formData);
+    async (_previousState: PublishFormState, formData: FormData): Promise<PublishFormState> => {
+      const toSchedule = formData.get("mode") === "schedule";
+      const result = toSchedule
+        ? await schedulePost(null, formData)
+        : await publishPost(null, formData);
       if (result === null) {
-        add({ title: t("published") });
+        add({
+          title: toSchedule
+            ? t("publish.scheduled", { date: fullDate(String(formData.get("day"))) })
+            : t("publish.published"),
+        });
+        onDone();
       }
       return result;
     },
     null,
   );
 
+  const scheduling = mode === "schedule";
+
+  function submitLabel(): string {
+    if (!scheduling) {
+      return t(pending ? "publish.pending" : "publish.confirm");
+    }
+    if (pending) {
+      return t("publish.pendingSchedule");
+    }
+    return t(variant === "reschedule" ? "publish.reschedule.confirm" : "publish.confirmSchedule");
+  }
+
   return (
     <form action={formAction} className="contents">
       <input type="hidden" name="postId" value={postId} />
-      <input type="hidden" name="expectedStatus" value="draft" />
+      <input
+        type="hidden"
+        name="expectedStatus"
+        value={variant === "draft" ? "draft" : "scheduled"}
+      />
+
+      {variant === "draft" ? (
+        // Native radio buttons: the browser makes them one group, where the
+        // arrow keys move the choice, and sends the checked one's value.
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">{t("publish.when")}</legend>
+          {(["now", "schedule"] as const).map((option) => (
+            <label key={option} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="mode"
+                value={option}
+                checked={mode === option}
+                onChange={() => setMode(option)}
+                className="size-4 shrink-0 accent-primary"
+              />
+              {t(`publish.${option}`)}
+            </label>
+          ))}
+        </fieldset>
+      ) : (
+        <input type="hidden" name="mode" value={mode} />
+      )}
+
+      {scheduling && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-day`} className="text-sm font-medium">
+            {t("publish.day")}
+          </label>
+          {/* The browser's own date picker. min greys out today and the
+              days before, and the browser refuses to send them; the action
+              checks again. */}
+          <Input
+            id={`${id}-day`}
+            type="date"
+            name="day"
+            min={minDay}
+            required
+            value={day}
+            onChange={(event) => setDay(event.target.value)}
+            aria-describedby={`${id}-when`}
+            className="w-auto self-start"
+          />
+          {/* Read out again as the day changes. An empty field, or a day
+              typed before min, gets the rule instead. */}
+          <p id={`${id}-when`} aria-live="polite" className="text-sm text-muted-foreground">
+            {day >= minDay
+              ? t("scheduledFor", { date: fullDate(day), city: timeZoneCity(siteConfig.timeZone) })
+              : t("publish.dayHint")}
+          </p>
+        </div>
+      )}
 
       {state?.error && (
         <p role="alert" className="text-destructive">
-          {t(`errors.${state.error}`)}
+          {t(`publish.errors.${state.error}`)}
         </p>
       )}
-      {showBlocked && <p className="text-muted-foreground">{t("blocked")}</p>}
+      {showBlocked && <p className="text-muted-foreground">{t("publish.blocked")}</p>}
 
       <DialogFooter>
         <DialogClose render={<Button variant="outline" />} disabled={pending}>
-          {t("cancel")}
+          {t("publish.cancel")}
         </DialogClose>
         <Button type="submit" disabled={blocked || pending}>
-          {pending ? t("pending") : t("confirm")}
+          {submitLabel()}
         </Button>
       </DialogFooter>
     </form>

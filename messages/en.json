@@ -418,10 +418,24 @@
         }
       },
       "publishedOn": "Published on {date}",
+      "scheduledFor": "To be published on {date}, in the morning ({city} time)",
       "publish": {
-        "trigger": "Publish…",
-        "title": "Publish the article",
-        "description": "Before publishing it, check that it has everything it needs.",
+        "draft": {
+          "trigger": "Publish…",
+          "title": "Publish the article",
+          "description": "Publish it now or choose the day it goes out. First, check that it has everything it needs."
+        },
+        "publishNow": {
+          "trigger": "Publish now",
+          "title": "Publish now",
+          "description": "It is published at once, without waiting for the scheduled day. First, check that it has everything it needs."
+        },
+        "reschedule": {
+          "trigger": "Change date",
+          "title": "Change the date",
+          "description": "Choose another day to publish it.",
+          "confirm": "Change date"
+        },
         "checking": "Saving and checking…",
         "saveFailed": "The editor's changes could not be saved. Fix the error it shows and open this dialog again.",
         "items": {
@@ -438,16 +452,27 @@
           "translationReady": "{locale, select, es {Spanish version ready: it is published too} other {{locale} version ready: it is published too}}",
           "translationWarning": "{locale, select, es {The Spanish version is not ready: it will not show on the site until it is} other {The {locale} version is not ready: it will not show on the site until it is}}"
         },
-        "blocked": "Complete what is missing to publish.",
+        "when": "When?",
+        "now": "Now",
+        "schedule": "Schedule for a day",
+        "day": "Day",
+        "dayHint": "Choose a day from tomorrow on.",
+        "blocked": "Complete what is missing to publish or schedule it.",
         "cancel": "Cancel",
         "confirm": "Publish",
         "pending": "Publishing…",
+        "confirmSchedule": "Schedule",
+        "pendingSchedule": "Scheduling…",
         "published": "Article published",
+        "scheduled": "Article scheduled for {date}",
         "errors": {
           "notReady": "Something changed and the article is missing something: check the list.",
-          "statusChanged": "This article is no longer a draft: it was changed in another tab or device. The page shows how it is now.",
+          "statusChanged": "This article's status changed in another tab or device. The page shows how it is now.",
           "notFound": "This article no longer exists.",
-          "publishFailed": "The article could not be published. Try again."
+          "publishFailed": "The article could not be published. Try again.",
+          "dayInvalid": "Choose a valid day.",
+          "dayTooSoon": "That day can no longer be chosen: choose one from tomorrow on.",
+          "scheduleFailed": "The article could not be scheduled. Try again."
         }
       },
       "unpublish": {
@@ -461,6 +486,19 @@
         "errors": {
           "notPublished": "This article is no longer published: it was changed in another tab or device. The page shows how it is now.",
           "unpublishFailed": "The article could not be unpublished. Try again."
+        }
+      },
+      "cancelSchedule": {
+        "trigger": "Cancel schedule",
+        "title": "Cancel the schedule?",
+        "description": "“{title}” will not be published on the planned day: it goes back to drafts. You can schedule or publish it again whenever you like.",
+        "cancel": "Back",
+        "confirm": "Cancel schedule",
+        "pending": "Cancelling…",
+        "done": "Schedule cancelled: it is a draft again",
+        "errors": {
+          "notScheduled": "This article is no longer scheduled: it was changed in another tab or device. The page shows how it is now.",
+          "cancelFailed": "The schedule could not be cancelled. Try again."
         }
       },
       "translations": {

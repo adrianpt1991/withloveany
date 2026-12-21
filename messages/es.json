@@ -418,10 +418,24 @@
         }
       },
       "publishedOn": "Publicado el {date}",
+      "scheduledFor": "Se publicará el {date} por la mañana (hora de {city})",
       "publish": {
-        "trigger": "Publicar…",
-        "title": "Publicar el artículo",
-        "description": "Antes de publicarlo, comprueba que tiene todo lo que necesita.",
+        "draft": {
+          "trigger": "Publicar…",
+          "title": "Publicar el artículo",
+          "description": "Publícalo ahora o elige el día en que saldrá. Antes, comprueba que tiene todo lo que necesita."
+        },
+        "publishNow": {
+          "trigger": "Publicar ahora",
+          "title": "Publicar ahora",
+          "description": "Se publica en este momento, sin esperar al día programado. Antes, comprueba que tiene todo lo que necesita."
+        },
+        "reschedule": {
+          "trigger": "Cambiar fecha",
+          "title": "Cambiar la fecha",
+          "description": "Elige otro día para publicarlo.",
+          "confirm": "Cambiar fecha"
+        },
         "checking": "Guardando y comprobando…",
         "saveFailed": "No se han podido guardar los cambios del editor. Corrige el error que indica y vuelve a abrir este diálogo.",
         "items": {
@@ -438,16 +452,27 @@
           "translationReady": "{locale, select, es {Versión en español lista: también se publica} other {Versión en {locale} lista: también se publica}}",
           "translationWarning": "{locale, select, es {La versión en español no está lista: no se mostrará en la web hasta que lo esté} other {La versión en {locale} no está lista: no se mostrará en la web hasta que lo esté}}"
         },
-        "blocked": "Completa lo que falta para poder publicar.",
+        "when": "¿Cuándo?",
+        "now": "Ahora",
+        "schedule": "Programar para un día",
+        "day": "Día",
+        "dayHint": "Elige un día a partir de mañana.",
+        "blocked": "Completa lo que falta para poder publicarlo o programarlo.",
         "cancel": "Cancelar",
         "confirm": "Publicar",
         "pending": "Publicando…",
+        "confirmSchedule": "Programar",
+        "pendingSchedule": "Programando…",
         "published": "Artículo publicado",
+        "scheduled": "Artículo programado para el {date}",
         "errors": {
           "notReady": "Algo ha cambiado y al artículo le falta algo: revisa la lista.",
-          "statusChanged": "Este artículo ya no es un borrador: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "statusChanged": "El estado de este artículo ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
           "notFound": "Este artículo ya no existe.",
-          "publishFailed": "No se ha podido publicar. Inténtalo de nuevo."
+          "publishFailed": "No se ha podido publicar. Inténtalo de nuevo.",
+          "dayInvalid": "Elige un día válido.",
+          "dayTooSoon": "Ese día ya no se puede elegir: elige uno a partir de mañana.",
+          "scheduleFailed": "No se ha podido programar. Inténtalo de nuevo."
         }
       },
       "unpublish": {
@@ -461,6 +486,19 @@
         "errors": {
           "notPublished": "Este artículo ya no está publicado: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
           "unpublishFailed": "No se ha podido despublicar. Inténtalo de nuevo."
+        }
+      },
+      "cancelSchedule": {
+        "trigger": "Cancelar programación",
+        "title": "¿Cancelar la programación?",
+        "description": "«{title}» no se publicará el día previsto: volverá a borradores. Podrás programarlo o publicarlo de nuevo cuando quieras.",
+        "cancel": "Volver",
+        "confirm": "Cancelar programación",
+        "pending": "Cancelando…",
+        "done": "Programación cancelada: vuelve a ser un borrador",
+        "errors": {
+          "notScheduled": "Este artículo ya no está programado: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "cancelFailed": "No se ha podido cancelar la programación. Inténtalo de nuevo."
         }
       },
       "translations": {

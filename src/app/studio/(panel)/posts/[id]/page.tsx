@@ -7,6 +7,7 @@ import { EditorSaveProvider } from "@/components/studio/editor/editor-save-conte
 import { PostEditor } from "@/components/studio/editor/post-editor";
 import { FlashToast } from "@/components/studio/flash-toast";
 import { AddTranslation } from "@/components/studio/posts/add-translation";
+import { CancelScheduleButton } from "@/components/studio/posts/cancel-schedule-button";
 import { DeleteDraftButton } from "@/components/studio/posts/delete-draft-button";
 import { DeleteTranslationButton } from "@/components/studio/posts/delete-translation-button";
 import { PostLocales } from "@/components/studio/posts/post-locales";
@@ -32,13 +33,15 @@ import {
   getStudioPostSettings,
   getStudioPostTranslation,
 } from "@/lib/studio/posts";
+import { earliestScheduleDay, localDay, timeZoneCity } from "@/lib/studio/schedule";
 import { getTaxonomyOptions } from "@/lib/studio/taxonomy";
 import { cn } from "@/lib/utils";
 
 // An article's page in the studio, at /studio/posts/[id]: its status, the
-// actions its status allows ("Eliminar" and "Publicar…" for a draft,
-// "Despublicar" once published), a tab per language with the editor of that
-// translation, and its settings.
+// actions its status allows ("Eliminar" and "Publicar…" for a draft;
+// "Cancelar programación", "Cambiar fecha" and "Publicar ahora" once
+// scheduled; "Despublicar" once published), a tab per language with the
+// editor of that translation, and its settings.
 //
 // The tab lives in the URL: ?lang=es for Spanish, nothing for English
 // (src/lib/studio/post-tabs.ts). params and searchParams only exist once a
@@ -71,11 +74,18 @@ export default async function PostPage({ params, searchParams }: PageProps<"/stu
   }
 
   // Once the post is known: the images of its text (one query for all), and
-  // for a draft, what publishing it needs.
+  // for a draft or a scheduled article, what publishing it needs.
   const [images, checklist] = await Promise.all([
     translation ? getStudioImagesByIds(contentMediaIds(translation.content)) : [],
-    post.status === "draft" ? getPublishChecklist(post.id) : null,
+    post.status === "published" ? null : getPublishChecklist(post.id),
   ]);
+
+  // For the publish dialog: the first day it offers, tomorrow in the site's
+  // time zone. Here, on the server: the browser's clock and time zone may
+  // differ, and its first render must match the server's. With Cache
+  // Components, a page may only read the time once it has read the request,
+  // as it has by now.
+  const minDay = earliestScheduleDay(new Date(), siteConfig.timeZone);
 
   // Every language of the site, for the tabs, with the state of the
   // article's translation in it: null where it has none yet.
@@ -113,6 +123,19 @@ export default async function PostPage({ params, searchParams }: PageProps<"/stu
             <h2 className="sr-only">{title}</h2>
             <div className="flex flex-wrap items-center gap-3">
               <PostStatusBadge status={post.status} />
+              {post.status === "scheduled" && post.scheduledAt && (
+                // "Se publicará el miércoles, 23 de diciembre de 2026 por la
+                // mañana (hora de Madrid)": the cron job's time, in words.
+                <time
+                  dateTime={localDay(post.scheduledAt, siteConfig.timeZone)}
+                  className="text-sm text-muted-foreground"
+                >
+                  {t("scheduledFor", {
+                    date: format.dateTime(post.scheduledAt, { dateStyle: "full" }),
+                    city: timeZoneCity(siteConfig.timeZone),
+                  })}
+                </time>
+              )}
               {post.status === "published" && post.publishedAt && (
                 // In the site's time zone (siteConfig.timeZone, set in
                 // src/i18n/request.ts), wherever the server runs.
@@ -136,12 +159,34 @@ export default async function PostPage({ params, searchParams }: PageProps<"/stu
             post may have changed since this page was rendered. */}
           <div className="flex flex-wrap gap-2">
             {post.status === "draft" && <DeleteDraftButton postId={post.id} title={title} />}
-            {checklist && (
+            {post.status === "draft" && checklist && (
               <PublishDialog
+                variant="draft"
                 postId={post.id}
                 checklist={checklist}
                 seasonName={seasonName ?? null}
+                minDay={minDay}
               />
+            )}
+            {post.status === "scheduled" && post.scheduledAt && checklist && (
+              <>
+                <CancelScheduleButton postId={post.id} title={title} />
+                <PublishDialog
+                  variant="reschedule"
+                  postId={post.id}
+                  checklist={checklist}
+                  seasonName={seasonName ?? null}
+                  minDay={minDay}
+                  scheduledDay={localDay(post.scheduledAt, siteConfig.timeZone)}
+                />
+                <PublishDialog
+                  variant="publishNow"
+                  postId={post.id}
+                  checklist={checklist}
+                  seasonName={seasonName ?? null}
+                  minDay={minDay}
+                />
+              </>
             )}
             {post.status === "published" && <UnpublishButton postId={post.id} title={title} />}
           </div>

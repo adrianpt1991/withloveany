@@ -3,6 +3,7 @@ import {
   getAdminEmails,
   getBetterAuthSecret,
   getBlobReadWriteToken,
+  getCronSecret,
   getDatabaseUrl,
   getGoogleClientId,
   getGoogleClientSecret,
@@ -113,6 +114,31 @@ describe("getBetterAuthSecret", () => {
     const error = errorFrom(() => getBetterAuthSecret());
     expect(error.message).toContain(
       "Environment variable BETTER_AUTH_SECRET must be at least 32 characters long.",
+    );
+    expect(error.message).not.toContain(PASSWORD);
+  });
+});
+
+describe("getCronSecret", () => {
+  it("returns a secret of 32 characters or more", () => {
+    const secret = "f".repeat(64);
+    vi.stubEnv("CRON_SECRET", secret);
+
+    expect(getCronSecret()).toBe(secret);
+  });
+
+  it("asks for the variable when it is missing", () => {
+    vi.stubEnv("CRON_SECRET", undefined);
+
+    expect(() => getCronSecret()).toThrow("Missing environment variable CRON_SECRET.");
+  });
+
+  it("rejects a shorter one, without repeating it", () => {
+    vi.stubEnv("CRON_SECRET", PASSWORD);
+
+    const error = errorFrom(() => getCronSecret());
+    expect(error.message).toContain(
+      "Environment variable CRON_SECRET must be at least 32 characters long.",
     );
     expect(error.message).not.toContain(PASSWORD);
   });

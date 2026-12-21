@@ -3,6 +3,7 @@ import * as z from "zod";
 import { VALIDATION_ERRORS } from "./errors";
 import {
   addTranslationSchema,
+  cancelScheduleSchema,
   deleteDraftSchema,
   deleteTranslationSchema,
   postCoverSchema,
@@ -12,6 +13,7 @@ import {
   postTranslationSchema,
   publishPostSchema,
   readinessErrors,
+  schedulePostSchema,
   SEO_DESCRIPTION_RECOMMENDED_LENGTH,
   SEO_TITLE_RECOMMENDED_LENGTH,
   translationErrors,
@@ -342,8 +344,8 @@ describe("readinessErrors", () => {
 });
 
 describe("publishPostSchema", () => {
-  it("reads a draft to publish", () => {
-    const input = { postId: ID, expectedStatus: "draft" };
+  it.each(["draft", "scheduled"])("reads a %s article to publish", (expectedStatus) => {
+    const input = { postId: ID, expectedStatus };
     expect(publishPostSchema.parse(input)).toEqual(input);
   });
 
@@ -357,6 +359,33 @@ describe("publishPostSchema", () => {
   });
 });
 
+describe("schedulePostSchema", () => {
+  it.each(["draft", "scheduled"])("reads a day for a %s article", (expectedStatus) => {
+    const input = { postId: ID, expectedStatus, day: "2026-12-23" };
+    expect(schedulePostSchema.parse(input)).toEqual(input);
+  });
+
+  it("accepts the 29th of February in a leap year", () => {
+    const input = { postId: ID, expectedStatus: "draft", day: "2028-02-29" };
+    expect(schedulePostSchema.safeParse(input).success).toBe(true);
+  });
+
+  it.each([
+    { problem: "no day", input: { day: null } },
+    { problem: "an empty day", input: { day: "" } },
+    { problem: "a day that does not exist", input: { day: "2026-02-30" } },
+    { problem: "the 29th of February in another year", input: { day: "2026-02-29" } },
+    { problem: "a 13th month", input: { day: "2026-13-01" } },
+    { problem: "another format", input: { day: "23/12/2026" } },
+    { problem: "a time", input: { day: "2026-12-23T07:00:00Z" } },
+    { problem: "a published article", input: { expectedStatus: "published" } },
+    { problem: "a malformed post id", input: { postId: "abc" } },
+  ])("rejects $problem", ({ input }) => {
+    const request = { postId: ID, expectedStatus: "draft", day: "2026-12-23", ...input };
+    expect(schedulePostSchema.safeParse(request).success).toBe(false);
+  });
+});
+
 describe("unpublishPostSchema", () => {
   it("reads the post's id", () => {
     expect(unpublishPostSchema.parse({ postId: ID })).toEqual({ postId: ID });
@@ -364,5 +393,15 @@ describe("unpublishPostSchema", () => {
 
   it("rejects a malformed id", () => {
     expect(unpublishPostSchema.safeParse({ postId: "abc" }).success).toBe(false);
+  });
+});
+
+describe("cancelScheduleSchema", () => {
+  it("reads the post's id", () => {
+    expect(cancelScheduleSchema.parse({ postId: ID })).toEqual({ postId: ID });
+  });
+
+  it("rejects a malformed id", () => {
+    expect(cancelScheduleSchema.safeParse({ postId: "abc" }).success).toBe(false);
   });
 });
