@@ -71,7 +71,7 @@ export async function PostsTable({ posts, now, className }: PostsTableProps) {
               <PostStatusBadge status={post.status} />
             </TableCell>
             <TableCell>
-              <PostLocales locales={post.locales} />
+              <PostLocales languages={post.languages} />
             </TableCell>
             <TableCell>{post.season ?? t("allYear")}</TableCell>
             <TableCell className={cn(post.author === null && "text-muted-foreground")}>

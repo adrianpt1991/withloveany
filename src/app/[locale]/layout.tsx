@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { siteConfig } from "@/config/site";
+import { siteConfig, titleTemplate } from "@/config/site";
 import { routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
 import { fontVariables } from "../fonts";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(getSiteUrl()),
     // Pages that set a title get the template; those that set none, like the
     // home page, get the default.
-    title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+    title: { default: siteConfig.name, template: titleTemplate },
     description: t("description"),
   };
 }

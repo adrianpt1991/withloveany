@@ -9,7 +9,7 @@
 export const FLASH_COOKIE = "studio-flash";
 
 // The notices, as keys of the Studio.flash messages.
-export const FLASHES = ["postDeleted", "imageDeleted"] as const;
+export const FLASHES = ["postDeleted", "imageDeleted", "translationDeleted"] as const;
 
 export type Flash = (typeof FLASHES)[number];
 

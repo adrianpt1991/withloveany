@@ -20,36 +20,39 @@ describe("summarizePost", () => {
 
   it("takes the English title when there is one", () => {
     const summary = summarizePost(post, [
-      { locale: "es", title: "Hortensias secas" },
-      { locale: "en", title: "Dried hydrangeas" },
+      { locale: "es", ready: true, title: "Hortensias secas" },
+      { locale: "en", ready: true, title: "Dried hydrangeas" },
     ]);
     expect(summary.title).toBe("Dried hydrangeas");
   });
 
   it("falls back to another language's title", () => {
-    expect(summarizePost(post, [{ locale: "es", title: "Hortensias secas" }]).title).toBe(
-      "Hortensias secas",
-    );
+    expect(
+      summarizePost(post, [{ locale: "es", ready: true, title: "Hortensias secas" }]).title,
+    ).toBe("Hortensias secas");
   });
 
   it("skips a blank title", () => {
     const summary = summarizePost(post, [
-      { locale: "en", title: "  " },
-      { locale: "es", title: "Hortensias secas" },
+      { locale: "en", ready: false, title: "  " },
+      { locale: "es", ready: true, title: "Hortensias secas" },
     ]);
     expect(summary.title).toBe("Hortensias secas");
   });
 
   it("has no title without translations", () => {
-    expect(summarizePost(post, [])).toMatchObject({ title: null, locales: [] });
+    expect(summarizePost(post, [])).toMatchObject({ title: null, languages: [] });
   });
 
   it("lists the languages in the site's order, whatever their order in the input", () => {
     const summary = summarizePost(post, [
-      { locale: "es", title: "Hortensias secas" },
-      { locale: "en", title: "Dried hydrangeas" },
+      { locale: "es", ready: false, title: "Hortensias secas" },
+      { locale: "en", ready: true, title: "Dried hydrangeas" },
     ]);
-    expect(summary.locales).toEqual(["en", "es"]);
+    expect(summary.languages).toEqual([
+      { locale: "en", ready: true },
+      { locale: "es", ready: false },
+    ]);
   });
 
   it("keeps the post's own fields", () => {

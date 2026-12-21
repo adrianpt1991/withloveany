@@ -2,13 +2,22 @@ import { describe, expect, it } from "vitest";
 import * as z from "zod";
 import { VALIDATION_ERRORS } from "./errors";
 import {
+  addTranslationSchema,
+  cancelScheduleSchema,
   deleteDraftSchema,
+  deleteTranslationSchema,
   postCoverSchema,
   postIdSchema,
   postSettingsSchema,
   type PostSettings,
   postTranslationSchema,
+  publishPostSchema,
+  readinessErrors,
+  schedulePostSchema,
+  SEO_DESCRIPTION_RECOMMENDED_LENGTH,
+  SEO_TITLE_RECOMMENDED_LENGTH,
   translationErrors,
+  unpublishPostSchema,
 } from "./post";
 
 const ID = "9a66c7a1-71b0-4e6c-bcc1-379a33f2b7bf";
@@ -165,11 +174,14 @@ describe("postTranslationSchema", () => {
     status: "published",
     updatedAt: new Date("2026-12-20T10:00:00.123Z"),
     title: "An autumn table",
+    slug: "an-autumn-table",
     excerpt: "Pears, linen and candlelight.",
     content: {
       type: "doc",
       content: [{ type: "paragraph", content: [{ type: "text", text: "Hello" }] }],
     },
+    seoTitle: "An autumn table with pears and linen",
+    seoDescription: "How to set a warm autumn table with pears, linen and candlelight.",
   };
 
   // The errors the editor shows next to each field.
@@ -183,14 +195,65 @@ describe("postTranslationSchema", () => {
     expect(postTranslationSchema.parse(TRANSLATION)).toEqual(TRANSLATION);
   });
 
-  it("drops the spaces around the title and the excerpt", () => {
+  it("drops the spaces around the texts", () => {
     const parsed = postTranslationSchema.parse({
       ...TRANSLATION,
       title: "  An autumn table ",
       excerpt: " Pears. ",
+      seoTitle: " Autumn table ",
+      seoDescription: " Pears and linen. ",
     });
     expect(parsed.title).toBe("An autumn table");
     expect(parsed.excerpt).toBe("Pears.");
+    expect(parsed.seoTitle).toBe("Autumn table");
+    expect(parsed.seoDescription).toBe("Pears and linen.");
+  });
+
+  // The site then uses the title and the excerpt (seoTitle ?? title).
+  it("reads an empty SEO title or description as none", () => {
+    const parsed = postTranslationSchema.parse({
+      ...TRANSLATION,
+      seoTitle: "",
+      seoDescription: "  ",
+    });
+    expect(parsed.seoTitle).toBeNull();
+    expect(parsed.seoDescription).toBeNull();
+  });
+
+  // The recommended lengths only make the editor's counters warn.
+  it("accepts an SEO title or description longer than recommended", () => {
+    const translation = {
+      ...TRANSLATION,
+      seoTitle: "a".repeat(SEO_TITLE_RECOMMENDED_LENGTH + 1),
+      seoDescription: "a".repeat(SEO_DESCRIPTION_RECOMMENDED_LENGTH + 1),
+    };
+    expect(postTranslationSchema.safeParse(translation).success).toBe(true);
+  });
+
+  it("rejects an SEO title or description past the hard limits", () => {
+    expect(
+      errorsOf({ ...TRANSLATION, seoTitle: "a".repeat(151), seoDescription: "a".repeat(301) }),
+    ).toEqual({ seoTitle: "titleTooLong", seoDescription: "excerptTooLong" });
+  });
+
+  // The slug is checked as typed: the editor turns it into a valid one
+  // before saving (slugify), the server does not fix it.
+  it.each([
+    { slug: "Autumn-Table", error: "slugFormat" },
+    { slug: "autumn table", error: "slugFormat" },
+    { slug: "decoración", error: "slugFormat" },
+    { slug: "-autumn-table", error: "slugFormat" },
+    { slug: "ab", error: "slugTooShort" },
+    { slug: "", error: "slugTooShort" },
+    { slug: "a".repeat(81), error: "slugTooLong" },
+    { slug: undefined, error: "slugFormat" },
+  ])("rejects the slug $slug: $error", ({ slug, error }) => {
+    expect(errorsOf({ ...TRANSLATION, slug })).toEqual({ slug: error });
+  });
+
+  it("accepts a draft's provisional slug", () => {
+    const draft = { ...TRANSLATION, status: "draft", slug: "untitled-9a66c7a1" };
+    expect(postTranslationSchema.safeParse(draft).success).toBe(true);
   });
 
   it("accepts a draft without a title, an excerpt or any text", () => {
@@ -200,15 +263,18 @@ describe("postTranslationSchema", () => {
       title: "",
       excerpt: " ",
       content: { type: "doc", content: [] },
+      seoTitle: "",
+      seoDescription: "",
     };
     expect(postTranslationSchema.safeParse(draft).success).toBe(true);
   });
 
-  it.each(["published", "scheduled"])("requires a title and an excerpt when %s", (status) => {
-    expect(errorsOf({ ...TRANSLATION, status, title: " ", excerpt: "" })).toEqual({
-      title: "titleRequired",
-      excerpt: "excerptRequired",
-    });
+  // Whether an article on the site may lose them is up to the Server
+  // Action, with translationReadiness(): a Spanish version can be saved
+  // half written while the article is published.
+  it.each(["published", "scheduled"])("accepts an empty title and excerpt when %s", (status) => {
+    const translation = { ...TRANSLATION, status, title: " ", excerpt: "" };
+    expect(postTranslationSchema.safeParse(translation).success).toBe(true);
   });
 
   it("rejects a title or an excerpt that is too long", () => {
@@ -230,5 +296,112 @@ describe("postTranslationSchema", () => {
     { problem: "a malformed post id", input: { postId: "abc" } },
   ])("rejects $problem", ({ input }) => {
     expect(postTranslationSchema.safeParse({ ...TRANSLATION, ...input }).success).toBe(false);
+  });
+});
+
+describe("addTranslationSchema", () => {
+  it.each(["blank", "copy"])("reads a Spanish version, %s", (source) => {
+    const input = { postId: ID, locale: "es", source };
+    expect(addTranslationSchema.parse(input)).toEqual(input);
+  });
+
+  it.each([
+    { problem: "English, which every article already has", input: { locale: "en" } },
+    { problem: "a locale the site does not have", input: { locale: "fr" } },
+    { problem: "an unknown source", input: { source: "translate" } },
+  ])("rejects $problem", ({ input }) => {
+    const translation = { postId: ID, locale: "es", source: "blank", ...input };
+    expect(addTranslationSchema.safeParse(translation).success).toBe(false);
+  });
+});
+
+describe("deleteTranslationSchema", () => {
+  it("reads the Spanish version", () => {
+    expect(deleteTranslationSchema.parse({ postId: ID, locale: "es" })).toEqual({
+      postId: ID,
+      locale: "es",
+    });
+  });
+
+  it("never deletes the English version", () => {
+    expect(deleteTranslationSchema.safeParse({ postId: ID, locale: "en" }).success).toBe(false);
+  });
+});
+
+describe("readinessErrors", () => {
+  it("says what each field lacks", () => {
+    expect(readinessErrors(["title", "slug", "excerpt", "content"])).toEqual({
+      title: "titleRequired",
+      slug: "slugRequired",
+      excerpt: "excerptRequired",
+      content: "contentRequired",
+    });
+  });
+
+  it("has nothing to say when nothing is missing", () => {
+    expect(readinessErrors([])).toEqual({});
+  });
+});
+
+describe("publishPostSchema", () => {
+  it.each(["draft", "scheduled"])("reads a %s article to publish", (expectedStatus) => {
+    const input = { postId: ID, expectedStatus };
+    expect(publishPostSchema.parse(input)).toEqual(input);
+  });
+
+  it.each([
+    { problem: "a malformed post id", input: { postId: "abc" } },
+    { problem: "a published article", input: { expectedStatus: "published" } },
+    { problem: "no status", input: { expectedStatus: null } },
+  ])("rejects $problem", ({ input }) => {
+    const request = { postId: ID, expectedStatus: "draft", ...input };
+    expect(publishPostSchema.safeParse(request).success).toBe(false);
+  });
+});
+
+describe("schedulePostSchema", () => {
+  it.each(["draft", "scheduled"])("reads a day for a %s article", (expectedStatus) => {
+    const input = { postId: ID, expectedStatus, day: "2026-12-23" };
+    expect(schedulePostSchema.parse(input)).toEqual(input);
+  });
+
+  it("accepts the 29th of February in a leap year", () => {
+    const input = { postId: ID, expectedStatus: "draft", day: "2028-02-29" };
+    expect(schedulePostSchema.safeParse(input).success).toBe(true);
+  });
+
+  it.each([
+    { problem: "no day", input: { day: null } },
+    { problem: "an empty day", input: { day: "" } },
+    { problem: "a day that does not exist", input: { day: "2026-02-30" } },
+    { problem: "the 29th of February in another year", input: { day: "2026-02-29" } },
+    { problem: "a 13th month", input: { day: "2026-13-01" } },
+    { problem: "another format", input: { day: "23/12/2026" } },
+    { problem: "a time", input: { day: "2026-12-23T07:00:00Z" } },
+    { problem: "a published article", input: { expectedStatus: "published" } },
+    { problem: "a malformed post id", input: { postId: "abc" } },
+  ])("rejects $problem", ({ input }) => {
+    const request = { postId: ID, expectedStatus: "draft", day: "2026-12-23", ...input };
+    expect(schedulePostSchema.safeParse(request).success).toBe(false);
+  });
+});
+
+describe("unpublishPostSchema", () => {
+  it("reads the post's id", () => {
+    expect(unpublishPostSchema.parse({ postId: ID })).toEqual({ postId: ID });
+  });
+
+  it("rejects a malformed id", () => {
+    expect(unpublishPostSchema.safeParse({ postId: "abc" }).success).toBe(false);
+  });
+});
+
+describe("cancelScheduleSchema", () => {
+  it("reads the post's id", () => {
+    expect(cancelScheduleSchema.parse({ postId: ID })).toEqual({ postId: ID });
+  });
+
+  it("rejects a malformed id", () => {
+    expect(cancelScheduleSchema.safeParse({ postId: "abc" }).success).toBe(false);
   });
 });

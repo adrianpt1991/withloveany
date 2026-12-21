@@ -17,6 +17,10 @@ export function toStatusCounts(
   return counts;
 }
 
+// One language a post exists in, and whether that translation is ready for
+// the site (translationReadiness, stored in post_translations.ready).
+export type PostLanguage = { locale: Locale; ready: boolean };
+
 // A post with its title and languages: what the dashboard lists, and the
 // base of the list's rows and of the article's page.
 export type PostSummary = {
@@ -25,12 +29,12 @@ export type PostSummary = {
   title: string | null;
   status: PostStatus;
   // The languages the post exists in, in the site's order (en, es).
-  locales: Locale[];
+  languages: PostLanguage[];
   updatedAt: Date;
 };
 
 export type PostRow = Pick<PostSummary, "id" | "status" | "updatedAt">;
-export type TranslationRow = { locale: Locale; title: string };
+export type TranslationRow = PostLanguage & { title: string };
 
 // Joins a post with its translations, given in any order. The title is the
 // default language's (English); if it is missing or blank, the first other
@@ -41,17 +45,17 @@ export type TranslationRow = { locale: Locale; title: string };
 export function summarizePost<T extends PostRow>(
   post: T,
   translations: TranslationRow[],
-): T & Pick<PostSummary, "title" | "locales"> {
-  const locales = routing.locales.filter((locale) =>
-    translations.some((translation) => translation.locale === locale),
+): T & Pick<PostSummary, "title" | "languages"> {
+  // routing.locales starts with the default language, so the title's order
+  // is the site's order too.
+  const ordered = routing.locales.flatMap((locale) =>
+    translations.filter((translation) => translation.locale === locale),
   );
-  const titleOrder = [
-    routing.defaultLocale,
-    ...locales.filter((locale) => locale !== routing.defaultLocale),
-  ];
-  const title = titleOrder
-    .map((locale) => translations.find((translation) => translation.locale === locale))
-    .find((translation) => translation?.title.trim())?.title;
+  const title = ordered.find((translation) => translation.title.trim())?.title;
 
-  return { ...post, title: title ?? null, locales };
+  return {
+    ...post,
+    title: title ?? null,
+    languages: ordered.map(({ locale, ready }) => ({ locale, ready })),
+  };
 }

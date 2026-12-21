@@ -59,7 +59,7 @@ export async function RecentPosts({ posts, now, className }: RecentPostsProps) {
                 </Link>
 
                 <PostStatusBadge status={post.status} />
-                <PostLocales locales={post.locales} />
+                <PostLocales languages={post.languages} />
 
                 {/* Relative ("3 days ago"): it does not depend on the
                     server's time zone, unlike a date with its time. */}

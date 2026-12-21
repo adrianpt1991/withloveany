@@ -16,7 +16,6 @@ import {
   tags,
   users,
 } from "@/db/schema";
-import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import type { RichTextDoc } from "@/lib/content/types";
 import { postIdSchema } from "@/lib/validation/post";
@@ -110,9 +109,18 @@ export async function getStudioPosts({
   return { posts: await withTitles(rows), total, page: currentPage, pageCount };
 }
 
+// An article for its page in the studio: its summary, and when it was last
+// published (null unless it is published now).
+export type StudioPostDetail = PostSummary & {
+  publishedAt: Date | null;
+  // The instant its day begins, in the site's time zone, while it is
+  // scheduled; null otherwise.
+  scheduledAt: Date | null;
+};
+
 // One article, for its page in the studio, whatever its status. null when
 // no post has this id.
-export async function getStudioPost(id: string): Promise<PostSummary | null> {
+export async function getStudioPost(id: string): Promise<StudioPostDetail | null> {
   await requireRole("editor", `/studio/posts/${id}`);
 
   // The id comes from the URL. Postgres rejects text that is not a uuid with
@@ -122,7 +130,13 @@ export async function getStudioPost(id: string): Promise<PostSummary | null> {
   }
 
   const rows = await db
-    .select({ id: posts.id, status: posts.status, updatedAt: posts.updatedAt })
+    .select({
+      id: posts.id,
+      status: posts.status,
+      updatedAt: posts.updatedAt,
+      publishedAt: posts.publishedAt,
+      scheduledAt: posts.scheduledAt,
+    })
     .from(posts)
     .where(eq(posts.id, id));
 
@@ -210,19 +224,25 @@ export async function getStudioPostCover(id: string): Promise<StudioImage | null
 export type StudioPostTranslation = {
   locale: Locale;
   title: string;
+  slug: string;
   excerpt: string;
   content: RichTextDoc;
+  // null when it has none, and the site uses the title and the excerpt.
+  seoTitle: string | null;
+  seoDescription: string | null;
+  // When it first appeared on the site, or null if it never has: from then
+  // on its slug is locked.
+  firstPublishedAt: Date | null;
   // When it was last saved: the editor sends it back with each save
   // (optimistic concurrency, in savePostTranslation).
   updatedAt: Date;
 };
 
-// The translation an article's editor opens: the one in `locale`; without
-// one, the default language's (English), or else the first that exists, in
-// the site's order. null when there is none, or no post has this id.
+// An article's translation in `locale`, for its tab in the editor. null when
+// it has none in that language, or no post has this id.
 export async function getStudioPostTranslation(
   id: string,
-  locale?: Locale,
+  locale: Locale,
 ): Promise<StudioPostTranslation | null> {
   await requireRole("editor", `/studio/posts/${id}`);
 
@@ -231,40 +251,31 @@ export async function getStudioPostTranslation(
     return null;
   }
 
-  // At most one row per language: two today.
-  const rows = await db
+  const [translation] = await db
     .select({
       locale: postTranslations.locale,
       title: postTranslations.title,
+      slug: postTranslations.slug,
       excerpt: postTranslations.excerpt,
       content: postTranslations.content,
+      seoTitle: postTranslations.seoTitle,
+      seoDescription: postTranslations.seoDescription,
+      firstPublishedAt: postTranslations.firstPublishedAt,
       updatedAt: postTranslations.updatedAt,
     })
     .from(postTranslations)
-    .where(
-      and(
-        eq(postTranslations.postId, id),
-        locale ? eq(postTranslations.locale, locale) : undefined,
-      ),
-    );
+    .where(and(eq(postTranslations.postId, id), eq(postTranslations.locale, locale)));
 
-  // routing.locales starts with the default language.
-  const order = locale ? [locale] : routing.locales;
-  for (const candidate of order) {
-    const translation = rows.find((row) => row.locale === candidate);
-    if (translation) {
-      return translation;
-    }
-  }
-  return null;
+  return translation ?? null;
 }
 
-// Adds each post's title and languages, with one query for the translations
-// of all of them, whatever their number. Only for the functions here and in
-// dashboard.ts, which check the role before calling it.
+// Adds each post's title and languages, each with whether it is ready, with
+// one query for the translations of all of them, whatever their number. Only
+// for the functions here and in dashboard.ts, which check the role before
+// calling it.
 export async function withTitles<T extends PostRow>(
   rows: T[],
-): Promise<(T & Pick<PostSummary, "title" | "locales">)[]> {
+): Promise<(T & Pick<PostSummary, "title" | "languages">)[]> {
   if (rows.length === 0) {
     return [];
   }
@@ -274,6 +285,7 @@ export async function withTitles<T extends PostRow>(
       postId: postTranslations.postId,
       locale: postTranslations.locale,
       title: postTranslations.title,
+      ready: postTranslations.ready,
     })
     .from(postTranslations)
     .where(

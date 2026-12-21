@@ -204,6 +204,11 @@
       "scheduled": "Scheduled",
       "published": "Published"
     },
+    "languages": {
+      "en": "English",
+      "es": "Spanish"
+    },
+    "languageStatus": "{language} ({status, select, ready {ready} incomplete {incomplete} other {no version}})",
     "preview": {
       "metaTitle": "Preview",
       "label": "Preview",
@@ -292,6 +297,28 @@
         "excerptPlaceholder": "A sentence or two that introduce the article. They appear under the title, on cards and in search engines.",
         "contentLabel": "Article text",
         "contentPlaceholder": "Start writing…",
+        "seo": {
+          "title": "URL and search engines",
+          "description": "The article's address and how it shows up on Google.",
+          "slugLabel": "Slug",
+          "slugPlaceholder": "made-from-the-title",
+          "slugHint": "The last part of the address. It follows the title until you change it; empty it to go back to the suggestion.",
+          "slugLocked": "This link is already published. Changing it would break the links that already exist on Google, Pinterest and social media.",
+          "slugWillLock": "The article is already published: once this version is ready and you update it, it will appear on the site and its slug will no longer change.",
+          "seoTitleLabel": "SEO title (optional)",
+          "seoTitleHint": "Leave it empty to use the article's title.",
+          "seoDescriptionLabel": "SEO description (optional)",
+          "seoDescriptionHint": "Leave it empty to use the excerpt.",
+          "counter": "{count}/{max}",
+          "counterLabel": "{count} of {max} recommended characters",
+          "tooLong": "Google may cut it.",
+          "preview": {
+            "label": "Google preview",
+            "hint": "Approximate: Google decides where to cut and sometimes rewrites the text.",
+            "untitled": "Untitled",
+            "noDescription": "Write an excerpt or an SEO description."
+          }
+        },
         "unsupported": {
           "title": "This text cannot be edited here",
           "description": "The article has content the editor cannot open without losing part of it. To keep everything, the text is not opened."
@@ -388,6 +415,126 @@
         "errors": {
           "notDraft": "Not deleted: this article is no longer a draft, or no longer exists.",
           "deleteFailed": "The draft could not be deleted. Please try again."
+        }
+      },
+      "publishedOn": "Published on {date}",
+      "scheduledFor": "To be published on {date}, in the morning ({city} time)",
+      "publish": {
+        "draft": {
+          "trigger": "Publish…",
+          "title": "Publish the article",
+          "description": "Publish it now or choose the day it goes out. First, check that it has everything it needs."
+        },
+        "publishNow": {
+          "trigger": "Publish now",
+          "title": "Publish now",
+          "description": "It is published at once, without waiting for the scheduled day. First, check that it has everything it needs."
+        },
+        "reschedule": {
+          "trigger": "Change date",
+          "title": "Change the date",
+          "description": "Choose another day to publish it.",
+          "confirm": "Change date"
+        },
+        "checking": "Saving and checking…",
+        "saveFailed": "The editor's changes could not be saved. Fix the error it shows and open this dialog again.",
+        "items": {
+          "englishReady": "English version ready",
+          "englishMissing": "English version incomplete: it needs {fields}",
+          "coverReady": "Cover with alt text",
+          "coverMissing": "No cover yet: choose one in Settings",
+          "season": "Season: {name}",
+          "allYear": "Season: all year",
+          "categoryReady": "Category chosen",
+          "categoryMissing": "No category yet: choose one in Settings",
+          "roomsReady": "At least one room",
+          "roomsMissing": "No room yet: choose at least one in Settings",
+          "translationReady": "{locale, select, es {Spanish version ready: it is published too} other {{locale} version ready: it is published too}}",
+          "translationWarning": "{locale, select, es {The Spanish version is not ready: it will not show on the site until it is} other {The {locale} version is not ready: it will not show on the site until it is}}"
+        },
+        "when": "When?",
+        "now": "Now",
+        "schedule": "Schedule for a day",
+        "day": "Day",
+        "dayHint": "Choose a day from tomorrow on.",
+        "blocked": "Complete what is missing to publish or schedule it.",
+        "cancel": "Cancel",
+        "confirm": "Publish",
+        "pending": "Publishing…",
+        "confirmSchedule": "Schedule",
+        "pendingSchedule": "Scheduling…",
+        "published": "Article published",
+        "scheduled": "Article scheduled for {date}",
+        "errors": {
+          "notReady": "Something changed and the article is missing something: check the list.",
+          "statusChanged": "This article's status changed in another tab or device. The page shows how it is now.",
+          "notFound": "This article no longer exists.",
+          "publishFailed": "The article could not be published. Try again.",
+          "dayInvalid": "Choose a valid day.",
+          "dayTooSoon": "That day can no longer be chosen: choose one from tomorrow on.",
+          "scheduleFailed": "The article could not be scheduled. Try again."
+        }
+      },
+      "unpublish": {
+        "trigger": "Unpublish",
+        "title": "Unpublish this article?",
+        "description": "“{title}” will no longer be on the site: its address will show “page not found”, and it will leave the home page and the listings. It goes back to drafts and, if you publish it again, it keeps the same address.",
+        "cancel": "Cancel",
+        "confirm": "Unpublish",
+        "pending": "Unpublishing…",
+        "done": "Article unpublished: it is a draft again",
+        "errors": {
+          "notPublished": "This article is no longer published: it was changed in another tab or device. The page shows how it is now.",
+          "unpublishFailed": "The article could not be unpublished. Try again."
+        }
+      },
+      "cancelSchedule": {
+        "trigger": "Cancel schedule",
+        "title": "Cancel the schedule?",
+        "description": "“{title}” will not be published on the planned day: it goes back to drafts. You can schedule or publish it again whenever you like.",
+        "cancel": "Back",
+        "confirm": "Cancel schedule",
+        "pending": "Cancelling…",
+        "done": "Schedule cancelled: it is a draft again",
+        "errors": {
+          "notScheduled": "This article is no longer scheduled: it was changed in another tab or device. The page shows how it is now.",
+          "cancelFailed": "The schedule could not be cancelled. Try again."
+        }
+      },
+      "translations": {
+        "label": "Article languages",
+        "ready": "Ready for the site.",
+        "incomplete": "Incomplete: it needs {fields}. The site will not show it until it is ready.",
+        "fields": {
+          "title": "a title",
+          "slug": "a slug",
+          "excerpt": "an excerpt",
+          "content": "some text"
+        },
+        "stayed": "You are still on this language: its changes were not saved.",
+        "updateFirst": "To switch languages, the published article is updated with your changes first. Update and switch?",
+        "add": {
+          "title": "Add the {locale, select, en {English} es {Spanish} other {{locale}}} version",
+          "description": "Start blank or copy the English to translate over it. The images stay and their captions are copied.",
+          "blank": "Start blank",
+          "copy": "Copy the English",
+          "pending": "Adding…",
+          "errors": {
+            "notFound": "Not added: this article no longer exists.",
+            "addFailed": "The version could not be added. Try again."
+          }
+        },
+        "delete": {
+          "trigger": "Delete version",
+          "title": "Delete the {locale, select, en {English} es {Spanish} other {{locale}}} version?",
+          "description": "Its title, excerpt and text will be deleted. This cannot be undone.",
+          "live": "It is on the site now: its links will stop working.",
+          "cancel": "Cancel",
+          "confirm": "Delete",
+          "pending": "Deleting…",
+          "errors": {
+            "deleteFailed": "The version could not be deleted. Try again."
+          }
         }
       },
       "settings": {
@@ -579,7 +726,8 @@
     },
     "flash": {
       "postDeleted": "Draft deleted",
-      "imageDeleted": "Image deleted"
+      "imageDeleted": "Image deleted",
+      "translationDeleted": "Version deleted"
     },
     "toast": {
       "close": "Dismiss notice"
@@ -591,12 +739,16 @@
       "slugTooShort": "Use at least 3 characters.",
       "slugTooLong": "Use 80 characters at most.",
       "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another.",
+      "slugRequired": "Choose a slug of its own: the English version of a published or scheduled article needs one.",
+      "slugTaken": "Another article already uses this slug in this language. Choose another one.",
+      "slugLocked": "This link is already published and cannot change.",
       "altRequired": "Write the alt text in English.",
       "altTooLong": "Use 200 characters at most.",
-      "titleRequired": "Write a title: a published or scheduled article needs one.",
+      "titleRequired": "Write a title: the English version of a published or scheduled article needs one.",
       "titleTooLong": "Use at most 150 characters.",
-      "excerptRequired": "Write an excerpt: a published or scheduled article needs one.",
+      "excerptRequired": "Write an excerpt: the English version of a published or scheduled article needs one.",
       "excerptTooLong": "Use at most 300 characters.",
+      "contentRequired": "Write the text: the English version of a published or scheduled article needs it.",
       "contentInvalid": "The text has something that cannot be saved. Reload the page and try again.",
       "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it."
     }

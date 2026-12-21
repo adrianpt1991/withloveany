@@ -18,3 +18,10 @@ export function emptyDoc(): RichTextDoc {
 export function provisionalSlug(postId: string): string {
   return `untitled-${postId.slice(0, 8).toLowerCase()}`;
 }
+
+// Whether a slug is one of those placeholders: a translation keeps it until
+// Any gives the article its own, and is not ready for the site until then.
+// The migration drizzle/0007_publishing.sql repeats this pattern.
+export function isProvisionalSlug(slug: string): boolean {
+  return /^untitled-[0-9a-f]{8}$/.test(slug);
+}

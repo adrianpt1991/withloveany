@@ -204,6 +204,11 @@
       "scheduled": "Programado",
       "published": "Publicado"
     },
+    "languages": {
+      "en": "Inglés",
+      "es": "Español"
+    },
+    "languageStatus": "{language} ({status, select, ready {lista} incomplete {incompleta} other {sin versión}})",
     "preview": {
       "metaTitle": "Vista previa",
       "label": "Vista previa",
@@ -292,6 +297,28 @@
         "excerptPlaceholder": "Una o dos frases que presenten el artículo. Aparecen bajo el título, en las tarjetas y en los buscadores.",
         "contentLabel": "Texto del artículo",
         "contentPlaceholder": "Empieza a escribir…",
+        "seo": {
+          "title": "URL y buscadores",
+          "description": "La dirección del artículo y cómo aparece en Google.",
+          "slugLabel": "Slug",
+          "slugPlaceholder": "se-crea-a-partir-del-titulo",
+          "slugHint": "La última parte de la dirección. Se propone a partir del título mientras no lo cambies; si lo vacías, vuelve a la propuesta.",
+          "slugLocked": "Este enlace ya está publicado. Cambiarlo rompería los enlaces que ya existen en Google, Pinterest y las redes.",
+          "slugWillLock": "El artículo ya está publicado: cuando esta versión esté lista y la actualices, aparecerá en la web y su slug ya no podrá cambiar.",
+          "seoTitleLabel": "Título SEO (opcional)",
+          "seoTitleHint": "Si lo dejas vacío, se usa el título del artículo.",
+          "seoDescriptionLabel": "Descripción SEO (opcional)",
+          "seoDescriptionHint": "Si la dejas vacía, se usa el extracto.",
+          "counter": "{count}/{max}",
+          "counterLabel": "{count} de {max} caracteres recomendados",
+          "tooLong": "Google puede cortarlo.",
+          "preview": {
+            "label": "Vista previa en Google",
+            "hint": "Aproximada: Google decide dónde cortar y a veces cambia el texto.",
+            "untitled": "Sin título",
+            "noDescription": "Escribe un extracto o una descripción SEO."
+          }
+        },
         "unsupported": {
           "title": "Este texto no se puede editar aquí",
           "description": "El artículo tiene contenido que el editor no puede abrir sin perder una parte. Para no perder nada, el texto no se abre."
@@ -388,6 +415,126 @@
         "errors": {
           "notDraft": "No se ha eliminado: este artículo ya no es un borrador o ya no existe.",
           "deleteFailed": "No se pudo eliminar el borrador. Inténtalo de nuevo."
+        }
+      },
+      "publishedOn": "Publicado el {date}",
+      "scheduledFor": "Se publicará el {date} por la mañana (hora de {city})",
+      "publish": {
+        "draft": {
+          "trigger": "Publicar…",
+          "title": "Publicar el artículo",
+          "description": "Publícalo ahora o elige el día en que saldrá. Antes, comprueba que tiene todo lo que necesita."
+        },
+        "publishNow": {
+          "trigger": "Publicar ahora",
+          "title": "Publicar ahora",
+          "description": "Se publica en este momento, sin esperar al día programado. Antes, comprueba que tiene todo lo que necesita."
+        },
+        "reschedule": {
+          "trigger": "Cambiar fecha",
+          "title": "Cambiar la fecha",
+          "description": "Elige otro día para publicarlo.",
+          "confirm": "Cambiar fecha"
+        },
+        "checking": "Guardando y comprobando…",
+        "saveFailed": "No se han podido guardar los cambios del editor. Corrige el error que indica y vuelve a abrir este diálogo.",
+        "items": {
+          "englishReady": "Versión en inglés lista",
+          "englishMissing": "Versión en inglés incompleta: falta {fields}",
+          "coverReady": "Portada con texto alternativo",
+          "coverMissing": "Falta la portada: elígela en Ajustes",
+          "season": "Temporada: {name}",
+          "allYear": "Temporada: todo el año",
+          "categoryReady": "Categoría elegida",
+          "categoryMissing": "Falta la categoría: elígela en Ajustes",
+          "roomsReady": "Al menos un espacio",
+          "roomsMissing": "Falta al menos un espacio: elígelo en Ajustes",
+          "translationReady": "{locale, select, es {Versión en español lista: también se publica} other {Versión en {locale} lista: también se publica}}",
+          "translationWarning": "{locale, select, es {La versión en español no está lista: no se mostrará en la web hasta que lo esté} other {La versión en {locale} no está lista: no se mostrará en la web hasta que lo esté}}"
+        },
+        "when": "¿Cuándo?",
+        "now": "Ahora",
+        "schedule": "Programar para un día",
+        "day": "Día",
+        "dayHint": "Elige un día a partir de mañana.",
+        "blocked": "Completa lo que falta para poder publicarlo o programarlo.",
+        "cancel": "Cancelar",
+        "confirm": "Publicar",
+        "pending": "Publicando…",
+        "confirmSchedule": "Programar",
+        "pendingSchedule": "Programando…",
+        "published": "Artículo publicado",
+        "scheduled": "Artículo programado para el {date}",
+        "errors": {
+          "notReady": "Algo ha cambiado y al artículo le falta algo: revisa la lista.",
+          "statusChanged": "El estado de este artículo ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "notFound": "Este artículo ya no existe.",
+          "publishFailed": "No se ha podido publicar. Inténtalo de nuevo.",
+          "dayInvalid": "Elige un día válido.",
+          "dayTooSoon": "Ese día ya no se puede elegir: elige uno a partir de mañana.",
+          "scheduleFailed": "No se ha podido programar. Inténtalo de nuevo."
+        }
+      },
+      "unpublish": {
+        "trigger": "Despublicar",
+        "title": "¿Despublicar este artículo?",
+        "description": "«{title}» dejará de verse en la web: su dirección dará «página no encontrada» y desaparecerá de la portada y de los listados. Volverá a borradores y, si lo publicas de nuevo, tendrá la misma dirección.",
+        "cancel": "Cancelar",
+        "confirm": "Despublicar",
+        "pending": "Despublicando…",
+        "done": "Artículo despublicado: vuelve a ser un borrador",
+        "errors": {
+          "notPublished": "Este artículo ya no está publicado: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "unpublishFailed": "No se ha podido despublicar. Inténtalo de nuevo."
+        }
+      },
+      "cancelSchedule": {
+        "trigger": "Cancelar programación",
+        "title": "¿Cancelar la programación?",
+        "description": "«{title}» no se publicará el día previsto: volverá a borradores. Podrás programarlo o publicarlo de nuevo cuando quieras.",
+        "cancel": "Volver",
+        "confirm": "Cancelar programación",
+        "pending": "Cancelando…",
+        "done": "Programación cancelada: vuelve a ser un borrador",
+        "errors": {
+          "notScheduled": "Este artículo ya no está programado: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "cancelFailed": "No se ha podido cancelar la programación. Inténtalo de nuevo."
+        }
+      },
+      "translations": {
+        "label": "Idiomas del artículo",
+        "ready": "Lista para la web.",
+        "incomplete": "Incompleta: falta {fields}. La web no la mostrará hasta que esté lista.",
+        "fields": {
+          "title": "el título",
+          "slug": "el slug",
+          "excerpt": "el extracto",
+          "content": "el texto"
+        },
+        "stayed": "Sigues en este idioma: sus cambios no se han guardado.",
+        "updateFirst": "Para cambiar de idioma, primero se actualiza el artículo publicado con tus cambios. ¿Actualizar y cambiar?",
+        "add": {
+          "title": "Añadir versión en {locale, select, en {inglés} es {español} other {{locale}}}",
+          "description": "Empieza en blanco o copia el inglés para traducirlo encima. Las imágenes se mantienen y sus pies de foto se copian.",
+          "blank": "Empezar en blanco",
+          "copy": "Copiar el inglés",
+          "pending": "Añadiendo…",
+          "errors": {
+            "notFound": "No se ha añadido: este artículo ya no existe.",
+            "addFailed": "No se pudo añadir la versión. Inténtalo de nuevo."
+          }
+        },
+        "delete": {
+          "trigger": "Eliminar versión",
+          "title": "¿Eliminar la versión en {locale, select, en {inglés} es {español} other {{locale}}}?",
+          "description": "Se eliminarán su título, su extracto y su texto. No se puede deshacer.",
+          "live": "Ahora está en la web: sus enlaces dejarán de funcionar.",
+          "cancel": "Cancelar",
+          "confirm": "Eliminar",
+          "pending": "Eliminando…",
+          "errors": {
+            "deleteFailed": "No se pudo eliminar la versión. Inténtalo de nuevo."
+          }
         }
       },
       "settings": {
@@ -579,7 +726,8 @@
     },
     "flash": {
       "postDeleted": "Borrador eliminado",
-      "imageDeleted": "Imagen eliminada"
+      "imageDeleted": "Imagen eliminada",
+      "translationDeleted": "Versión eliminada"
     },
     "toast": {
       "close": "Cerrar aviso"
@@ -591,12 +739,16 @@
       "slugTooShort": "Usa al menos 3 caracteres.",
       "slugTooLong": "Usa como máximo 80 caracteres.",
       "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos.",
+      "slugRequired": "Elige un slug propio: la versión en inglés de un artículo publicado o programado lo necesita.",
+      "slugTaken": "Otro artículo ya usa este slug en este idioma. Elige otro.",
+      "slugLocked": "Este enlace ya está publicado y no se puede cambiar.",
       "altRequired": "Escribe el texto alternativo en inglés.",
       "altTooLong": "Usa como máximo 200 caracteres.",
-      "titleRequired": "Escribe un título: un artículo publicado o programado lo necesita.",
+      "titleRequired": "Escribe un título: la versión en inglés de un artículo publicado o programado lo necesita.",
       "titleTooLong": "Usa como máximo 150 caracteres.",
-      "excerptRequired": "Escribe un extracto: un artículo publicado o programado lo necesita.",
+      "excerptRequired": "Escribe un extracto: la versión en inglés de un artículo publicado o programado lo necesita.",
       "excerptTooLong": "Usa como máximo 300 caracteres.",
+      "contentRequired": "Escribe el texto: la versión en inglés de un artículo publicado o programado lo necesita.",
       "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo.",
       "imageMissing": "Una imagen del texto ya no está en la biblioteca. Recarga la página para ver cuál y reemplázala o quítala."
     }

@@ -43,7 +43,7 @@ export async function PostsCards({ posts, now, className }: PostsCardsProps) {
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <PostStatusBadge status={post.status} />
-            <PostLocales locales={post.locales} />
+            <PostLocales languages={post.languages} />
           </div>
 
           <p className="text-sm text-muted-foreground">

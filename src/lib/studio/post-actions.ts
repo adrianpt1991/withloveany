@@ -1,25 +1,29 @@
 "use server";
 
 import "server-only";
-import { and, asc, eq, exists, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Locale } from "next-intl";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
-import { media, postRooms, posts, postTags, postTranslations } from "@/db/schema";
+import { isUniqueViolation } from "@/db/errors";
+import { media, POST_SLUG_UNIQUE, postRooms, posts, postTags, postTranslations } from "@/db/schema";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
-import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { readingTime } from "@/lib/content/reading-time";
 import { contentMediaIds } from "@/lib/content/rich-text";
+import { translationReadiness } from "@/lib/content/translation-readiness";
 import type { PostStatus, RichTextDoc } from "@/lib/content/types";
 import {
+  addTranslationSchema,
   deleteDraftSchema,
+  deleteTranslationSchema,
   postCoverSchema,
   postIdSchema,
   postSettingsSchema,
   type PostTranslationErrors,
   postTranslationSchema,
+  readinessErrors,
   translationErrors,
 } from "@/lib/validation/post";
 import { emptyDoc, NEW_POST_TITLE, provisionalSlug } from "./draft";
@@ -33,6 +37,8 @@ import {
   readPostSettingsForm,
   settingsErrors,
 } from "./post-settings";
+import { lockPost } from "./publishing";
+import { revalidatePost } from "./revalidate";
 import { findSettingsTerms, type SettingsTermIds } from "./taxonomy";
 
 // The studio's Server Actions on articles. "use server" makes every function
@@ -188,12 +194,10 @@ export async function savePostSettings(
   }
 
   // A published article changes on the site: its page, and the listings
-  // that show its season, rooms and category. updateTag empties those cache
-  // entries now, so the next visit reads the new settings. Drafts and
-  // scheduled articles are not on the site yet.
+  // that show its season, rooms and category. Drafts and scheduled articles
+  // are not on the site yet.
   if (status === "published") {
-    updateTag(POSTS_TAG);
-    updateTag(postTag(postId.data));
+    revalidatePost(postId.data);
   }
   // The pages the browser keeps for Back and Forward: the list shows each
   // article's season and last edit.
@@ -267,8 +271,7 @@ export async function setPostCover(input: SetPostCoverInput): Promise<SetPostCov
 
   // A published article shows its cover on its page and in the listings.
   if (status === "published") {
-    updateTag(POSTS_TAG);
-    updateTag(postTag(postId));
+    revalidatePost(postId);
   }
   refresh();
 
@@ -283,8 +286,12 @@ export type SavePostTranslationInput = {
   // The translation's updated_at when the editor opened it or last saved it.
   updatedAt: Date;
   title: string;
+  slug: string;
   excerpt: string;
   content: RichTextDoc;
+  // "" for none: the site then uses the title and the excerpt.
+  seoTitle: string;
+  seoDescription: string;
 };
 
 export type SavePostTranslationResult =
@@ -297,14 +304,24 @@ export type SavePostTranslationResult =
   // it. Nothing was written.
   | { error: "conflict" | "saveFailed" };
 
-// Saves the title, excerpt and text of one translation of an article. Called
-// by the editor, when it autosaves a draft or when Any saves on purpose, not
-// from a form: it does not have useActionState's shape.
+// Saves one translation of an article: its title, slug, excerpt, text, and
+// SEO title and description. Called by the editor, when it autosaves a draft
+// or when Any saves on purpose, not from a form: it does not have
+// useActionState's shape.
 //
 // Optimistic concurrency: the editor does not lock the article while it is
 // open. It sends back the updated_at it read, and the write only happens if
 // the translation still has it; otherwise another tab or device saved in
 // between, and this save is turned down instead of overwriting their work.
+//
+// Each save also stores whether the translation is ready for the site
+// (translationReadiness). The English version of an article that is
+// published or scheduled must stay ready; any other may be saved half
+// written, and the site leaves it out until it is ready.
+//
+// The slug must be unique in its language, and cannot change once the
+// translation has been on the site (first_published_at): links to it exist
+// by then, on Google, Pinterest or in a newsletter, and would break.
 export async function savePostTranslation(
   input: SavePostTranslationInput,
 ): Promise<SavePostTranslationResult> {
@@ -314,25 +331,75 @@ export async function savePostTranslation(
   if (!parsed.success) {
     return { error: "invalid", fieldErrors: translationErrors(parsed.error) };
   }
-  const { postId, locale, status, updatedAt, title, excerpt, content } = parsed.data;
+  const { postId, locale, status, updatedAt, title, slug, excerpt, content } = parsed.data;
+  const { seoTitle, seoDescription } = parsed.data;
 
   // The text's images: unlike the cover, they have no foreign key that
   // would turn down an id the library does not have. This is the check.
   const mediaIds = contentMediaIds(content);
 
-  let savedAt: Date | "conflict" | "imageMissing";
+  let outcome: { savedAt: Date } | { fieldErrors: PostTranslationErrors } | "conflict";
   try {
-    savedAt = await db.transaction(async (tx) => {
+    outcome = await db.transaction(async (tx) => {
+      // The article first, locked until this save ends (see lockPost): it
+      // cannot be published or unpublished halfway through. It still has
+      // the status the editor opened it with, or the save is turned down.
+      if ((await lockPost(tx, postId)) !== status) {
+        return "conflict";
+      }
+
       if (mediaIds.length > 0) {
         const found = await tx.$count(media, inArray(media.id, mediaIds));
         if (found < mediaIds.length) {
-          return "imageMissing";
+          // Someone deleted an image from the library after Any put it in
+          // the text.
+          return { fieldErrors: { content: "imageMissing" } };
         }
+      }
+
+      const [current] = await tx
+        .select({
+          slug: postTranslations.slug,
+          firstPublishedAt: postTranslations.firstPublishedAt,
+        })
+        .from(postTranslations)
+        .where(and(eq(postTranslations.postId, postId), eq(postTranslations.locale, locale)));
+      if (!current) {
+        return "conflict";
+      }
+
+      // The editor shows a slug already on the site as read only; this is
+      // the check that counts.
+      if (current.firstPublishedAt !== null && slug !== current.slug) {
+        return { fieldErrors: { slug: "slugLocked" } };
+      }
+
+      // Another article's translation in the same language with this slug.
+      // The unique constraint would turn the write down anyway, but with an
+      // error that says nothing to Any; this says what to do.
+      const taken = await tx.$count(
+        postTranslations,
+        and(
+          eq(postTranslations.locale, locale),
+          eq(postTranslations.slug, slug),
+          ne(postTranslations.postId, postId),
+        ),
+      );
+      if (taken > 0) {
+        return { fieldErrors: { slug: "slugTaken" } };
+      }
+
+      const { ready, missing } = translationReadiness({ title, slug, excerpt, content });
+      // Publishing needs the English version ready, and an article on the
+      // site, or about to be, keeps it that way.
+      if (!ready && status !== "draft" && locale === routing.defaultLocale) {
+        return { fieldErrors: readinessErrors(missing) };
       }
 
       // One statement checks and writes, as in deleteDraft: there is no
       // moment between a check and the write in which another save could
-      // slip in. Drizzle sets updated_at to now ($onUpdate).
+      // slip in. Drizzle sets updated_at to now ($onUpdate). (The status
+      // needs no such check: lockPost holds the article.)
       const [translation] = await tx
         .update(postTranslations)
         .set({
@@ -340,61 +407,223 @@ export async function savePostTranslation(
           // one: it gets the placeholder a new draft starts with, which the
           // editor shows as an empty field.
           title: title || NEW_POST_TITLE,
+          slug,
           excerpt,
           content,
+          seoTitle,
+          seoDescription,
           readingTime: readingTime(content),
+          ready,
+          // Ready while its article is published: it appears on the site
+          // now. coalesce keeps the date it first did, if it had already.
+          // undefined leaves the column as it is.
+          firstPublishedAt:
+            ready && status === "published"
+              ? sql`coalesce(${postTranslations.firstPublishedAt}, now())`
+              : undefined,
         })
         .where(
           and(
             eq(postTranslations.postId, postId),
             eq(postTranslations.locale, locale),
             eq(postTranslations.updatedAt, updatedAt),
-            // The article still has the status the editor opened it with.
-            exists(
-              tx
-                .select({ id: posts.id })
-                .from(posts)
-                .where(and(eq(posts.id, postId), eq(posts.status, status))),
-            ),
           ),
         )
         .returning({ updatedAt: postTranslations.updatedAt });
 
-      // Nothing written: the translation, or the article's status, is no
-      // longer what the editor read.
+      // Nothing written: someone saved the translation since the editor
+      // read it.
       if (!translation) {
         return "conflict";
       }
 
       // The list and the dashboard show the article as just edited.
       await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
-      return translation.updatedAt;
+      return { savedAt: translation.updatedAt };
     });
   } catch (error) {
+    // Another save took the slug between the check above and the write:
+    // the unique constraint turned it down, and nothing was written.
+    if (isUniqueViolation(error, POST_SLUG_UNIQUE)) {
+      return { error: "invalid", fieldErrors: { slug: "slugTaken" } };
+    }
     console.error("Could not save a post's translation:", error);
     return { error: "saveFailed" };
   }
 
-  if (savedAt === "conflict") {
+  if (outcome === "conflict") {
     return { error: "conflict" };
   }
-  // Someone deleted an image from the library after Any put it in the text.
-  if (savedAt === "imageMissing") {
-    return { error: "invalid", fieldErrors: { content: "imageMissing" } };
+  if ("fieldErrors" in outcome) {
+    return { error: "invalid", fieldErrors: outcome.fieldErrors };
   }
 
   // A published article changes on the site: its page, and the listings
-  // that show its title, excerpt and reading time.
+  // that show its title, excerpt and reading time. A translation that has
+  // just become ready also appears in the other languages' hreflang links.
   if (status === "published") {
-    updateTag(POSTS_TAG);
-    updateTag(postTag(postId));
+    revalidatePost(postId);
   }
   // No refresh() for a draft: it would render the editor's page again, with
   // all its queries, after every autosave. The studio's lists are dynamic
-  // and read the database again on each visit. (updateTag does render the
-  // page again, but only when Any updates a published article.)
+  // and read the database again on each visit. (revalidatePost does render
+  // the page again, but only when Any updates a published article.)
 
-  return { updatedAt: savedAt };
+  return { updatedAt: outcome.savedAt };
+}
+
+export type AddPostTranslationState = { error: "notFound" | "addFailed" } | null;
+
+// Adds a translation to an article: empty, or a copy of the English one's
+// title, excerpt and text to translate over. The copy keeps the images,
+// which are the same in every language, and their captions, to translate.
+//
+// The form has one submit button per choice, each with name="source": the
+// form data carries the value of the one pressed.
+//
+// The new translation gets the provisional slug, so it is not ready, and the
+// site does not show it until Any finishes it: nothing to revalidate.
+export async function addPostTranslation(
+  _previousState: AddPostTranslationState,
+  formData: FormData,
+): Promise<AddPostTranslationState> {
+  await requireRole("editor", "/studio/posts");
+
+  const parsed = addTranslationSchema.safeParse({
+    postId: formData.get("postId"),
+    locale: formData.get("locale"),
+    source: formData.get("source"),
+  });
+  if (!parsed.success) {
+    return { error: "notFound" };
+  }
+  const { postId, locale, source } = parsed.data;
+
+  let added: boolean;
+  try {
+    added = await db.transaction(async (tx) => {
+      // The article first, as every change to its translations does (see
+      // lockPost). No such article: nothing to add a translation to.
+      if ((await lockPost(tx, postId)) === null) {
+        return false;
+      }
+
+      let fields = { title: NEW_POST_TITLE, excerpt: "", content: emptyDoc() };
+      if (source === "copy") {
+        const [english] = await tx
+          .select({
+            title: postTranslations.title,
+            excerpt: postTranslations.excerpt,
+            content: postTranslations.content,
+          })
+          .from(postTranslations)
+          .where(
+            and(
+              eq(postTranslations.postId, postId),
+              eq(postTranslations.locale, routing.defaultLocale),
+            ),
+          );
+        // Every article has one; without it, there is nothing to copy.
+        if (!english) {
+          return false;
+        }
+        fields = english;
+      }
+
+      // Unique in its locale, as for a new draft.
+      const slug = provisionalSlug(postId);
+      await tx
+        .insert(postTranslations)
+        .values({
+          postId,
+          locale,
+          ...fields,
+          slug,
+          readingTime: readingTime(fields.content),
+          ready: translationReadiness({ ...fields, slug }).ready,
+        })
+        // Another tab may have added it first: then it is already there,
+        // and the page shows it.
+        .onConflictDoNothing({ target: [postTranslations.postId, postTranslations.locale] });
+
+      // The list and the dashboard show the article as just edited.
+      await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
+      return true;
+    });
+  } catch (error) {
+    // Among others, an article deleted in the meantime: the foreign key
+    // refuses the row.
+    console.error("Could not add a post's translation:", error);
+    return { error: "addFailed" };
+  }
+
+  if (!added) {
+    return { error: "notFound" };
+  }
+
+  // The page, already on this language's tab, renders again with the new
+  // translation in its editor.
+  refresh();
+  return null;
+}
+
+export type DeletePostTranslationState = { error: "deleteFailed" } | null;
+
+// Deletes a translation, after the dialog asked, then goes back to the
+// article's English tab with a notice. Never the English one: the schema
+// refuses it, and so does the WHERE, should the schema ever change.
+export async function deletePostTranslation(
+  _previousState: DeletePostTranslationState,
+  formData: FormData,
+): Promise<DeletePostTranslationState> {
+  await requireRole("editor", "/studio/posts");
+
+  const input = deleteTranslationSchema.safeParse({
+    postId: formData.get("postId"),
+    locale: formData.get("locale"),
+  });
+  if (!input.success) {
+    return { error: "deleteFailed" };
+  }
+  const { postId, locale } = input.data;
+
+  let status: PostStatus | undefined;
+  try {
+    status = await db.transaction(async (tx) => {
+      // The article first, as every change to its translations does (see
+      // lockPost).
+      const postStatus = await lockPost(tx, postId);
+      if (postStatus === null) {
+        return undefined;
+      }
+
+      await tx
+        .delete(postTranslations)
+        .where(
+          and(
+            eq(postTranslations.postId, postId),
+            eq(postTranslations.locale, locale),
+            ne(postTranslations.locale, routing.defaultLocale),
+          ),
+        );
+      await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
+      return postStatus;
+    });
+  } catch (error) {
+    console.error("Could not delete a post's translation:", error);
+    return { error: "deleteFailed" };
+  }
+
+  // The translation may have been on the site: its page, its listings and
+  // the hreflang links of the other languages lose it.
+  if (status === "published") {
+    revalidatePost(postId);
+  }
+
+  await setFlash("translationDeleted");
+  refresh();
+  // replace: the deleted translation's tab leaves the history.
+  redirect(`/studio/posts/${postId}`, RedirectType.replace);
 }
 
 // Writes the settings in one transaction: the post's season and category,

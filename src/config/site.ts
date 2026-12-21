@@ -21,6 +21,9 @@ export const siteConfig: {
   // The language of the /studio panel, whatever language the site is read
   // in. Any works in Spanish.
   studioLocale: Locale;
+  // Where Any lives. Dates are stored in UTC and shown in this time zone, on
+  // the site and in the studio. An IANA name, such as "Europe/Madrid".
+  timeZone: string;
   // The YouTube video in the home page's video block. Update it with each
   // new video: it is the part after "v=" in the video's URL.
   latestVideoId: string;
@@ -32,6 +35,7 @@ export const siteConfig: {
   activeSeasonYear: 2026,
   spanishPublished: false,
   studioLocale: "es",
+  timeZone: "Europe/Madrid",
   latestVideoId: "tBnpcFHDqdI",
   social: {
     youtube: "https://www.youtube.com/@withloveany",
@@ -39,6 +43,11 @@ export const siteConfig: {
     pinterest: "",
   },
 };
+
+// The <title> of every page that sets its own: "%s" is the page's title.
+// Search engines show it as the result's title, so the studio's preview of
+// an article on Google uses it too.
+export const titleTemplate = `%s · ${siteConfig.name}`;
 
 // The platforms with a URL, in display order.
 export const activeSocialPlatforms = SOCIAL_PLATFORMS.filter(

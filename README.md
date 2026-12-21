@@ -6,7 +6,7 @@ Live site: https://withloveany.vercel.app
 
 ## What works today
 
-The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both.
+The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both. Any writes, translates, schedules and publishes articles from `/studio`.
 
 **Pages**
 
@@ -23,14 +23,19 @@ The public site is complete and reads its content from Postgres. Readers can sig
 - **About** (`/about`): Any's story, portrait and social links.
 - **Sign in** (`/sign-in`): "Continue with Google", then back to the page the reader came from. A failed or cancelled sign-in returns here with a message.
 - **Account** (`/account`): the reader's photo, name, email and role, a sign-out button, and their saved stories. Saving does not exist yet, so the list is an empty state.
-- **Studio** (`/studio`): Any's panel, in Spanish, for editors and admins. A sidebar with the sections (Newsletter, Users and Settings for admins only), which becomes a slide-in panel on small screens, and a header with the section's title, a link to the site and the user menu. The dashboard counts the articles by status and lists the five edited most recently, read fresh from the database on every visit; the other sections are not built yet and say so. Visitors without a session are sent to sign in; signed-in readers get the 404 page.
+- **Studio** (`/studio`): Any's panel, in Spanish, for editors and admins. A sidebar with the sections (Newsletter, Users and Settings for admins only), which becomes a slide-in panel on small screens, and a header with the section's title, a link to the site and the user menu. Visitors without a session are sent to sign in; signed-in readers get the 404 page. Every studio page reads the database on each visit, without a cache.
+  - **Dashboard:** the articles counted by status, and the five edited most recently.
+  - **Articles** (`/studio/posts`): every article, with tabs by status, a search by title and pages of 20. The filters live in the URL.
+  - **An article's page** (`/studio/posts/[id]`): a tab per language with its Tiptap editor, its slug and SEO texts with a search preview, and the article's settings (cover, season, rooms, category, tags). A preview opens the article as the site would show it, at `/preview/[id]`, whatever its status. The buttons publish, schedule or unpublish it (see Publishing).
+  - **Images** (`/studio/media`): the image library (see Images).
+  - Taxonomy, Comments, Newsletter, Users and Settings are placeholders that say "Próximamente".
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
 
 **Content and database**
 
 - Articles, seasons, rooms, categories, tags and image alt text live in Postgres on Neon, through Drizzle ORM. What an article shares across languages (cover, season, rooms, date) is stored once; what changes per language (title, slug, excerpt, content, SEO texts) is stored per language.
 - Six sample articles, two of them also in Spanish, are loaded with `pnpm db:seed`, which can run again without duplicating anything.
-- Pages are prerendered from the database and their reads are cached. Every deployment migrates its own database before building.
+- Pages are prerendered from the database and their reads are cached. Publishing, unpublishing or updating an article refreshes the pages that show it at once (see Caching). Every deployment migrates its own database before building.
 
 See Database.
 
@@ -48,7 +53,7 @@ See Authentication.
 - **URLs:** English at the root and Spanish under `/es`.
 - **Interface:** every UI text is translated, and a test checks that both message files have the same keys.
 - **Slugs:** every article and taxonomy term has its own slug in each language, e.g. `/seasons/autumn` and `/es/seasons/otono`, or `/journal/candlelit-corner-for-slow-evenings` and `/es/journal/rincon-a-la-luz-de-las-velas`.
-- **Per-language articles:** an article exists only in the languages it is translated into. `/es/journal` lists the two Spanish articles, and a translated article links to its other version under its header.
+- **Per-language articles:** an article shows only in the languages where its translation is ready (see Publishing). `/es/journal` lists the two Spanish articles, and a translated article links to its other version under its header.
 - **Search engines:** each page declares its canonical URL and `hreflang` links only for the languages it exists in, plus `x-default` for English.
 - **Language switcher:** an EN · ES switcher for the header and the mobile menu is built, but hidden until there is more Spanish content.
 
@@ -77,7 +82,7 @@ The footer already links to Privacy and Terms; those pages come in later steps.
 
 ## What comes next
 
-- `/studio`, a private panel where Any writes and publishes articles with a Tiptap editor.
+- The studio sections that are still placeholders: taxonomy, comments, newsletter, users and settings.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
 The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. The approved design is in [`docs/design/`](docs/design/README.md).
@@ -90,9 +95,12 @@ The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. Th
 - next-intl for translations and localized routes
 - Postgres on Neon, with Drizzle ORM
 - Better Auth for sign-in with Google, pinned to an exact version (see Authentication)
+- Tiptap 3 for the article editor; each translation's text is stored as Tiptap JSON
+- Zod 4, which validates on the server everything the studio sends
+- Vercel Blob for the image files (see Images)
 - ESLint and Prettier
 - Vitest for unit tests
-- Hosted on Vercel
+- Hosted on Vercel, with a daily Vercel Cron job that publishes scheduled articles (see Publishing)
 
 ## Getting started
 
@@ -100,7 +108,7 @@ You need Node.js 24 and pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill in the Neon and Google variables (see Database and Authentication)
+cp .env.example .env.local   # then fill in the variables (see below)
 pnpm db:migrate              # create the tables
 pnpm db:seed                 # load the sample content
 pnpm dev
@@ -108,11 +116,16 @@ pnpm dev
 
 Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 
-`.env.example` explains each variable. They are all required, and `src/lib/env.ts` checks them:
+`.env.example` explains each variable, and `src/lib/env.ts` checks each one when it is read. The build needs these:
 
 - `SITE_URL`: metadata uses it to build absolute URLs, and Better Auth to build the Google callback URL.
-- The Neon variables: the build also reads the database, to prerender the pages.
-- The Better Auth and Google variables: the build loads the auth route.
+- The Neon variables (see Database): the build also reads the database, to prerender the pages.
+- The Better Auth and Google variables, and `ADMIN_EMAILS` (see Authentication): the build loads the auth route.
+
+These two are only read when they are used, so a build without them succeeds:
+
+- `BLOB_READ_WRITE_TOKEN` (see Images): uploading and deleting images in the library.
+- `CRON_SECRET` (see Publishing): the route of the cron job that publishes scheduled articles.
 
 ## Scripts
 
@@ -182,13 +195,31 @@ Vercel runs `pnpm db:migrate && pnpm build` (`vercel.json`), so every deployment
 - The guard needs `ALLOW_NON_DEV_DATABASE=true` in the Vercel environment variables for Production and Preview.
 - Preview branches copy `main`, data included, and are deleted when their deployments expire. The Neon Free plan allows 10 branches per project: delete stale `preview/*` branches in the Neon console if you get close.
 - A new production database starts empty: migrate it and load the sample content once, with `pnpm db:migrate` and `pnpm db:seed` run against `main` as shown above.
-- **Pending, once the image node (step 3.13) is deployed:** `main`, and the preview branches copied from it, still hold the images in the sample articles' text the old way, by file. Run `pnpm db:seed` against each once, as shown above, then redeploy. Until then, those articles show without the images in their text.
 
 ### Caching
 
-The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts` and `src/lib/taxonomy.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`) that `/studio` will invalidate when content changes.
+The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts` and `src/lib/taxonomy.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`):
 
-Until then, each deployment builds the pages again from the database. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
+| Tag         | Entries                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `posts`     | Everything that depends on which articles are published: listings, room counts, static params, slugs not found |
+| `post:<id>` | One article: its page and its slugs, which feed its `hreflang` links                                           |
+| `taxonomy`  | The names, slugs and photos of seasons, rooms, categories and tags                                             |
+
+**One function refreshes an article: `revalidatePost(postId)`** (`src/lib/studio/revalidate.ts`). It expires `posts` and `post:<id>` at once, so the next visit, Any's own included, waits for fresh data instead of seeing the old page. Everything that changes what the site shows of an article calls it:
+
+- publishing, unpublishing, and the cron job that publishes scheduled articles;
+- saving the text, the settings or the cover of a published article, or deleting one of its translations;
+- editing the alt text or the focal point of an image that a published article shows.
+
+Drafts and scheduled articles are not on the site, so changing them refreshes nothing.
+
+It expires the tags in one of two ways, depending on who calls it:
+
+- **From a Server Action:** `updateTag()`. It also renders the current studio page again, in the action's response, and clears the browser's cache of pages, so the list and the dashboard show the change.
+- **From a Route Handler**, such as the cron job: `revalidateTag(tag, { expire: 0 })`. `updateTag()` only works in Server Actions, and `{ expire: 0 }` expires the entries at once too. The default profile, `"max"`, would serve the old page once more: the home page without the new article, and "page not found" at its address.
+
+**The taxonomy cannot be edited in the studio yet.** Its tag is only expired when the focal point of a room's photo changes. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
 
 ## Authentication
 
@@ -307,8 +338,85 @@ The panel edits the alt texts, copies the URL and deletes the image.
   - the images inside an article's text, which are never cropped;
   - the About photo, which is not in the library.
 
-- **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it. Today that is an article's cover, in its settings. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
+- **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it: an article's cover, in its settings, or an image inside its text, in the editor. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
 - **Cost.** Every studio thumbnail is an image transformation on Vercel, which counts toward the Hobby plan's monthly limit. The `sizes` of each grid keep it to one or two widths per image.
+
+## Publishing
+
+An article is a draft, scheduled or published. Only published articles are on the site.
+
+| Status      | On the site                 | Buttons on its page                                        |
+| ----------- | --------------------------- | ---------------------------------------------------------- |
+| `draft`     | No                          | "Eliminar", "Publicar…" (now, or on a day)                 |
+| `scheduled` | No, until its day           | "Cancelar programación", "Cambiar fecha", "Publicar ahora" |
+| `published` | Yes, in its ready languages | "Despublicar"                                              |
+
+- **Drafts save themselves**, two seconds after the last change. Scheduled and published articles save on purpose, with "Guardar cambios" or "Actualizar", and must stay ready.
+- **Unpublishing** turns the article back into a draft: its address shows "page not found" and it leaves the listings. Cancelling a schedule also makes it a draft.
+- **Every action checks the status on the server.** It only changes an article that still has the status its page showed: a page left open in another tab cannot undo someone else's change.
+
+The server logic is in `src/lib/studio/publishing.ts`, and the Server Actions in `src/lib/studio/publish-actions.ts`.
+
+### When a translation is ready
+
+A translation is ready when it has a title, a slug of its own, an excerpt and some text (`src/lib/content/translation-readiness.ts`). The rule is written once: the language tabs use it while Any types, and every save stores its result in `post_translations.ready`. The site only shows the ready translations of published articles.
+
+Publishing or scheduling an article opens a checklist (`src/lib/studio/publish-checklist.ts`):
+
+- the English version is ready;
+- it has a cover, with its English alt text;
+- a category and at least one room are chosen;
+- its season, only to review: "all year" is valid too.
+
+Something missing blocks the button. Another language that is not ready only gets a warning: the article goes out without it, and that translation appears once it is ready.
+
+The server checks the list again inside the same transaction that publishes, with the article's row locked (`SELECT … FOR UPDATE`): the dialog may be out of date, and a request can skip it.
+
+**A slug locks** once its translation has been on the site (`post_translations.first_published_at`): links to it must keep working. Unpublishing keeps it locked.
+
+### Scheduled publishing
+
+Any chooses a day, not a time, from tomorrow on. `posts.scheduled_at` stores the moment that day begins in `siteConfig.timeZone` (`Europe/Madrid`), in UTC. Dates are stored in UTC and shown in that time zone, on the site and in the studio.
+
+A Vercel Cron job (`vercel.json`) calls `GET /api/cron/publish-scheduled` once a day, at `0 5 * * *`. Vercel's schedules are always in UTC: 05:00 UTC is 06:00 in Madrid in winter (UTC+1) and 07:00 in summer (UTC+2). A scheduled day begins at midnight in Madrid, before the job runs, so the article goes out that morning.
+
+The job:
+
+- publishes every scheduled article whose day has begun, including any from a day the job missed;
+- checks each article's list again, and leaves an article that is missing something scheduled, with a warning in the logs;
+- refreshes the site with `revalidatePost` (see Caching);
+- answers with counts, which Vercel keeps in the logs: `{"published":1,"notReady":0,"failed":0}`.
+
+Running it twice does no harm: the second run finds nothing due. Which articles are due is decided by `duePosts()` in `src/lib/studio/schedule.ts`, which has tests for the day changes in the time zone, summer time included.
+
+**Limits:**
+
+- On the Hobby plan, a cron job runs at most once a day.
+- On the Hobby plan, it runs at some minute within the hour it is set to: between 06:00 and 06:59 in Madrid in winter, or between 07:00 and 07:59 in summer.
+- Cron jobs only run on the production deployment, never on previews or locally.
+- A failed run is not retried, and the same run can occasionally arrive twice.
+
+#### `CRON_SECRET`
+
+Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` with every call. The route compares it in constant time and answers 401 to any request without it. Without the secret, anyone who found the URL could make the job run.
+
+- Generate one with `openssl rand -hex 32`. It needs at least 32 characters.
+- On Vercel, set it for Production only, where cron jobs run.
+- Locally, put one in `.env.local` to try the route.
+
+#### Trying it locally
+
+Vercel does not run cron jobs locally: call the route yourself.
+
+```bash
+pnpm dev
+curl -i http://localhost:3000/api/cron/publish-scheduled
+# 401 {"error":"Unauthorized"}
+curl -i -H "Authorization: Bearer <your CRON_SECRET>" http://localhost:3000/api/cron/publish-scheduled
+# 200 {"published":0,"notReady":0,"failed":0}
+```
+
+To have something to publish, schedule a complete draft in the studio, then set its `scheduled_at` to a past date with `pnpm db:studio` and call the route again.
 
 ## Languages
 
@@ -345,11 +453,14 @@ These links use `next/link` with the full path. next-intl's `Link` with a `local
 
 ### Adding a translation
 
-Until `/studio` has language tabs, translations come from the sample data:
+In the studio, an article's page has a tab per language, with the state of its translation: ready, incomplete (and what it lacks), or none yet.
 
-1. In `src/content/sample/posts.ts`, add the language to the article's `translations`, with its own slug. Keep the same blocks in the same order: `src/content/sample/posts.test.ts` checks it, and that no slug repeats within a language.
-2. Run `pnpm test`, then `pnpm db:seed`.
-3. Restart `pnpm dev`, or build again: cached reads keep the old content until then.
+- **On a language without a translation**, "Añadir versión en español" starts it empty, or as a copy of the English text to translate over.
+- **Each translation has its own** title, slug, excerpt, text and SEO texts, and saves on its own.
+- **"Eliminar versión"** deletes a translation, but never the English one: it is created with the article and lasts as long as it.
+- **A translation appears on the site** once it is ready and its article is published (see Publishing).
+
+The sample articles' translations come from `src/content/sample/posts.ts`, and `pnpm db:seed` loads them. `src/content/sample/posts.test.ts` checks that each translation keeps the same blocks in the same order, and that no slug repeats within a language. After seeding, restart `pnpm dev`: cached reads keep the old content until then.
 
 ### The language switcher
 
@@ -361,27 +472,33 @@ The EN · ES switcher in the header and the mobile menu is hidden while `spanish
 
 ## Project structure
 
-| Path                     | Contents                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `src/app/[locale]/`      | Public pages; the `(site)` group adds the header and footer                                  |
-| `src/app/studio/`        | Private panel for editors and admins, with its own root layout and styles                    |
-| `src/components/`        | UI components, grouped by area; `ui/` holds the primitives                                   |
-| `src/components/studio/` | The studio's components; `ui/` holds its shadcn/ui primitives                                |
-| `src/lib/`               | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers                              |
-| `src/lib/auth.ts`        | Better Auth configuration, see Authentication                                                |
-| `src/lib/auth/`          | Roles, permissions and the server helper for the current user                                |
-| `src/app/api/auth/`      | Better Auth endpoints                                                                        |
-| `src/i18n/`              | next-intl routing, navigation helpers and request config                                     |
-| `src/lib/content/`       | Content types (posts, taxonomy, rich text) and pure helpers                                  |
-| `src/content/sample/`    | Sample posts and taxonomy, the source data of `pnpm db:seed`                                 |
-| `src/db/`                | Drizzle schema, database client, write guard and seed script                                 |
-| `drizzle/`               | Migrations generated by drizzle-kit, committed                                               |
-| `src/config/site.ts`     | Site settings: active season, language switcher, studio language, latest video, social links |
-| `messages/`              | UI translations (`en.json`, `es.json`)                                                       |
-| `docs/`                  | Product concept and design references                                                        |
+| Path                     | Contents                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `src/app/[locale]/`      | Public pages; the `(site)` group adds the header and footer                                               |
+| `src/app/studio/`        | Private panel for editors and admins, with its own root layout and styles                                 |
+| `src/components/`        | UI components, grouped by area; `ui/` holds the primitives                                                |
+| `src/components/studio/` | The studio's components; `ui/` holds its shadcn/ui primitives                                             |
+| `src/lib/`               | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers                                           |
+| `src/lib/auth.ts`        | Better Auth configuration, see Authentication                                                             |
+| `src/lib/auth/`          | Roles, permissions and the server helper for the current user                                             |
+| `src/lib/studio/`        | The studio's queries, Server Actions and helpers: articles, publishing, scheduling, images, cache refresh |
+| `src/lib/validation/`    | Zod schemas for everything the studio sends                                                               |
+| `src/lib/media/`         | Image helpers: preparing an upload, upload rules, focal point                                             |
+| `src/app/api/auth/`      | Better Auth endpoints                                                                                     |
+| `src/app/api/studio/`    | The image library's page reads and upload tokens, for the studio                                          |
+| `src/app/api/cron/`      | The cron job that publishes scheduled articles (see Publishing)                                           |
+| `src/i18n/`              | next-intl routing, navigation helpers and request config                                                  |
+| `src/lib/content/`       | Content types (posts, taxonomy, rich text) and pure helpers                                               |
+| `src/content/sample/`    | Sample posts and taxonomy, the source data of `pnpm db:seed`                                              |
+| `src/db/`                | Drizzle schema, database client, write guard and seed script                                              |
+| `drizzle/`               | Migrations generated by drizzle-kit, committed                                                            |
+| `src/config/site.ts`     | Site settings: active season, language switcher, studio language, time zone, latest video, social links   |
+| `messages/`              | UI translations (`en.json`, `es.json`)                                                                    |
+| `docs/`                  | Product concept and design references                                                                     |
+| `vercel.json`            | Vercel's build command, which migrates first, and the cron job                                            |
 
 Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, is done. Phase 2 is under way: the site reads from Postgres, readers can sign in with Google, have a role and an account page, `/studio` is protected, and articles can be translated into Spanish.
+Work in progress. Phase 1, the public site, and phase 2, the database and sign-in, are done. Phase 3, the studio, is under way: Any can write, translate, schedule and publish articles, with the images of her library.

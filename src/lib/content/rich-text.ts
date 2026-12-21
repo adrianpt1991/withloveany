@@ -78,3 +78,15 @@ export function contentMediaIds(doc: RichTextDoc): number[] {
   const ids = doc.content.flatMap((block) => (block.type === "image" ? [block.attrs.mediaId] : []));
   return [...new Set(ids)];
 }
+
+// Whether a document has nothing to read: no blocks, or only paragraphs and
+// headings without text. Tiptap's empty editor holds one empty paragraph, so
+// a text that was written and then deleted is empty too. Any other block (an
+// image, a video, a list, a quote, a rule) counts as content.
+export function isEmptyDoc(doc: RichTextDoc): boolean {
+  return doc.content.every(
+    (block) =>
+      (block.type === "paragraph" || block.type === "heading") &&
+      (block.content ?? []).every((node) => node.text.trim() === ""),
+  );
+}

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -38,7 +39,11 @@ export const posts = pgTable(
     // null means the post belongs to all year.
     seasonId: integer("season_id").references(() => seasons.id, { onDelete: "restrict" }),
     categoryId: integer("category_id").references(() => categories.id, { onDelete: "restrict" }),
+    // The last time it was published: publishing again after unpublishing
+    // moves it.
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    // The first time it was published, which never changes afterwards.
+    firstPublishedAt: timestamp("first_published_at", { withTimezone: true }),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     // Set by Drizzle on every update made through it, not by a database trigger.
@@ -57,6 +62,10 @@ export const posts = pgTable(
       sql`${t.status} <> 'published' or ${t.publishedAt} is not null`,
     ),
     check(
+      "posts_first_published_at_set",
+      sql`${t.status} <> 'published' or ${t.firstPublishedAt} is not null`,
+    ),
+    check(
       "posts_scheduled_at_set",
       sql`${t.status} <> 'scheduled' or ${t.scheduledAt} is not null`,
     ),
@@ -64,6 +73,12 @@ export const posts = pgTable(
     index("posts_status_published_at_idx").on(t.status, t.publishedAt),
   ],
 );
+
+// The constraint that keeps a slug unique within its locale. Named here, with
+// the name Drizzle gave it in drizzle/0001_posts.sql, so the Server Action
+// that saves a slug can recognize the error Postgres raises when two saves
+// race for the same one (isUniqueViolation, src/db/errors.ts).
+export const POST_SLUG_UNIQUE = "post_translations_locale_slug_unique";
 
 // Per-locale fields: one row per post and locale, and a slug is unique within
 // its locale.
@@ -84,6 +99,16 @@ export const postTranslations = pgTable(
     seoDescription: text("seo_description"),
     // Minutes, computed with readingTime() whenever the content is saved.
     readingTime: integer("reading_time").notNull(),
+    // Whether the translation is complete enough for the site, computed with
+    // translationReadiness() whenever it is saved, as readingTime is. The
+    // site only shows the ready translations of published posts: the rule
+    // lives in TypeScript, and the queries only read its result.
+    ready: boolean("ready").notNull().default(false),
+    // When the translation first appeared on the site: its post was
+    // published while it was ready, or it became ready while its post was
+    // published. From then on its slug is in links that must keep working,
+    // so it can no longer change.
+    firstPublishedAt: timestamp("first_published_at", { withTimezone: true }),
     // When the translation was last saved. The editor sends back the one it
     // opened: if the row has another, someone saved in between (optimistic
     // concurrency, in savePostTranslation). Milliseconds (precision 3), as a
@@ -94,7 +119,10 @@ export const postTranslations = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [primaryKey({ columns: [t.postId, t.locale] }), unique().on(t.locale, t.slug)],
+  (t) => [
+    primaryKey({ columns: [t.postId, t.locale] }),
+    unique(POST_SLUG_UNIQUE).on(t.locale, t.slug),
+  ],
 );
 
 // Many-to-many links. `position` keeps the order the editor chose: the first
