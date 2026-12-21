@@ -205,14 +205,19 @@ export async function getStudioPostCover(id: string): Promise<StudioImage | null
   return cover ?? null;
 }
 
-// One translation of an article: the fields its editor edits, and its
-// slug, which tells whether it is ready.
+// One translation of an article: the fields its editor edits.
 export type StudioPostTranslation = {
   locale: Locale;
   title: string;
   slug: string;
   excerpt: string;
   content: RichTextDoc;
+  // null when it has none, and the site uses the title and the excerpt.
+  seoTitle: string | null;
+  seoDescription: string | null;
+  // When it first appeared on the site, or null if it never has: from then
+  // on its slug is locked.
+  firstPublishedAt: Date | null;
   // When it was last saved: the editor sends it back with each save
   // (optimistic concurrency, in savePostTranslation).
   updatedAt: Date;
@@ -238,6 +243,9 @@ export async function getStudioPostTranslation(
       slug: postTranslations.slug,
       excerpt: postTranslations.excerpt,
       content: postTranslations.content,
+      seoTitle: postTranslations.seoTitle,
+      seoDescription: postTranslations.seoDescription,
+      firstPublishedAt: postTranslations.firstPublishedAt,
       updatedAt: postTranslations.updatedAt,
     })
     .from(postTranslations)

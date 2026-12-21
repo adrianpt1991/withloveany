@@ -6,10 +6,15 @@ import { savePostTranslation, type SavePostTranslationResult } from "@/lib/studi
 import type { PostTranslationErrors } from "@/lib/validation/post";
 import { AUTOSAVE_DELAY_MS, saveIndicator } from "./save-state";
 
+// What the editor saves, as on screen: "" for an empty SEO title or
+// description (savePostTranslation stores null).
 export type TranslationValues = {
   title: string;
+  slug: string;
   excerpt: string;
   content: RichTextDoc;
+  seoTitle: string;
+  seoDescription: string;
 };
 
 type Failure = {

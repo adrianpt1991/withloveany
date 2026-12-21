@@ -18,6 +18,7 @@ import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import { contentMediaIds } from "@/lib/content/rich-text";
+import { getSiteUrl } from "@/lib/env";
 import { FLASH_COOKIE, toFlash } from "@/lib/studio/flash";
 import { getStudioImagesByIds } from "@/lib/studio/media";
 import { parsePostTab } from "@/lib/studio/post-tabs";
@@ -125,6 +126,9 @@ export default async function PostPage({ params, searchParams }: PageProps<"/stu
               href: `/preview/${post.id}`,
             })}
             languages={languages}
+            siteUrl={getSiteUrl()}
+            // /journal, or /es/journal: the slug follows it.
+            journalPath={getPathname({ locale: translation.locale, href: "/journal" })}
             tabActions={
               // English is never deleted.
               translation.locale !== routing.defaultLocale && (

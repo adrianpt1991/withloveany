@@ -297,6 +297,28 @@
         "excerptPlaceholder": "A sentence or two that introduce the article. They appear under the title, on cards and in search engines.",
         "contentLabel": "Article text",
         "contentPlaceholder": "Start writing…",
+        "seo": {
+          "title": "URL and search engines",
+          "description": "The article's address and how it shows up on Google.",
+          "slugLabel": "Slug",
+          "slugPlaceholder": "made-from-the-title",
+          "slugHint": "The last part of the address. It follows the title until you change it; empty it to go back to the suggestion.",
+          "slugLocked": "This link is already published. Changing it would break the links that already exist on Google, Pinterest and social media.",
+          "slugWillLock": "The article is already published: once this version is ready and you update it, it will appear on the site and its slug will no longer change.",
+          "seoTitleLabel": "SEO title (optional)",
+          "seoTitleHint": "Leave it empty to use the article's title.",
+          "seoDescriptionLabel": "SEO description (optional)",
+          "seoDescriptionHint": "Leave it empty to use the excerpt.",
+          "counter": "{count}/{max}",
+          "counterLabel": "{count} of {max} recommended characters",
+          "tooLong": "Google may cut it.",
+          "preview": {
+            "label": "Google preview",
+            "hint": "Approximate: Google decides where to cut and sometimes rewrites the text.",
+            "untitled": "Untitled",
+            "noDescription": "Write an excerpt or an SEO description."
+          }
+        },
         "unsupported": {
           "title": "This text cannot be edited here",
           "description": "The article has content the editor cannot open without losing part of it. To keep everything, the text is not opened."
@@ -633,6 +655,9 @@
       "slugTooShort": "Use at least 3 characters.",
       "slugTooLong": "Use 80 characters at most.",
       "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another.",
+      "slugRequired": "Choose a slug of its own: the English version of a published or scheduled article needs one.",
+      "slugTaken": "Another article already uses this slug in this language. Choose another one.",
+      "slugLocked": "This link is already published and cannot change.",
       "altRequired": "Write the alt text in English.",
       "altTooLong": "Use 200 characters at most.",
       "titleRequired": "Write a title: the English version of a published or scheduled article needs one.",

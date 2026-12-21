@@ -74,6 +74,12 @@ export const posts = pgTable(
   ],
 );
 
+// The constraint that keeps a slug unique within its locale. Named here, with
+// the name Drizzle gave it in drizzle/0001_posts.sql, so the Server Action
+// that saves a slug can recognize the error Postgres raises when two saves
+// race for the same one (isUniqueViolation, src/db/errors.ts).
+export const POST_SLUG_UNIQUE = "post_translations_locale_slug_unique";
+
 // Per-locale fields: one row per post and locale, and a slug is unique within
 // its locale.
 export const postTranslations = pgTable(
@@ -113,7 +119,10 @@ export const postTranslations = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [primaryKey({ columns: [t.postId, t.locale] }), unique().on(t.locale, t.slug)],
+  (t) => [
+    primaryKey({ columns: [t.postId, t.locale] }),
+    unique(POST_SLUG_UNIQUE).on(t.locale, t.slug),
+  ],
 );
 
 // Many-to-many links. `position` keeps the order the editor chose: the first

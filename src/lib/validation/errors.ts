@@ -13,6 +13,12 @@ export const VALIDATION_ERRORS = [
   "slugTooShort",
   "slugTooLong",
   "slugFormat",
+  // An article's slug: the provisional one where the English version of a
+  // published or scheduled article needs its own, one that another article
+  // uses in the same language, or a change to one already on the site.
+  "slugRequired",
+  "slugTaken",
+  "slugLocked",
   "altRequired",
   "altTooLong",
   // A translation's fields: too long, or missing from the English version

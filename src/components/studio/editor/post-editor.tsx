@@ -5,16 +5,26 @@ import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "rea
 import { FieldError } from "@/components/studio/field-error";
 import { type TabLanguage, TranslationTabs } from "@/components/studio/posts/translation-tabs";
 import { Button } from "@/components/studio/ui/button";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/studio/ui/card";
 import { Textarea } from "@/components/studio/ui/textarea";
+import { slugify } from "@/lib/content/slugify";
 import { translationReadiness } from "@/lib/content/translation-readiness";
 import type { PostStatus } from "@/lib/content/types";
-import { NEW_POST_TITLE } from "@/lib/studio/draft";
+import { isProvisionalSlug, NEW_POST_TITLE, provisionalSlug } from "@/lib/studio/draft";
 import type { StudioImage } from "@/lib/studio/media-list";
 import type { StudioPostTranslation } from "@/lib/studio/posts";
+import {
+  SEO_DESCRIPTION_RECOMMENDED_LENGTH,
+  SEO_TITLE_RECOMMENDED_LENGTH,
+} from "@/lib/validation/post";
+import { SLUG_MIN_LENGTH } from "@/lib/validation/slug";
 import { canEditContent, editorDocument } from "./extensions";
 import { PreviewButton } from "./preview-button";
 import { RichTextEditor } from "./rich-text-editor";
 import { SaveStatus } from "./save-status";
+import { SearchPreview } from "./search-preview";
+import { SeoField } from "./seo-field";
+import { SlugField } from "./slug-field";
 import { useTranslationSaver } from "./use-translation-saver";
 
 type PostEditorProps = {
@@ -33,11 +43,17 @@ type PostEditorProps = {
   languages: TabLanguage[];
   // Next to the tabs, such as "Eliminar versión".
   tabActions?: ReactNode;
+  // For the slug's field and the Google preview: the site's origin, and
+  // the journal's path in this translation's language (/journal,
+  // /es/journal).
+  siteUrl: string;
+  journalPath: string;
 };
 
 // One translation of an article, under the language tabs: its title, its
-// excerpt and its text, saved by useTranslationSaver. A draft saves itself;
-// a published or scheduled article has a button.
+// excerpt, its text, and its address and texts for search engines, saved
+// by useTranslationSaver. A draft saves itself; a published or scheduled
+// article has a button.
 export function PostEditor({
   postId,
   status,
@@ -46,12 +62,22 @@ export function PostEditor({
   previewHref,
   languages,
   tabActions,
+  siteUrl,
+  journalPath,
 }: PostEditorProps) {
   const t = useTranslations("Studio.posts");
   // A new draft's placeholder title ("Untitled") shows as an empty field,
   // so Any does not have to delete it first.
   const [title, setTitle] = useState(translation.title === NEW_POST_TITLE ? "" : translation.title);
+  const [slug, setSlug] = useState(translation.slug);
+  // Whether Any chose the slug. Until then it follows the title: it is
+  // still the provisional one, or the one the title gives.
+  const [slugEdited, setSlugEdited] = useState(
+    () => !isProvisionalSlug(translation.slug) && translation.slug !== slugify(translation.title),
+  );
   const [excerpt, setExcerpt] = useState(translation.excerpt);
+  const [seoTitle, setSeoTitle] = useState(translation.seoTitle ?? "");
+  const [seoDescription, setSeoDescription] = useState(translation.seoDescription ?? "");
   // The text as the editor reports it, so that opening it is not a change.
   // A document the editor cannot open stays as it was read, and is sent
   // back unchanged with the title and the excerpt.
@@ -63,19 +89,57 @@ export function PostEditor({
       postId,
       locale: translation.locale,
       status,
-      values: { title, excerpt, content },
+      values: { title, slug, excerpt, content, seoTitle, seoDescription },
       updatedAt: translation.updatedAt,
     });
   const excerptRef = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
+  // On the site already: links to this address exist, so its slug stays.
+  // From the props, not from state: when Any updates a published article
+  // and this translation appears on the site, the page renders again with
+  // the date, and the field locks.
+  const locked = translation.firstPublishedAt !== null;
+
   // The same rule as the server's, on what is on screen now.
-  const { ready, missing } = translationReadiness({
-    title,
-    slug: translation.slug,
-    excerpt,
-    content,
-  });
+  const { ready, missing } = translationReadiness({ title, slug, excerpt, content });
+
+  // The slug a title suggests. A title too short for a valid one (none
+  // yet, or "Té") keeps the provisional slug, as a new draft has.
+  function suggestedSlug(text: string): string {
+    const fromTitle = slugify(text);
+    return fromTitle.length >= SLUG_MIN_LENGTH ? fromTitle : provisionalSlug(postId);
+  }
+
+  // Each change of the title also changes the slug, while it follows the
+  // title: in the event handler, as part of the same change, not in an
+  // effect that would run after it.
+  function handleTitleChange(value: string) {
+    // Pasted line breaks become spaces.
+    const nextTitle = value.replace(/\s*\n\s*/g, " ");
+    setTitle(nextTitle);
+    if (!slugEdited && !locked) {
+      setSlug(suggestedSlug(nextTitle));
+    }
+  }
+
+  function handleSlugChange(value: string) {
+    setSlug(value);
+    setSlugEdited(true);
+  }
+
+  // Leaving the slug's field: what Any typed becomes a valid slug
+  // ("Mesa de Otoño" → "mesa-de-otono"), on screen, so what is saved is
+  // what Any sees. Left empty, the slug follows the title again.
+  function handleSlugBlur(value: string) {
+    const typed = slugify(value);
+    if (typed === "") {
+      setSlugEdited(false);
+      setSlug(suggestedSlug(title));
+    } else {
+      setSlug(typed);
+    }
+  }
 
   // Before another language's tab: this one's changes are saved first.
   async function handleBeforeLeave(): Promise<boolean> {
@@ -139,8 +203,7 @@ export function PostEditor({
             scrolling. field-sizing-content makes it as tall as its text. */}
           <textarea
             value={title}
-            // Pasted line breaks become spaces.
-            onChange={(event) => setTitle(event.target.value.replace(/\s*\n\s*/g, " "))}
+            onChange={(event) => handleTitleChange(event.target.value)}
             onKeyDown={handleTitleKeyDown}
             readOnly={conflict}
             rows={1}
@@ -210,6 +273,61 @@ export function PostEditor({
           />
           <FieldError id={`${id}-content-error`} error={fieldErrors.content} />
         </div>
+
+        <Card>
+          <CardHeader>
+            <h3 className="text-base">{t("editor.seo.title")}</h3>
+            <CardDescription>{t("editor.seo.description")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            <SlugField
+              id={`${id}-slug`}
+              value={slug}
+              prefix={`${journalPath}/`}
+              onChange={handleSlugChange}
+              onBlur={handleSlugBlur}
+              locked={locked}
+              willLock={status === "published" && !locked}
+              readOnly={conflict}
+              error={fieldErrors.slug}
+            />
+            <SeoField
+              id={`${id}-seo-title`}
+              label={t("editor.seo.seoTitleLabel")}
+              hint={t("editor.seo.seoTitleHint")}
+              value={seoTitle}
+              onChange={setSeoTitle}
+              placeholder={title}
+              recommendedLength={SEO_TITLE_RECOMMENDED_LENGTH}
+              readOnly={conflict}
+              lang={translation.locale}
+              error={fieldErrors.seoTitle}
+            />
+            <SeoField
+              id={`${id}-seo-description`}
+              label={t("editor.seo.seoDescriptionLabel")}
+              hint={t("editor.seo.seoDescriptionHint")}
+              value={seoDescription}
+              onChange={setSeoDescription}
+              placeholder={excerpt}
+              recommendedLength={SEO_DESCRIPTION_RECOMMENDED_LENGTH}
+              multiline
+              readOnly={conflict}
+              lang={translation.locale}
+              error={fieldErrors.seoDescription}
+            />
+            <SearchPreview
+              siteUrl={siteUrl}
+              journalPath={journalPath}
+              slug={isProvisionalSlug(slug) ? null : slug}
+              // The site's fallbacks: seoTitle ?? title, seoDescription ??
+              // excerpt (journal/[slug]/page.tsx).
+              title={seoTitle.trim() || title.trim()}
+              description={seoDescription.trim() || excerpt.trim()}
+              lang={translation.locale}
+            />
+          </CardContent>
+        </Card>
       </div>
     </TranslationTabs>
   );

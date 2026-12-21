@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { siteConfig } from "@/config/site";
+import { siteConfig, titleTemplate } from "@/config/site";
 import { getSiteUrl } from "@/lib/env";
 import { fontVariables } from "../fonts";
 import "./studio.css";
@@ -15,7 +15,7 @@ import "./studio.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
-  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+  title: { default: siteConfig.name, template: titleTemplate },
   // Private: nothing here for search engines.
   robots: { index: false, follow: false },
 };

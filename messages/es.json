@@ -297,6 +297,28 @@
         "excerptPlaceholder": "Una o dos frases que presenten el artículo. Aparecen bajo el título, en las tarjetas y en los buscadores.",
         "contentLabel": "Texto del artículo",
         "contentPlaceholder": "Empieza a escribir…",
+        "seo": {
+          "title": "URL y buscadores",
+          "description": "La dirección del artículo y cómo aparece en Google.",
+          "slugLabel": "Slug",
+          "slugPlaceholder": "se-crea-a-partir-del-titulo",
+          "slugHint": "La última parte de la dirección. Se propone a partir del título mientras no lo cambies; si lo vacías, vuelve a la propuesta.",
+          "slugLocked": "Este enlace ya está publicado. Cambiarlo rompería los enlaces que ya existen en Google, Pinterest y las redes.",
+          "slugWillLock": "El artículo ya está publicado: cuando esta versión esté lista y la actualices, aparecerá en la web y su slug ya no podrá cambiar.",
+          "seoTitleLabel": "Título SEO (opcional)",
+          "seoTitleHint": "Si lo dejas vacío, se usa el título del artículo.",
+          "seoDescriptionLabel": "Descripción SEO (opcional)",
+          "seoDescriptionHint": "Si la dejas vacía, se usa el extracto.",
+          "counter": "{count}/{max}",
+          "counterLabel": "{count} de {max} caracteres recomendados",
+          "tooLong": "Google puede cortarlo.",
+          "preview": {
+            "label": "Vista previa en Google",
+            "hint": "Aproximada: Google decide dónde cortar y a veces cambia el texto.",
+            "untitled": "Sin título",
+            "noDescription": "Escribe un extracto o una descripción SEO."
+          }
+        },
         "unsupported": {
           "title": "Este texto no se puede editar aquí",
           "description": "El artículo tiene contenido que el editor no puede abrir sin perder una parte. Para no perder nada, el texto no se abre."
@@ -633,6 +655,9 @@
       "slugTooShort": "Usa al menos 3 caracteres.",
       "slugTooLong": "Usa como máximo 80 caracteres.",
       "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos.",
+      "slugRequired": "Elige un slug propio: la versión en inglés de un artículo publicado o programado lo necesita.",
+      "slugTaken": "Otro artículo ya usa este slug en este idioma. Elige otro.",
+      "slugLocked": "Este enlace ya está publicado y no se puede cambiar.",
       "altRequired": "Escribe el texto alternativo en inglés.",
       "altTooLong": "Usa como máximo 200 caracteres.",
       "titleRequired": "Escribe un título: la versión en inglés de un artículo publicado o programado lo necesita.",

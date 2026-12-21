@@ -40,6 +40,11 @@ export const siteConfig: {
   },
 };
 
+// The <title> of every page that sets its own: "%s" is the page's title.
+// Search engines show it as the result's title, so the studio's preview of
+// an article on Google uses it too.
+export const titleTemplate = `%s · ${siteConfig.name}`;
+
 // The platforms with a URL, in display order.
 export const activeSocialPlatforms = SOCIAL_PLATFORMS.filter(
   (platform) => siteConfig.social[platform] !== "",
