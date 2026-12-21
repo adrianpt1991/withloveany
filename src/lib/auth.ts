@@ -19,6 +19,16 @@ import {
 // Read once, when the server starts: a malformed list stops it right away.
 const adminEmails = getAdminEmails();
 
+// Roles (src/lib/auth/roles.ts), with the role and ban fields of the users
+// table. Users are managed from /studio/users, by Server Actions that apply
+// the site's own rules (src/lib/studio/user-actions.ts).
+const adminPlugin = admin({
+  ac,
+  roles: accessRoles,
+  defaultRole: "reader",
+  adminRoles: ["admin"],
+});
+
 // The Better Auth server: sign-in with Google only, with users and sessions
 // in Postgres. src/app/api/auth/[...all]/route.ts serves its endpoints, and
 // server code calls auth.api directly.
@@ -58,11 +68,19 @@ export const auth = betterAuth({
     // anyway: encrypted, a leaked database does not expose them.
     encryptOAuthTokens: true,
   },
-  plugins: [
-    // Roles (src/lib/auth/roles.ts) and the /api/auth/admin/* endpoints to
-    // manage users, which only admins may call (src/lib/auth/access-control.ts).
-    admin({ ac, roles: accessRoles, defaultRole: "reader", adminRoles: ["admin"] }),
-  ],
+  plugins: [adminPlugin],
+  // The admin plugin's HTTP endpoints (/api/auth/admin/set-role,
+  // remove-user, impersonate-user…) answer 404. An admin could call them with
+  // fetch() and skip the rules of /studio/users: not changing their own role,
+  // never leaving the site without an admin, not touching ADMIN_EMAILS.
+  // Nothing on the site uses them. Only the router checks this list: the
+  // server can still call auth.api.
+  disabledPaths: Object.values(adminPlugin.endpoints).map((endpoint) => endpoint.path),
+  // session.cookieCache stays off (Better Auth's default): every request
+  // reads the session and the user's role from the database, so a new role
+  // or closed sessions apply on the user's next request. With the cache on,
+  // a signed cookie would keep the old role for up to its maxAge; see
+  // getCurrentUser() in src/lib/auth/session.ts before turning it on.
   // ADMIN_EMAILS makes the first admins. It only promotes, never demotes: an
   // admin demoted later from /studio keeps the role they are given there, as
   // long as their email is also removed from the list. Only verified emails

@@ -18,7 +18,13 @@ export type CurrentUser = {
 };
 
 // Reads the session cookie and looks the session and its user up in the
-// database. Null when nobody is signed in or the session has expired.
+// database. Null when nobody is signed in, the session has expired, or an
+// admin has closed it (/studio/users).
+//
+// Always from the database, never from Better Auth's cookie cache
+// (disableCookieCache), even if the cache is turned on one day: the role
+// decides what a request may do, and a cached copy could keep a role that an
+// admin has just taken away for minutes.
 //
 // It reads the request, so a page that calls it renders on every request,
 // behind a <Suspense> boundary. React's cache() runs it once per request,
@@ -31,7 +37,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   // where reading the time is an error. io() stops every prerender here: the
   // session is only read for a real request.
   await io();
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableCookieCache: true },
+  });
   if (!session) {
     return null;
   }

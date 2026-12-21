@@ -268,12 +268,6 @@
         "updatedAt": "Last modified"
       },
       "resultCount": "{count, plural, =0 {No articles} one {# article} other {# articles}}",
-      "pagination": {
-        "label": "Pages",
-        "previous": "Previous",
-        "next": "Next",
-        "page": "Page {page} of {pageCount}"
-      },
       "empty": {
         "title": "No articles yet",
         "description": "It will start as a draft: nobody will see it until you publish it.",
@@ -865,6 +859,86 @@
         "saveFailed": "The settings could not be saved. Try again."
       }
     },
+    "users": {
+      "loading": "Loading users…",
+      "intro": "Who has an account on the site and what they can do. Readers comment on and save articles; editors also write and publish in the Studio; admins also manage users, settings and the newsletter.",
+      "resultCount": "{count, plural, =0 {No users} one {# user} other {# users}}",
+      "search": {
+        "label": "Search by name or email",
+        "placeholder": "Search by name or email…",
+        "submit": "Search",
+        "clear": "Clear search"
+      },
+      "filter": {
+        "label": "Filter by role",
+        "all": "All",
+        "reader": "Readers",
+        "editor": "Editors",
+        "admin": "Admins"
+      },
+      "table": {
+        "caption": "Users of the site",
+        "user": "User",
+        "role": "Role",
+        "createdAt": "Joined",
+        "lastSeen": "Last access",
+        "actions": "Sessions",
+        "noData": "No data"
+      },
+      "you": "You",
+      "configured": "Admin by configuration",
+      "notes": {
+        "lastSeen": "Last access: the last time they used an open session, to the day. If they signed out in every browser, there is no data.",
+        "configured": "Admin by configuration: their email is in ADMIN_EMAILS, in the server's configuration. They become admin each time they sign in, so their role is not changed here."
+      },
+      "noResults": {
+        "title": "No users match",
+        "description": "Try another search or another role.",
+        "showAll": "Show all"
+      },
+      "role": {
+        "label": "{name}'s role",
+        "change": "Change",
+        "changeLabel": "Change {name}'s role",
+        "title": "Change {name}'s role?",
+        "description": "From {from} to {to}.",
+        "allows": {
+          "reader": "As a reader, they can read, comment on, react to and save articles. They cannot open the Studio.",
+          "editor": "As an editor, they can also open the Studio: write, edit and publish articles, and manage images, comments and taxonomies.",
+          "admin": "As an admin, they can also manage users and their roles, the site settings and the newsletter."
+        },
+        "immediate": "The change applies on their next action on the site, without signing them out.",
+        "cancel": "Cancel",
+        "confirm": "Change to {role}",
+        "pending": "Changing…",
+        "saved": "{name} is now {role}",
+        "errors": {
+          "ownRole": "You cannot change your own role: ask another admin.",
+          "notAllowed": "You are no longer an admin: another admin has changed your role.",
+          "configuredAdmin": "Their email is in ADMIN_EMAILS: they are admin by configuration, and their role is not changed here.",
+          "lastAdmin": "The site would be left without any admin: another admin has just changed the roles. Check the list.",
+          "notFound": "This user no longer exists.",
+          "invalid": "This role is not valid. Reload the page and try again.",
+          "saveFailed": "The role could not be changed. Try again."
+        }
+      },
+      "sessions": {
+        "trigger": "{count, plural, =0 {No open sessions} one {Sign them out} other {Close their # sessions}}",
+        "triggerLabel": "Close {name}'s sessions",
+        "title": "Close all of {name}'s sessions?",
+        "description": "They will be signed out in every browser and will have to sign in with Google again. Closing their sessions does not take their access away: change their role for that.",
+        "cancel": "Cancel",
+        "confirm": "Close sessions",
+        "pending": "Closing…",
+        "closed": "{name}'s sessions closed",
+        "errors": {
+          "ownSessions": "To close your own session, use Sign out in your menu.",
+          "notFound": "This user no longer exists.",
+          "invalid": "This user is not valid. Reload the page and try again.",
+          "closeFailed": "Their sessions could not be closed. Try again."
+        }
+      }
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
@@ -879,6 +953,12 @@
     },
     "toast": {
       "close": "Dismiss notice"
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pageCount}"
     },
     "validation": {
       "invalidOption": "This option isn't valid or no longer exists. Reload the page and try again.",

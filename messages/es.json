@@ -268,12 +268,6 @@
         "updatedAt": "Última modificación"
       },
       "resultCount": "{count, plural, =0 {Ningún artículo} one {# artículo} other {# artículos}}",
-      "pagination": {
-        "label": "Páginas",
-        "previous": "Anterior",
-        "next": "Siguiente",
-        "page": "Página {page} de {pageCount}"
-      },
       "empty": {
         "title": "Todavía no hay artículos",
         "description": "Empezará como borrador: nadie lo verá hasta que lo publiques.",
@@ -865,6 +859,86 @@
         "saveFailed": "No se pudieron guardar los ajustes. Inténtalo de nuevo."
       }
     },
+    "users": {
+      "loading": "Cargando usuarios…",
+      "intro": "Quién tiene cuenta en la web y qué puede hacer. Los lectores comentan y guardan artículos; los editores, además, escriben y publican en el Studio; los admins, además, gestionan los usuarios, los ajustes y la newsletter.",
+      "resultCount": "{count, plural, =0 {Ningún usuario} one {# usuario} other {# usuarios}}",
+      "search": {
+        "label": "Buscar por nombre o email",
+        "placeholder": "Buscar por nombre o email…",
+        "submit": "Buscar",
+        "clear": "Borrar búsqueda"
+      },
+      "filter": {
+        "label": "Filtrar por rol",
+        "all": "Todos",
+        "reader": "Lectores",
+        "editor": "Editores",
+        "admin": "Admins"
+      },
+      "table": {
+        "caption": "Usuarios de la web",
+        "user": "Usuario",
+        "role": "Rol",
+        "createdAt": "Alta",
+        "lastSeen": "Último acceso",
+        "actions": "Sesiones",
+        "noData": "Sin datos"
+      },
+      "you": "Tú",
+      "configured": "Admin por configuración",
+      "notes": {
+        "lastSeen": "Último acceso: la última vez que usó una sesión abierta, con un día de margen. Si cerró sesión en todos sus navegadores, no hay dato.",
+        "configured": "Admin por configuración: su email está en ADMIN_EMAILS, en la configuración del servidor. Es admin cada vez que entra, así que su rol no se cambia desde aquí."
+      },
+      "noResults": {
+        "title": "Ningún usuario coincide",
+        "description": "Prueba con otra búsqueda o con otro rol.",
+        "showAll": "Ver todos"
+      },
+      "role": {
+        "label": "Rol de {name}",
+        "change": "Cambiar",
+        "changeLabel": "Cambiar el rol de {name}",
+        "title": "¿Cambiar el rol de {name}?",
+        "description": "Pasará de {from} a {to}.",
+        "allows": {
+          "reader": "Como lector, puede leer, comentar, reaccionar y guardar artículos. No entra en el Studio.",
+          "editor": "Como editor, además entra en el Studio: escribe, edita y publica artículos, y gestiona las imágenes, los comentarios y las taxonomías.",
+          "admin": "Como admin, además gestiona los usuarios y sus roles, los ajustes del sitio y la newsletter."
+        },
+        "immediate": "El cambio se aplica en su siguiente acción en la web, sin cerrar su sesión.",
+        "cancel": "Cancelar",
+        "confirm": "Cambiar a {role}",
+        "pending": "Cambiando…",
+        "saved": "{name} ahora es {role}",
+        "errors": {
+          "ownRole": "No puedes cambiar tu propio rol: pídeselo a otro admin.",
+          "notAllowed": "Ya no eres admin: otro admin ha cambiado tu rol.",
+          "configuredAdmin": "Su email está en ADMIN_EMAILS: es admin por configuración y su rol no se cambia desde aquí.",
+          "lastAdmin": "La web se quedaría sin ningún admin: otro admin acaba de cambiar los roles. Revisa la lista.",
+          "notFound": "Este usuario ya no existe.",
+          "invalid": "Este rol no es válido. Recarga la página e inténtalo de nuevo.",
+          "saveFailed": "No se pudo cambiar el rol. Inténtalo de nuevo."
+        }
+      },
+      "sessions": {
+        "trigger": "{count, plural, =0 {Sin sesiones abiertas} one {Cerrar su sesión} other {Cerrar sus # sesiones}}",
+        "triggerLabel": "Cerrar las sesiones de {name}",
+        "title": "¿Cerrar todas las sesiones de {name}?",
+        "description": "Saldrá de la web en todos sus navegadores y tendrá que volver a entrar con Google. Cerrar sus sesiones no le quita el acceso: para eso, cambia su rol.",
+        "cancel": "Cancelar",
+        "confirm": "Cerrar sesiones",
+        "pending": "Cerrando…",
+        "closed": "Sesiones de {name} cerradas",
+        "errors": {
+          "ownSessions": "Para cerrar tu propia sesión, usa Salir en tu menú.",
+          "notFound": "Este usuario ya no existe.",
+          "invalid": "Este usuario no es válido. Recarga la página e inténtalo de nuevo.",
+          "closeFailed": "No se pudieron cerrar sus sesiones. Inténtalo de nuevo."
+        }
+      }
+    },
     "comingSoon": {
       "title": "Próximamente",
       "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
@@ -879,6 +953,12 @@
     },
     "toast": {
       "close": "Cerrar aviso"
+    },
+    "pagination": {
+      "label": "Páginas",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pageCount}"
     },
     "validation": {
       "invalidOption": "Esta opción no es válida o ya no existe. Recarga la página e inténtalo de nuevo.",

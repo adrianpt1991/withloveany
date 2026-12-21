@@ -4,11 +4,11 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { EmptyState } from "@/components/studio/empty-state";
 import { FlashToast } from "@/components/studio/flash-toast";
+import { ListPagination } from "@/components/studio/list-pagination";
 import { NewPostButton } from "@/components/studio/posts/new-post-button";
 import { PostSearch } from "@/components/studio/posts/post-search";
 import { PostStatusFilter } from "@/components/studio/posts/post-status-filter";
 import { PostsCards } from "@/components/studio/posts/posts-cards";
-import { PostsPagination } from "@/components/studio/posts/posts-pagination";
 import { PostsTable } from "@/components/studio/posts/posts-table";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
@@ -103,7 +103,11 @@ export default async function PostsPage({ searchParams }: PageProps<"/studio/pos
         </EmptyState>
       )}
 
-      <PostsPagination status={status} query={query} page={list.page} pageCount={list.pageCount} />
+      <ListPagination
+        page={list.page}
+        pageCount={list.pageCount}
+        hrefForPage={(page) => postListHref({ status, query, page })}
+      />
     </div>
   );
 }
