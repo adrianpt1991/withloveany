@@ -15,3 +15,7 @@ const pool = new Pool({ connectionString: getDatabaseUrl() });
 attachDatabasePool(pool);
 
 export const db = drizzle({ client: pool, schema });
+
+// The `tx` that db.transaction() passes to its callback. It runs queries as
+// `db` does, all on the same connection, inside the transaction.
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];

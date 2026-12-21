@@ -1,7 +1,7 @@
 "use server";
 
 import "server-only";
-import { and, asc, eq, exists, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Locale } from "next-intl";
 import { refresh } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
@@ -37,6 +37,7 @@ import {
   readPostSettingsForm,
   settingsErrors,
 } from "./post-settings";
+import { lockPost } from "./publishing";
 import { revalidatePost } from "./revalidate";
 import { findSettingsTerms, type SettingsTermIds } from "./taxonomy";
 
@@ -340,6 +341,13 @@ export async function savePostTranslation(
   let outcome: { savedAt: Date } | { fieldErrors: PostTranslationErrors } | "conflict";
   try {
     outcome = await db.transaction(async (tx) => {
+      // The article first, locked until this save ends (see lockPost): it
+      // cannot be published or unpublished halfway through. It still has
+      // the status the editor opened it with, or the save is turned down.
+      if ((await lockPost(tx, postId)) !== status) {
+        return "conflict";
+      }
+
       if (mediaIds.length > 0) {
         const found = await tx.$count(media, inArray(media.id, mediaIds));
         if (found < mediaIds.length) {
@@ -390,7 +398,8 @@ export async function savePostTranslation(
 
       // One statement checks and writes, as in deleteDraft: there is no
       // moment between a check and the write in which another save could
-      // slip in. Drizzle sets updated_at to now ($onUpdate).
+      // slip in. Drizzle sets updated_at to now ($onUpdate). (The status
+      // needs no such check: lockPost holds the article.)
       const [translation] = await tx
         .update(postTranslations)
         .set({
@@ -418,19 +427,12 @@ export async function savePostTranslation(
             eq(postTranslations.postId, postId),
             eq(postTranslations.locale, locale),
             eq(postTranslations.updatedAt, updatedAt),
-            // The article still has the status the editor opened it with.
-            exists(
-              tx
-                .select({ id: posts.id })
-                .from(posts)
-                .where(and(eq(posts.id, postId), eq(posts.status, status))),
-            ),
           ),
         )
         .returning({ updatedAt: postTranslations.updatedAt });
 
-      // Nothing written: the translation, or the article's status, is no
-      // longer what the editor read.
+      // Nothing written: someone saved the translation since the editor
+      // read it.
       if (!translation) {
         return "conflict";
       }
@@ -500,6 +502,12 @@ export async function addPostTranslation(
   let added: boolean;
   try {
     added = await db.transaction(async (tx) => {
+      // The article first, as every change to its translations does (see
+      // lockPost). No such article: nothing to add a translation to.
+      if ((await lockPost(tx, postId)) === null) {
+        return false;
+      }
+
       let fields = { title: NEW_POST_TITLE, excerpt: "", content: emptyDoc() };
       if (source === "copy") {
         const [english] = await tx
@@ -515,8 +523,7 @@ export async function addPostTranslation(
               eq(postTranslations.locale, routing.defaultLocale),
             ),
           );
-        // No English translation: no such article, since every article
-        // has one.
+        // Every article has one; without it, there is nothing to copy.
         if (!english) {
           return false;
         }
@@ -583,6 +590,13 @@ export async function deletePostTranslation(
   let status: PostStatus | undefined;
   try {
     status = await db.transaction(async (tx) => {
+      // The article first, as every change to its translations does (see
+      // lockPost).
+      const postStatus = await lockPost(tx, postId);
+      if (postStatus === null) {
+        return undefined;
+      }
+
       await tx
         .delete(postTranslations)
         .where(
@@ -592,12 +606,8 @@ export async function deletePostTranslation(
             ne(postTranslations.locale, routing.defaultLocale),
           ),
         );
-      const [post] = await tx
-        .update(posts)
-        .set({ updatedAt: new Date() })
-        .where(eq(posts.id, postId))
-        .returning({ status: posts.status });
-      return post?.status;
+      await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
+      return postStatus;
     });
   } catch (error) {
     console.error("Could not delete a post's translation:", error);

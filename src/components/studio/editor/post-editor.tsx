@@ -18,6 +18,7 @@ import {
   SEO_TITLE_RECOMMENDED_LENGTH,
 } from "@/lib/validation/post";
 import { SLUG_MIN_LENGTH } from "@/lib/validation/slug";
+import { useProvideEditorSave } from "./editor-save-context";
 import { canEditContent, editorDocument } from "./extensions";
 import { PreviewButton } from "./preview-button";
 import { RichTextEditor } from "./rich-text-editor";
@@ -92,6 +93,8 @@ export function PostEditor({
       values: { title, slug, excerpt, content, seoTitle, seoDescription },
       updatedAt: translation.updatedAt,
     });
+  // The publish dialog saves these changes before it checks the article.
+  useProvideEditorSave(saveNow);
   const excerptRef = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 

@@ -109,9 +109,13 @@ export async function getStudioPosts({
   return { posts: await withTitles(rows), total, page: currentPage, pageCount };
 }
 
+// An article for its page in the studio: its summary, and when it was last
+// published (null unless it is published now).
+export type StudioPostDetail = PostSummary & { publishedAt: Date | null };
+
 // One article, for its page in the studio, whatever its status. null when
 // no post has this id.
-export async function getStudioPost(id: string): Promise<PostSummary | null> {
+export async function getStudioPost(id: string): Promise<StudioPostDetail | null> {
   await requireRole("editor", `/studio/posts/${id}`);
 
   // The id comes from the URL. Postgres rejects text that is not a uuid with
@@ -121,7 +125,12 @@ export async function getStudioPost(id: string): Promise<PostSummary | null> {
   }
 
   const rows = await db
-    .select({ id: posts.id, status: posts.status, updatedAt: posts.updatedAt })
+    .select({
+      id: posts.id,
+      status: posts.status,
+      updatedAt: posts.updatedAt,
+      publishedAt: posts.publishedAt,
+    })
     .from(posts)
     .where(eq(posts.id, id));
 

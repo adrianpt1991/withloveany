@@ -10,10 +10,12 @@ import {
   postSettingsSchema,
   type PostSettings,
   postTranslationSchema,
+  publishPostSchema,
   readinessErrors,
   SEO_DESCRIPTION_RECOMMENDED_LENGTH,
   SEO_TITLE_RECOMMENDED_LENGTH,
   translationErrors,
+  unpublishPostSchema,
 } from "./post";
 
 const ID = "9a66c7a1-71b0-4e6c-bcc1-379a33f2b7bf";
@@ -336,5 +338,31 @@ describe("readinessErrors", () => {
 
   it("has nothing to say when nothing is missing", () => {
     expect(readinessErrors([])).toEqual({});
+  });
+});
+
+describe("publishPostSchema", () => {
+  it("reads a draft to publish", () => {
+    const input = { postId: ID, expectedStatus: "draft" };
+    expect(publishPostSchema.parse(input)).toEqual(input);
+  });
+
+  it.each([
+    { problem: "a malformed post id", input: { postId: "abc" } },
+    { problem: "a published article", input: { expectedStatus: "published" } },
+    { problem: "no status", input: { expectedStatus: null } },
+  ])("rejects $problem", ({ input }) => {
+    const request = { postId: ID, expectedStatus: "draft", ...input };
+    expect(publishPostSchema.safeParse(request).success).toBe(false);
+  });
+});
+
+describe("unpublishPostSchema", () => {
+  it("reads the post's id", () => {
+    expect(unpublishPostSchema.parse({ postId: ID })).toEqual({ postId: ID });
+  });
+
+  it("rejects a malformed id", () => {
+    expect(unpublishPostSchema.safeParse({ postId: "abc" }).success).toBe(false);
   });
 });

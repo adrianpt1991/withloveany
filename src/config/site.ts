@@ -21,6 +21,9 @@ export const siteConfig: {
   // The language of the /studio panel, whatever language the site is read
   // in. Any works in Spanish.
   studioLocale: Locale;
+  // Where Any lives. Dates are stored in UTC and shown in this time zone, on
+  // the site and in the studio. An IANA name, such as "Europe/Madrid".
+  timeZone: string;
   // The YouTube video in the home page's video block. Update it with each
   // new video: it is the part after "v=" in the video's URL.
   latestVideoId: string;
@@ -32,6 +35,7 @@ export const siteConfig: {
   activeSeasonYear: 2026,
   spanishPublished: false,
   studioLocale: "es",
+  timeZone: "Europe/Madrid",
   latestVideoId: "tBnpcFHDqdI",
   social: {
     youtube: "https://www.youtube.com/@withloveany",

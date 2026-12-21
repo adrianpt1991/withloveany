@@ -417,6 +417,52 @@
           "deleteFailed": "The draft could not be deleted. Please try again."
         }
       },
+      "publishedOn": "Published on {date}",
+      "publish": {
+        "trigger": "Publish…",
+        "title": "Publish the article",
+        "description": "Before publishing it, check that it has everything it needs.",
+        "checking": "Saving and checking…",
+        "saveFailed": "The editor's changes could not be saved. Fix the error it shows and open this dialog again.",
+        "items": {
+          "englishReady": "English version ready",
+          "englishMissing": "English version incomplete: it needs {fields}",
+          "coverReady": "Cover with alt text",
+          "coverMissing": "No cover yet: choose one in Settings",
+          "season": "Season: {name}",
+          "allYear": "Season: all year",
+          "categoryReady": "Category chosen",
+          "categoryMissing": "No category yet: choose one in Settings",
+          "roomsReady": "At least one room",
+          "roomsMissing": "No room yet: choose at least one in Settings",
+          "translationReady": "{locale, select, es {Spanish version ready: it is published too} other {{locale} version ready: it is published too}}",
+          "translationWarning": "{locale, select, es {The Spanish version is not ready: it will not show on the site until it is} other {The {locale} version is not ready: it will not show on the site until it is}}"
+        },
+        "blocked": "Complete what is missing to publish.",
+        "cancel": "Cancel",
+        "confirm": "Publish",
+        "pending": "Publishing…",
+        "published": "Article published",
+        "errors": {
+          "notReady": "Something changed and the article is missing something: check the list.",
+          "statusChanged": "This article is no longer a draft: it was changed in another tab or device. The page shows how it is now.",
+          "notFound": "This article no longer exists.",
+          "publishFailed": "The article could not be published. Try again."
+        }
+      },
+      "unpublish": {
+        "trigger": "Unpublish",
+        "title": "Unpublish this article?",
+        "description": "“{title}” will no longer be on the site: its address will show “page not found”, and it will leave the home page and the listings. It goes back to drafts and, if you publish it again, it keeps the same address.",
+        "cancel": "Cancel",
+        "confirm": "Unpublish",
+        "pending": "Unpublishing…",
+        "done": "Article unpublished: it is a draft again",
+        "errors": {
+          "notPublished": "This article is no longer published: it was changed in another tab or device. The page shows how it is now.",
+          "unpublishFailed": "The article could not be unpublished. Try again."
+        }
+      },
       "translations": {
         "label": "Article languages",
         "ready": "Ready for the site.",

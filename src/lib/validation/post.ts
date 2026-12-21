@@ -167,3 +167,14 @@ export const deleteTranslationSchema = z.object({
   postId: postIdSchema,
   locale: otherLocaleSchema,
 });
+
+// "Publicar": the article, and the status its page showed. The action only
+// publishes it from that status: a page left open must not publish an
+// article that someone has changed in another tab since. Drafts only, for
+// now; scheduled articles come with step 3.19.
+export const publishPostSchema = z.object({
+  postId: postIdSchema,
+  expectedStatus: z.enum(["draft"]),
+});
+
+export const unpublishPostSchema = z.object({ postId: postIdSchema });

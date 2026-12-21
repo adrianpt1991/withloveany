@@ -417,6 +417,52 @@
           "deleteFailed": "No se pudo eliminar el borrador. Inténtalo de nuevo."
         }
       },
+      "publishedOn": "Publicado el {date}",
+      "publish": {
+        "trigger": "Publicar…",
+        "title": "Publicar el artículo",
+        "description": "Antes de publicarlo, comprueba que tiene todo lo que necesita.",
+        "checking": "Guardando y comprobando…",
+        "saveFailed": "No se han podido guardar los cambios del editor. Corrige el error que indica y vuelve a abrir este diálogo.",
+        "items": {
+          "englishReady": "Versión en inglés lista",
+          "englishMissing": "Versión en inglés incompleta: falta {fields}",
+          "coverReady": "Portada con texto alternativo",
+          "coverMissing": "Falta la portada: elígela en Ajustes",
+          "season": "Temporada: {name}",
+          "allYear": "Temporada: todo el año",
+          "categoryReady": "Categoría elegida",
+          "categoryMissing": "Falta la categoría: elígela en Ajustes",
+          "roomsReady": "Al menos un espacio",
+          "roomsMissing": "Falta al menos un espacio: elígelo en Ajustes",
+          "translationReady": "{locale, select, es {Versión en español lista: también se publica} other {Versión en {locale} lista: también se publica}}",
+          "translationWarning": "{locale, select, es {La versión en español no está lista: no se mostrará en la web hasta que lo esté} other {La versión en {locale} no está lista: no se mostrará en la web hasta que lo esté}}"
+        },
+        "blocked": "Completa lo que falta para poder publicar.",
+        "cancel": "Cancelar",
+        "confirm": "Publicar",
+        "pending": "Publicando…",
+        "published": "Artículo publicado",
+        "errors": {
+          "notReady": "Algo ha cambiado y al artículo le falta algo: revisa la lista.",
+          "statusChanged": "Este artículo ya no es un borrador: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "notFound": "Este artículo ya no existe.",
+          "publishFailed": "No se ha podido publicar. Inténtalo de nuevo."
+        }
+      },
+      "unpublish": {
+        "trigger": "Despublicar",
+        "title": "¿Despublicar este artículo?",
+        "description": "«{title}» dejará de verse en la web: su dirección dará «página no encontrada» y desaparecerá de la portada y de los listados. Volverá a borradores y, si lo publicas de nuevo, tendrá la misma dirección.",
+        "cancel": "Cancelar",
+        "confirm": "Despublicar",
+        "pending": "Despublicando…",
+        "done": "Artículo despublicado: vuelve a ser un borrador",
+        "errors": {
+          "notPublished": "Este artículo ya no está publicado: se ha cambiado en otra pestaña o dispositivo. La página muestra su estado actual.",
+          "unpublishFailed": "No se ha podido despublicar. Inténtalo de nuevo."
+        }
+      },
       "translations": {
         "label": "Idiomas del artículo",
         "ready": "Lista para la web.",
