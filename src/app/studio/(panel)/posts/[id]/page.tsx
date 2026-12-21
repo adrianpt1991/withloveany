@@ -79,7 +79,12 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         {/* The key: another article or language gets a new editor, with
             its own state. */}
-        <PostEditor key={`${post.id}:${translation.locale}`} translation={translation} />
+        <PostEditor
+          key={`${post.id}:${translation.locale}`}
+          postId={post.id}
+          status={post.status}
+          translation={translation}
+        />
 
         {/* The key: another article's page gets a new form, with its own
             state, not the previous article's answers. */}

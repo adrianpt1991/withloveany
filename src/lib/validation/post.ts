@@ -1,6 +1,10 @@
 import * as z from "zod";
 import { SEASONS } from "@/config/site";
+import { routing } from "@/i18n/routing";
+import { POST_STATUSES } from "@/lib/content/types";
+import { toValidationError, type ValidationError } from "./errors";
 import { imageIdSchema } from "./media";
+import { richTextDocSchema } from "./rich-text";
 import { SLUG_PATTERN } from "./slug";
 
 // Zod schemas for what the studio sends about an article. They check the
@@ -56,3 +60,59 @@ export const postSettingsSchema = z.object({
 });
 
 export type PostSettings = z.infer<typeof postSettingsSchema>;
+
+// The messages for titleTooLong and excerptTooLong repeat these numbers.
+export const TITLE_MAX_LENGTH = 150;
+export const EXCERPT_MAX_LENGTH = 300;
+
+// One translation of an article, as its editor saves it. Spaces around the
+// title and the excerpt are dropped.
+export const postTranslationSchema = z
+  .object({
+    postId: postIdSchema,
+    locale: z.enum(routing.locales),
+    // The status the editor opened the article with. The Server Action
+    // checks it is still the article's: a draft that someone published in
+    // the meantime must not take the editor's autosaves.
+    status: z.enum(POST_STATUSES),
+    // The translation's updated_at when the editor opened it or last saved
+    // it: the Server Action only writes if the row still has this one.
+    updatedAt: z.date(),
+    title: z.string().trim().max(TITLE_MAX_LENGTH, { error: "titleTooLong" }),
+    excerpt: z.string().trim().max(EXCERPT_MAX_LENGTH, { error: "excerptTooLong" }),
+    content: richTextDocSchema,
+  })
+  // A draft may be saved half written, without a title or an excerpt. An
+  // article on the site, or about to be, needs both.
+  .superRefine((translation, ctx) => {
+    if (translation.status === "draft") {
+      return;
+    }
+    if (translation.title === "") {
+      ctx.addIssue({ code: "custom", path: ["title"], message: "titleRequired" });
+    }
+    if (translation.excerpt === "") {
+      ctx.addIssue({ code: "custom", path: ["excerpt"], message: "excerptRequired" });
+    }
+  });
+
+export type PostTranslation = z.infer<typeof postTranslationSchema>;
+
+// One error per field the editor shows: the first, as in settingsErrors()
+// (src/lib/studio/post-settings.ts). Any problem in the content, which the
+// editor cannot produce, is a single code: its messages are Zod's own.
+export type PostTranslationErrors = Partial<
+  Record<"title" | "excerpt" | "content", ValidationError>
+>;
+
+export function translationErrors(error: z.ZodError<PostTranslation>): PostTranslationErrors {
+  const { fieldErrors } = z.flattenError(error);
+  const first = (messages: string[] | undefined) =>
+    messages?.[0] === undefined ? undefined : toValidationError(messages[0]);
+
+  return {
+    title: first(fieldErrors.title),
+    excerpt: first(fieldErrors.excerpt),
+    content: fieldErrors.content ? "contentInvalid" : undefined,
+  };
+}

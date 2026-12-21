@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MARK_TYPES, NODE_TYPES } from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
 import { richTextDocSchema } from "@/lib/validation/rich-text";
-import { canEditContent, editorSchema } from "./extensions";
+import { canEditContent, editorDocument, editorSchema } from "./extensions";
 
 // The editor may only write what the model has, which is what the site can
 // render and the Zod schema accepts.
@@ -107,5 +107,40 @@ describe("canEditContent", () => {
       content: [{ type: "youtube", attrs: { videoId: "DG5SSlNQHTc" } }],
     };
     expect(canEditContent(doc)).toBe(false);
+  });
+});
+
+describe("editorDocument", () => {
+  it("gives a document with no blocks the editor's empty paragraph", () => {
+    expect(editorDocument({ type: "doc", content: [] })).toEqual({
+      type: "doc",
+      content: [{ type: "paragraph" }],
+    });
+  });
+
+  it("gives a mark all its attributes, as the editor does", () => {
+    const doc = editorDocument({
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "a link",
+              marks: [{ type: "link", attrs: { href: "https://example.com" } }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(doc.content[0]).toMatchObject({
+      content: [{ marks: [{ attrs: { href: "https://example.com", target: null, rel: null } }] }],
+    });
+  });
+
+  it("changes nothing that is saved", () => {
+    // The Zod schema drops the attributes the site does not use.
+    expect(richTextDocSchema.parse(editorDocument(editorDoc))).toEqual(editorDoc);
   });
 });

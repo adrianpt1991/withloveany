@@ -43,6 +43,13 @@
       "when": 1797772727038,
       "tag": "0005_media_library",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797787327028,
+      "tag": "0006_translation_updated_at",
+      "breakpoints": true
     }
   ]
 }

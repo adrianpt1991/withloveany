@@ -15,6 +15,13 @@ export const VALIDATION_ERRORS = [
   "slugFormat",
   "altRequired",
   "altTooLong",
+  // An article's title and excerpt: required once it is not a draft.
+  "titleRequired",
+  "titleTooLong",
+  "excerptRequired",
+  "excerptTooLong",
+  // Content the editor cannot produce: from a tampered request, or a bug.
+  "contentInvalid",
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];

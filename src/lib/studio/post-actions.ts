@@ -1,7 +1,8 @@
 "use server";
 
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, exists } from "drizzle-orm";
+import type { Locale } from "next-intl";
 import { refresh, updateTag } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
@@ -10,12 +11,15 @@ import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { readingTime } from "@/lib/content/reading-time";
-import type { PostStatus } from "@/lib/content/types";
+import type { PostStatus, RichTextDoc } from "@/lib/content/types";
 import {
   deleteDraftSchema,
   postCoverSchema,
   postIdSchema,
   postSettingsSchema,
+  type PostTranslationErrors,
+  postTranslationSchema,
+  translationErrors,
 } from "@/lib/validation/post";
 import { emptyDoc, NEW_POST_TITLE, provisionalSlug } from "./draft";
 import { setFlash } from "./flash-cookie";
@@ -268,6 +272,113 @@ export async function setPostCover(input: SetPostCoverInput): Promise<SetPostCov
   refresh();
 
   return { cover };
+}
+
+export type SavePostTranslationInput = {
+  postId: string;
+  locale: Locale;
+  // The status the editor opened the article with.
+  status: PostStatus;
+  // The translation's updated_at when the editor opened it or last saved it.
+  updatedAt: Date;
+  title: string;
+  excerpt: string;
+  content: RichTextDoc;
+};
+
+export type SavePostTranslationResult =
+  // Saved: the translation's new updated_at, to send with the next save.
+  | { updatedAt: Date }
+  // Next to each field: keys of Studio.validation.
+  | { error: "invalid"; fieldErrors: PostTranslationErrors }
+  // conflict: since the editor opened it, someone saved this translation,
+  // changed the article's status (published it, for instance) or deleted
+  // it. Nothing was written.
+  | { error: "conflict" | "saveFailed" };
+
+// Saves the title, excerpt and text of one translation of an article. Called
+// by the editor, when it autosaves a draft or when Any saves on purpose, not
+// from a form: it does not have useActionState's shape.
+//
+// Optimistic concurrency: the editor does not lock the article while it is
+// open. It sends back the updated_at it read, and the write only happens if
+// the translation still has it; otherwise another tab or device saved in
+// between, and this save is turned down instead of overwriting their work.
+export async function savePostTranslation(
+  input: SavePostTranslationInput,
+): Promise<SavePostTranslationResult> {
+  await requireRole("editor", "/studio/posts");
+
+  const parsed = postTranslationSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "invalid", fieldErrors: translationErrors(parsed.error) };
+  }
+  const { postId, locale, status, updatedAt, title, excerpt, content } = parsed.data;
+
+  let savedAt: Date | null;
+  try {
+    savedAt = await db.transaction(async (tx) => {
+      // One statement checks and writes, as in deleteDraft: there is no
+      // moment between a check and the write in which another save could
+      // slip in. Drizzle sets updated_at to now ($onUpdate).
+      const [translation] = await tx
+        .update(postTranslations)
+        .set({
+          // A draft's title may be empty while Any writes. The lists need
+          // one: it gets the placeholder a new draft starts with, which the
+          // editor shows as an empty field.
+          title: title || NEW_POST_TITLE,
+          excerpt,
+          content,
+          readingTime: readingTime(content),
+        })
+        .where(
+          and(
+            eq(postTranslations.postId, postId),
+            eq(postTranslations.locale, locale),
+            eq(postTranslations.updatedAt, updatedAt),
+            // The article still has the status the editor opened it with.
+            exists(
+              tx
+                .select({ id: posts.id })
+                .from(posts)
+                .where(and(eq(posts.id, postId), eq(posts.status, status))),
+            ),
+          ),
+        )
+        .returning({ updatedAt: postTranslations.updatedAt });
+
+      if (!translation) {
+        return null;
+      }
+
+      // The list and the dashboard show the article as just edited.
+      await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
+      return translation.updatedAt;
+    });
+
+    // Nothing written: the translation, or the article's status, is no
+    // longer what the editor read.
+    if (savedAt === null) {
+      return { error: "conflict" };
+    }
+  } catch (error) {
+    console.error("Could not save a post's translation:", error);
+    return { error: "saveFailed" };
+  }
+
+  // A published article changes on the site: its page, and the listings
+  // that show its title, excerpt and reading time.
+  if (status === "published") {
+    updateTag(POSTS_TAG);
+    updateTag(postTag(postId));
+  }
+  // No refresh() for a draft: it would render the editor's page again, with
+  // all its queries, after every autosave. The studio's lists are dynamic
+  // and read the database again on each visit. (updateTag does render the
+  // page again, but only when Any updates a published article.)
+
+  return { updatedAt: savedAt };
 }
 
 // Writes the settings in one transaction: the post's season and category,

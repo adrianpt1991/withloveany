@@ -310,6 +310,22 @@
           "apply": "Aplicar",
           "remove": "Quitar enlace",
           "invalid": "Escribe una dirección web (https://…), un email o una ruta de esta web (/…)."
+        },
+        "save": {
+          "status": {
+            "saved": "Guardado",
+            "saving": "Guardando…",
+            "unsaved": "Cambios sin guardar",
+            "error": "Error al guardar",
+            "conflict": "Sin guardar"
+          },
+          "retry": "Reintentar",
+          "updatePublished": "Actualizar artículo publicado",
+          "update": "Actualizar",
+          "saveScheduled": "Guardar cambios",
+          "conflict": "Este artículo se ha modificado en otra pestaña o dispositivo, así que tus cambios de esta pestaña no se han guardado. Copia lo que quieras conservar y recarga para ver la versión más reciente.",
+          "reload": "Recargar",
+          "leave": "Tienes cambios sin guardar. ¿Salir sin guardarlos?"
         }
       },
       "delete": {
@@ -526,7 +542,12 @@
       "slugTooLong": "Usa como máximo 80 caracteres.",
       "slugFormat": "Usa solo minúsculas sin acentos, números y guiones, sin guiones al principio, al final ni seguidos.",
       "altRequired": "Escribe el texto alternativo en inglés.",
-      "altTooLong": "Usa como máximo 200 caracteres."
+      "altTooLong": "Usa como máximo 200 caracteres.",
+      "titleRequired": "Escribe un título: un artículo publicado o programado lo necesita.",
+      "titleTooLong": "Usa como máximo 150 caracteres.",
+      "excerptRequired": "Escribe un extracto: un artículo publicado o programado lo necesita.",
+      "excerptTooLong": "Usa como máximo 300 caracteres.",
+      "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo."
     }
   },
   "Account": {

@@ -212,6 +212,9 @@ export type StudioPostTranslation = {
   title: string;
   excerpt: string;
   content: RichTextDoc;
+  // When it was last saved: the editor sends it back with each save
+  // (optimistic concurrency, in savePostTranslation).
+  updatedAt: Date;
 };
 
 // The translation an article's editor opens: the one in `locale`; without
@@ -235,6 +238,7 @@ export async function getStudioPostTranslation(
       title: postTranslations.title,
       excerpt: postTranslations.excerpt,
       content: postTranslations.content,
+      updatedAt: postTranslations.updatedAt,
     })
     .from(postTranslations)
     .where(

@@ -310,6 +310,22 @@
           "apply": "Apply",
           "remove": "Remove link",
           "invalid": "Enter a web address (https://…), an email or a path on this site (/…)."
+        },
+        "save": {
+          "status": {
+            "saved": "Saved",
+            "saving": "Saving…",
+            "unsaved": "Unsaved changes",
+            "error": "Couldn't save",
+            "conflict": "Not saved"
+          },
+          "retry": "Retry",
+          "updatePublished": "Update published article",
+          "update": "Update",
+          "saveScheduled": "Save changes",
+          "conflict": "This article has been changed in another tab or on another device, so your changes in this tab have not been saved. Copy anything you want to keep, then reload to see the latest version.",
+          "reload": "Reload",
+          "leave": "You have unsaved changes. Leave without saving them?"
         }
       },
       "delete": {
@@ -526,7 +542,12 @@
       "slugTooLong": "Use 80 characters at most.",
       "slugFormat": "Use only lowercase letters without accents, numbers and hyphens, with no hyphen at the start, at the end or next to another.",
       "altRequired": "Write the alt text in English.",
-      "altTooLong": "Use 200 characters at most."
+      "altTooLong": "Use 200 characters at most.",
+      "titleRequired": "Write a title: a published or scheduled article needs one.",
+      "titleTooLong": "Use at most 150 characters.",
+      "excerptRequired": "Write an excerpt: a published or scheduled article needs one.",
+      "excerptTooLong": "Use at most 300 characters.",
+      "contentInvalid": "The text has something that cannot be saved. Reload the page and try again."
     }
   },
   "Account": {

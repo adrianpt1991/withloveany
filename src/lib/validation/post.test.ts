@@ -7,6 +7,8 @@ import {
   postIdSchema,
   postSettingsSchema,
   type PostSettings,
+  postTranslationSchema,
+  translationErrors,
 } from "./post";
 
 const ID = "9a66c7a1-71b0-4e6c-bcc1-379a33f2b7bf";
@@ -153,5 +155,80 @@ describe("postCoverSchema", () => {
     { problem: "an image id with decimals", input: { postId: ID, mediaId: 1.5 } },
   ])("rejects $problem", ({ input }) => {
     expect(postCoverSchema.safeParse(input).success).toBe(false);
+  });
+});
+
+describe("postTranslationSchema", () => {
+  const TRANSLATION = {
+    postId: ID,
+    locale: "en",
+    status: "published",
+    updatedAt: new Date("2026-12-20T10:00:00.123Z"),
+    title: "An autumn table",
+    excerpt: "Pears, linen and candlelight.",
+    content: {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Hello" }] }],
+    },
+  };
+
+  // The errors the editor shows next to each field.
+  function errorsOf(input: object) {
+    const result = postTranslationSchema.safeParse(input);
+    expect(result.success).toBe(false);
+    return result.error ? translationErrors(result.error) : {};
+  }
+
+  it("accepts a translation", () => {
+    expect(postTranslationSchema.parse(TRANSLATION)).toEqual(TRANSLATION);
+  });
+
+  it("drops the spaces around the title and the excerpt", () => {
+    const parsed = postTranslationSchema.parse({
+      ...TRANSLATION,
+      title: "  An autumn table ",
+      excerpt: " Pears. ",
+    });
+    expect(parsed.title).toBe("An autumn table");
+    expect(parsed.excerpt).toBe("Pears.");
+  });
+
+  it("accepts a draft without a title, an excerpt or any text", () => {
+    const draft = {
+      ...TRANSLATION,
+      status: "draft",
+      title: "",
+      excerpt: " ",
+      content: { type: "doc", content: [] },
+    };
+    expect(postTranslationSchema.safeParse(draft).success).toBe(true);
+  });
+
+  it.each(["published", "scheduled"])("requires a title and an excerpt when %s", (status) => {
+    expect(errorsOf({ ...TRANSLATION, status, title: " ", excerpt: "" })).toEqual({
+      title: "titleRequired",
+      excerpt: "excerptRequired",
+    });
+  });
+
+  it("rejects a title or an excerpt that is too long", () => {
+    expect(errorsOf({ ...TRANSLATION, title: "a".repeat(151), excerpt: "a".repeat(301) })).toEqual({
+      title: "titleTooLong",
+      excerpt: "excerptTooLong",
+    });
+  });
+
+  it("turns any problem in the content into one code", () => {
+    const content = { type: "doc", content: [{ type: "script", text: "alert(1)" }] };
+    expect(errorsOf({ ...TRANSLATION, content })).toEqual({ content: "contentInvalid" });
+  });
+
+  it.each([
+    { problem: "a locale the site does not have", input: { locale: "fr" } },
+    { problem: "an unknown status", input: { status: "archived" } },
+    { problem: "a date as text", input: { updatedAt: "2026-12-20T10:00:00.123Z" } },
+    { problem: "a malformed post id", input: { postId: "abc" } },
+  ])("rejects $problem", ({ input }) => {
+    expect(postTranslationSchema.safeParse({ ...TRANSLATION, ...input }).success).toBe(false);
   });
 });

@@ -39,6 +39,12 @@ export const editorExtensions = [
     horizontalRule: false,
     strike: false,
     underline: false,
+    // Tiptap adds an empty paragraph after a document's last block when
+    // that block is not a paragraph, at the first click or keystroke. The
+    // editor's page would count that as a change (Cambios sin guardar) when
+    // Any only clicked in the text. The cursor still gets past a last list
+    // (Enter twice) or, later, a last image (the arrow keys).
+    trailingNode: false,
   }),
   // Tiptap's list item takes any block after its first paragraph, so typing
   // "## " in a list would put a heading inside it. The model only allows
@@ -62,6 +68,10 @@ export const LinkShortcut = Extension.create<{ onOpen: () => void }>({
   addKeyboardShortcuts() {
     return {
       "Mod-k": () => {
+        // Not while the text is read-only.
+        if (!this.editor.isEditable) {
+          return false;
+        }
         this.options.onOpen();
         // Handled: the browser does not run its own Cmd+K.
         return true;
@@ -96,8 +106,16 @@ export function canEditContent(doc: RichTextDoc): boolean {
   }
 }
 
-// The content to open the editor with. undefined makes Tiptap start with
-// its empty document: one empty paragraph.
-export function editorContent(doc: RichTextDoc): RichTextDoc | undefined {
-  return doc.content.length === 0 ? undefined : doc;
+// A document as the editor holds it: every node and mark with all its
+// attributes (a link's target: null…), and a document with no blocks, as a
+// new draft has, with one empty paragraph instead. Before any change,
+// editor.getJSON() returns exactly this, so the editor's page can compare it
+// with what the editor reports later: opening an article is not a change.
+// Only for a document canEditContent accepts.
+export function editorDocument(doc: RichTextDoc): RichTextDoc {
+  const node =
+    doc.content.length === 0
+      ? editorSchema.node("doc", null, [editorSchema.node("paragraph")])
+      : editorSchema.nodeFromJSON(doc);
+  return node.toJSON() as RichTextDoc;
 }
