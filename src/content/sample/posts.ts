@@ -1,12 +1,15 @@
-import type { Post } from "@/lib/content/types";
+import type { SamplePost } from "./types";
 
 // Sample posts for phase 1, written as Tiptap JSON. In phase 2 they move to
 // the database. Kept oldest first on purpose: callers must sort them.
 //
+// The images in the text name their file (SampleImageNode): the seed adds
+// each one to the image library and stores its id instead.
+//
 // The ids are fixed: the seed script (src/db/seed.ts) upserts posts by id, so
 // changing one would add a second copy of that post to the database.
 
-export const posts: Post[] = [
+export const posts: SamplePost[] = [
   {
     id: "6c1fe166-bdc8-4392-984f-6e41a35fb1d6",
     type: "article",
@@ -552,6 +555,7 @@ export const posts: Post[] = [
                   "From above you can see how loose the garland is. Nothing runs in a straight line.",
                 width: 2000,
                 height: 1104,
+                size: "wide",
               },
             },
             {
@@ -719,6 +723,7 @@ export const posts: Post[] = [
                   "Desde arriba se ve lo suelta que está la guirnalda. Nada va en línea recta.",
                 width: 2000,
                 height: 1104,
+                size: "wide",
               },
             },
             {

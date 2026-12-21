@@ -5,6 +5,7 @@ import {
   BoldIcon,
   Heading2Icon,
   Heading3Icon,
+  ImagePlusIcon,
   ItalicIcon,
   ListIcon,
   ListOrderedIcon,
@@ -27,6 +28,8 @@ type EditorToolbarProps = {
   editor: Editor | null;
   linkOpen: boolean;
   onLinkOpenChange: (open: boolean) => void;
+  // "Imagen": the editor opens the image picker.
+  onInsertImage: () => void;
   // The text cannot be changed: every button is disabled.
   readOnly: boolean;
   // At the end of the bar, always in view: the save status.
@@ -42,6 +45,7 @@ export function EditorToolbar({
   editor,
   linkOpen,
   onLinkOpenChange,
+  onInsertImage,
   readOnly,
   end,
 }: EditorToolbarProps) {
@@ -167,6 +171,16 @@ export function EditorToolbar({
           <Separator />
           {formatToggle("bulletList", ListIcon, (chain) => chain.toggleBulletList())}
           {formatToggle("orderedList", ListOrderedIcon, (chain) => chain.toggleOrderedList())}
+
+          <Separator />
+          <ToolbarTooltip
+            label={t("image")}
+            render={
+              <Button variant="ghost" size="icon" disabled={disabled} onClick={onInsertImage} />
+            }
+          >
+            <ImagePlusIcon aria-hidden="true" />
+          </ToolbarTooltip>
         </div>
 
         {/* Outside the toolbar: its buttons are not formats, and a click

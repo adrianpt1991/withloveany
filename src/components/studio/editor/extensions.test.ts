@@ -27,6 +27,8 @@ const editorDoc: RichTextDoc = {
       ],
     },
     { type: "paragraph" },
+    { type: "image", attrs: { mediaId: 3, caption: "A vase.", size: "wide" } },
+    { type: "image", attrs: { mediaId: 4, size: "normal" } },
     { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Two" }] },
     { type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Three" }] },
     {
@@ -68,6 +70,29 @@ describe("the editor's schema", () => {
   it("writes documents the Zod schema accepts", () => {
     const saved = editorSchema.nodeFromJSON(editorDoc).toJSON();
     expect(richTextDocSchema.safeParse(saved).success).toBe(true);
+  });
+
+  it("gives an image no caption until it has one", () => {
+    const [, , , image] = editorDocument(editorDoc).content;
+    expect(image).toEqual({ type: "image", attrs: { mediaId: 4, caption: null, size: "normal" } });
+  });
+
+  it("does not allow an image inside a list item", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        {
+          type: "bulletList",
+          content: [
+            {
+              type: "listItem",
+              content: [{ type: "paragraph" }, { type: "image", attrs: { mediaId: 3 } }],
+            },
+          ],
+        },
+      ],
+    } as RichTextDoc;
+    expect(canEditContent(doc)).toBe(false);
   });
 
   it("does not allow a heading inside a list item", () => {

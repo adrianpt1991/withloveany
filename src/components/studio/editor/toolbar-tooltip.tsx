@@ -7,7 +7,8 @@ import { formatShortcut, isApplePlatform, type Shortcut } from "./shortcuts";
 type ToolbarTooltipProps = {
   // The button's name: read by screen readers, and shown in the tooltip.
   label: string;
-  shortcut: Shortcut;
+  // None for a button without one, such as "Imagen".
+  shortcut?: Shortcut;
   // The button itself: a Toggle, a Button or a popover's trigger. The
   // tooltip's trigger renders as that element (Base UI's render prop), so
   // there is a single <button> with the props of both.
@@ -16,7 +17,8 @@ type ToolbarTooltipProps = {
   children: ReactNode;
 };
 
-// A toolbar button with a tooltip: its name and its keyboard shortcut.
+// A toolbar button with a tooltip: its name and its keyboard shortcut, if
+// it has one.
 // Tooltips only show with a mouse or the keyboard's focus; on touch screens
 // Base UI leaves them out.
 export function ToolbarTooltip({ label, shortcut, render, children }: ToolbarTooltipProps) {
@@ -27,7 +29,7 @@ export function ToolbarTooltip({ label, shortcut, render, children }: ToolbarToo
       </TooltipTrigger>
       <TooltipContent>
         {label}
-        <ShortcutHint shortcut={shortcut} />
+        {shortcut && <ShortcutHint shortcut={shortcut} />}
       </TooltipContent>
     </Tooltip>
   );

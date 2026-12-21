@@ -7,6 +7,7 @@ import type {
   BlockNode,
   BlockquoteNode,
   BulletListNode,
+  ContentImage,
   HeadingNode,
   ImageNode,
   ListItemNode,
@@ -25,6 +26,12 @@ import { YoutubeEmbed } from "./youtube-embed";
 
 // Nodes have no id. The document never changes after it is rendered, so the
 // index is a stable key.
+//
+// An image node holds only the id of a library image: `images` has the
+// image itself, as getPostBySlug (src/lib/posts.ts) loads them all, in one
+// query, before rendering.
+
+type Images = Map<number, ContentImage>;
 
 // Drop cap on the first letter of the first paragraph, in pure CSS. The `>`
 // keeps it to paragraphs directly in the column, not those in lists or quotes.
@@ -38,7 +45,7 @@ const dropCap = [
   "md:[&>p:first-of-type]:first-letter:text-[6rem]",
 ].join(" ");
 
-export function RichText({ doc }: { doc: RichTextDoc }) {
+export function RichText({ doc, images }: { doc: RichTextDoc; images: Images }) {
   return (
     <div
       className={cn(
@@ -47,24 +54,24 @@ export function RichText({ doc }: { doc: RichTextDoc }) {
       )}
     >
       {doc.content.map((node, index) => (
-        <Block key={index} node={node} />
+        <Block key={index} node={node} images={images} />
       ))}
     </div>
   );
 }
 
-function Block({ node }: { node: BlockNode }) {
+function Block({ node, images }: { node: BlockNode; images: Images }) {
   switch (node.type) {
     case "paragraph":
       return <Paragraph node={node} />;
     case "heading":
       return <Heading node={node} />;
     case "bulletList":
-      return <BulletList node={node} />;
+      return <BulletList node={node} images={images} />;
     case "orderedList":
-      return <OrderedList node={node} />;
+      return <OrderedList node={node} images={images} />;
     case "image":
-      return <ImageFigure node={node} />;
+      return <ImageFigure node={node} image={images.get(node.attrs.mediaId)} />;
     case "blockquote":
       return <PullQuote node={node} />;
     case "horizontalRule":
@@ -111,49 +118,69 @@ function Heading({ node }: { node: HeadingNode }) {
 
 const listStyles = "mt-6 space-y-3 pl-6 marker:text-oak";
 
-function BulletList({ node }: { node: BulletListNode }) {
+function BulletList({ node, images }: { node: BulletListNode; images: Images }) {
   return (
     <ul className={cn(listStyles, "list-disc")}>
       {node.content.map((item, index) => (
-        <ListItem key={index} node={item} />
+        <ListItem key={index} node={item} images={images} />
       ))}
     </ul>
   );
 }
 
-function OrderedList({ node }: { node: OrderedListNode }) {
+function OrderedList({ node, images }: { node: OrderedListNode; images: Images }) {
   return (
     <ol start={node.attrs?.start} className={cn(listStyles, "list-decimal")}>
       {node.content.map((item, index) => (
-        <ListItem key={index} node={item} />
+        <ListItem key={index} node={item} images={images} />
       ))}
     </ol>
   );
 }
 
-function ListItem({ node }: { node: ListItemNode }) {
+function ListItem({ node, images }: { node: ListItemNode; images: Images }) {
   return (
     <li className="pl-1">
       {node.content.map((child, index) => (
-        <Block key={index} node={child} />
+        <Block key={index} node={child} images={images} />
       ))}
     </li>
   );
 }
 
-// On mobile the image bleeds to the screen edges; from md it fills the text
-// column. It keeps its own aspect ratio, so photos are never cropped.
-function ImageFigure({ node }: { node: ImageNode }) {
-  const { src, width, height, alt, caption } = node.attrs;
+// How wide each size of image is, for next/image. A wide image is as wide
+// as the cover (src/components/article/article-header.tsx).
+const IMAGE_SIZES_ATTR = {
+  normal: "(min-width: 768px) 640px, 100vw",
+  wide: "(min-width: 1200px) 1120px, (min-width: 768px) calc(100vw - 80px), 100vw",
+} as const;
+
+// On mobile the image bleeds to the screen edges. From md, a normal image
+// fills the text column, and a wide one grows to the cover's width, centered
+// on the column: 70rem is the page container (75rem) without its padding.
+// It keeps its own aspect ratio, so photos are never cropped.
+//
+// An image the library no longer has is left out.
+function ImageFigure({ node, image }: { node: ImageNode; image: ContentImage | undefined }) {
+  if (!image) {
+    return null;
+  }
+  const { caption, size } = node.attrs;
 
   return (
-    <figure className="-mx-5 my-10 md:mx-0 md:my-12">
+    <figure
+      className={cn(
+        "-mx-5 my-10 md:mx-0 md:my-12",
+        size === "wide" &&
+          "md:relative md:left-1/2 md:my-16 md:w-[min(70rem,calc(100vw-5rem))] md:-translate-x-1/2",
+      )}
+    >
       <Image
-        src={src}
-        width={width}
-        height={height}
-        alt={alt}
-        sizes="(min-width: 768px) 640px, 100vw"
+        src={image.src}
+        width={image.width}
+        height={image.height}
+        alt={image.alt}
+        sizes={IMAGE_SIZES_ATTR[size]}
         className="h-auto w-full bg-linen"
       />
       {caption && (

@@ -15,6 +15,15 @@ export const HEADING_LEVELS = [2, 3] as const;
 
 export type HeadingLevel = (typeof HEADING_LEVELS)[number];
 
+// How wide an image is on the site: "normal" fills the text column, "wide"
+// is as wide as the article's cover.
+export const IMAGE_SIZES = ["normal", "wide"] as const;
+
+export type ImageSize = (typeof IMAGE_SIZES)[number];
+
+// Characters of an image's caption.
+export const CAPTION_MAX_LENGTH = 300;
+
 type RichTextNode = RichTextDoc | BlockNode | ListItemNode | TextNode;
 
 // `satisfies Record<…, true>` makes TypeScript check these objects against
@@ -57,3 +66,11 @@ export const RICH_TEXT_LIMITS = {
   // Characters of one link's address.
   maxHrefLength: 2048,
 } as const;
+
+// The ids of the library images a document shows, each once, in order.
+// Images are always blocks of the document itself: the model has none
+// inside lists or quotes.
+export function contentMediaIds(doc: RichTextDoc): number[] {
+  const ids = doc.content.flatMap((block) => (block.type === "image" ? [block.attrs.mediaId] : []));
+  return [...new Set(ids)];
+}

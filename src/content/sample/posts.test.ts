@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { routing } from "@/i18n/routing";
-import type { BlockNode, ListItemNode } from "@/lib/content/types";
+import type { ListItemNode } from "@/lib/content/types";
 import { posts } from "./posts";
+import type { SampleBlockNode } from "./types";
 
 // A document without its words: the blocks, in order, with the attributes
 // every translation shares. Text, alt text and captions are left out, since
 // they are what a translation changes.
-function skeleton(nodes: (BlockNode | ListItemNode)[]): unknown[] {
+function skeleton(nodes: (SampleBlockNode | ListItemNode)[]): unknown[] {
   return nodes.map((node) => {
     switch (node.type) {
       case "heading":
@@ -17,6 +18,7 @@ function skeleton(nodes: (BlockNode | ListItemNode)[]): unknown[] {
           src: node.attrs.src,
           width: node.attrs.width,
           height: node.attrs.height,
+          size: node.attrs.size,
         };
       case "youtube":
         return { type: node.type, videoId: node.attrs.videoId };

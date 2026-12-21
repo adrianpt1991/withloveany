@@ -22,6 +22,8 @@ export const VALIDATION_ERRORS = [
   "excerptTooLong",
   // Content the editor cannot produce: from a tampered request, or a bug.
   "contentInvalid",
+  // An image in the text that the library no longer has.
+  "imageMissing",
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];

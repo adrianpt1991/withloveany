@@ -120,7 +120,7 @@ async function Article({ params }: { params: ArticleParams }) {
         <ArticleHeader post={post} paths={paths} />
 
         <Container className="mt-10 md:mt-16">
-          <RichText doc={post.content} />
+          <RichText doc={post.content} images={post.images} />
           <ArticleClosing />
         </Container>
       </article>

@@ -1,7 +1,7 @@
 "use server";
 
 import "server-only";
-import { and, asc, eq, exists } from "drizzle-orm";
+import { and, asc, eq, exists, inArray } from "drizzle-orm";
 import type { Locale } from "next-intl";
 import { refresh, updateTag } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
@@ -11,6 +11,7 @@ import { routing } from "@/i18n/routing";
 import { requireRole } from "@/lib/auth/session";
 import { POSTS_TAG, postTag } from "@/lib/cache-tags";
 import { readingTime } from "@/lib/content/reading-time";
+import { contentMediaIds } from "@/lib/content/rich-text";
 import type { PostStatus, RichTextDoc } from "@/lib/content/types";
 import {
   deleteDraftSchema,
@@ -315,9 +316,20 @@ export async function savePostTranslation(
   }
   const { postId, locale, status, updatedAt, title, excerpt, content } = parsed.data;
 
-  let savedAt: Date | null;
+  // The text's images: unlike the cover, they have no foreign key that
+  // would turn down an id the library does not have. This is the check.
+  const mediaIds = contentMediaIds(content);
+
+  let savedAt: Date | "conflict" | "imageMissing";
   try {
     savedAt = await db.transaction(async (tx) => {
+      if (mediaIds.length > 0) {
+        const found = await tx.$count(media, inArray(media.id, mediaIds));
+        if (found < mediaIds.length) {
+          return "imageMissing";
+        }
+      }
+
       // One statement checks and writes, as in deleteDraft: there is no
       // moment between a check and the write in which another save could
       // slip in. Drizzle sets updated_at to now ($onUpdate).
@@ -348,23 +360,27 @@ export async function savePostTranslation(
         )
         .returning({ updatedAt: postTranslations.updatedAt });
 
+      // Nothing written: the translation, or the article's status, is no
+      // longer what the editor read.
       if (!translation) {
-        return null;
+        return "conflict";
       }
 
       // The list and the dashboard show the article as just edited.
       await tx.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, postId));
       return translation.updatedAt;
     });
-
-    // Nothing written: the translation, or the article's status, is no
-    // longer what the editor read.
-    if (savedAt === null) {
-      return { error: "conflict" };
-    }
   } catch (error) {
     console.error("Could not save a post's translation:", error);
     return { error: "saveFailed" };
+  }
+
+  if (savedAt === "conflict") {
+    return { error: "conflict" };
+  }
+  // Someone deleted an image from the library after Any put it in the text.
+  if (savedAt === "imageMissing") {
+    return { error: "invalid", fieldErrors: { content: "imageMissing" } };
   }
 
   // A published article changes on the site: its page, and the listings

@@ -7,6 +7,7 @@ import { Button } from "@/components/studio/ui/button";
 import { Textarea } from "@/components/studio/ui/textarea";
 import type { PostStatus } from "@/lib/content/types";
 import { NEW_POST_TITLE } from "@/lib/studio/draft";
+import type { StudioImage } from "@/lib/studio/media-list";
 import type { StudioPostTranslation } from "@/lib/studio/posts";
 import { canEditContent, editorDocument } from "./extensions";
 import { RichTextEditor } from "./rich-text-editor";
@@ -20,12 +21,14 @@ type PostEditorProps = {
   // Any of the article's translations: the editor works the same in each.
   // To switch to another, its parent renders it with a new key.
   translation: StudioPostTranslation;
+  // The library images its text shows.
+  images: StudioImage[];
 };
 
 // One translation of an article: its title, its excerpt and its text, saved
 // by useTranslationSaver. A draft saves itself; a published or scheduled
 // article has a button.
-export function PostEditor({ postId, status, translation }: PostEditorProps) {
+export function PostEditor({ postId, status, translation, images }: PostEditorProps) {
   const t = useTranslations("Studio.posts.editor");
   // A new draft's placeholder title ("Untitled") shows as an empty field,
   // so Any does not have to delete it first.
@@ -121,6 +124,7 @@ export function PostEditor({ postId, status, translation }: PostEditorProps) {
         <RichTextEditor
           content={translation.content}
           lang={translation.locale}
+          images={images}
           // A state setter never changes: the editor listens once.
           onChange={setContent}
           readOnly={conflict}

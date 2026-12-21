@@ -73,17 +73,14 @@ describe("readingTime", () => {
     const quote: BlockNode = { type: "blockquote", content: [paragraph(100)] };
     const image: BlockNode = {
       type: "image",
-      attrs: { src: "/images/vase.jpg", width: 1200, height: 800, alt: "", caption: words(20) },
+      attrs: { mediaId: 1, caption: words(20), size: "normal" },
     };
 
     expect(readingTime(doc(heading, list, quote, image))).toBe(2);
   });
 
-  it("does not count videos, rules or alt text", () => {
-    const image: BlockNode = {
-      type: "image",
-      attrs: { src: "/images/vase.jpg", width: 1200, height: 800, alt: words(50) },
-    };
+  it("does not count videos, rules or images without a caption", () => {
+    const image: BlockNode = { type: "image", attrs: { mediaId: 1, size: "wide" } };
     const video: BlockNode = { type: "youtube", attrs: { videoId: "abc123" } };
 
     expect(readingTime(doc(paragraph(220), video, { type: "horizontalRule" }, image))).toBe(1);

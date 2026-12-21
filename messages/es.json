@@ -301,7 +301,8 @@
           "italic": "Cursiva",
           "link": "Enlace",
           "bulletList": "Lista con viñetas",
-          "orderedList": "Lista numerada"
+          "orderedList": "Lista numerada",
+          "image": "Imagen"
         },
         "link": {
           "label": "Dirección del enlace",
@@ -310,6 +311,25 @@
           "apply": "Aplicar",
           "remove": "Quitar enlace",
           "invalid": "Escribe una dirección web (https://…), un email o una ruta de esta web (/…)."
+        },
+        "image": {
+          "insertTitle": "Insertar una imagen",
+          "insert": "Insertar",
+          "replaceTitle": "Reemplazar la imagen",
+          "replace": "Reemplazar imagen",
+          "remove": "Quitar",
+          "menu": "Opciones de la imagen",
+          "size": "Tamaño",
+          "sizes": {
+            "normal": "Normal: como el texto",
+            "wide": "Ancha: como la portada"
+          },
+          "captionLabel": "Pie de foto",
+          "captionPlaceholder": "Pie de foto (opcional)",
+          "missing": {
+            "title": "Esta imagen ya no está en la biblioteca",
+            "description": "Alguien la ha eliminado. Reemplázala por otra o quítala del texto."
+          }
         },
         "save": {
           "status": {
@@ -547,7 +567,8 @@
       "titleTooLong": "Usa como máximo 150 caracteres.",
       "excerptRequired": "Escribe un extracto: un artículo publicado o programado lo necesita.",
       "excerptTooLong": "Usa como máximo 300 caracteres.",
-      "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo."
+      "contentInvalid": "El texto tiene algo que no se puede guardar. Recarga la página e inténtalo de nuevo.",
+      "imageMissing": "Una imagen del texto ya no está en la biblioteca. Recarga la página para ver cuál y reemplázala o quítala."
     }
   },
   "Account": {

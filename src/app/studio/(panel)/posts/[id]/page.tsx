@@ -10,6 +10,8 @@ import { PostStatusBadge } from "@/components/studio/posts/post-status-badge";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
 import { requireRole } from "@/lib/auth/session";
+import { contentMediaIds } from "@/lib/content/rich-text";
+import { getStudioImagesByIds } from "@/lib/studio/media";
 import {
   getStudioPost,
   getStudioPostCover,
@@ -45,6 +47,9 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
   if (!post || !settings || !translation) {
     notFound();
   }
+
+  // The images of its text, once the text is known: one query for all.
+  const images = await getStudioImagesByIds(contentMediaIds(translation.content));
 
   const title = post.title ?? t("untitled");
 
@@ -84,6 +89,7 @@ export default async function PostPage({ params }: PageProps<"/studio/posts/[id]
           postId={post.id}
           status={post.status}
           translation={translation}
+          images={images}
         />
 
         {/* The key: another article's page gets a new form, with its own

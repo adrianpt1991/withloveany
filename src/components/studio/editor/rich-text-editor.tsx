@@ -1,15 +1,24 @@
 "use client";
 
-import { EditorContent, useEditor, type UseEditorOptions } from "@tiptap/react";
+import {
+  EditorContent,
+  ReactNodeViewRenderer,
+  useEditor,
+  type UseEditorOptions,
+} from "@tiptap/react";
 import { Placeholder } from "@tiptap/extensions";
 import { FileLockIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type Locale, useTranslations } from "next-intl";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/studio/empty-state";
+import { ImagePickerDialog } from "@/components/studio/media/image-picker-dialog";
 import type { RichTextDoc } from "@/lib/content/types";
+import type { StudioImage } from "@/lib/studio/media-list";
 import { editorContentStyles } from "./editor-styles";
 import { EditorToolbar } from "./editor-toolbar";
 import { canEditContent, editorDocument, editorExtensions, LinkShortcut } from "./extensions";
+import { ImageNodeView } from "./image-node-view";
+import { ImageViewContext } from "./image-view-context";
 
 type RichTextEditorProps = {
   // The saved document. The editor reads it once, when it is created: to
@@ -17,7 +26,9 @@ type RichTextEditorProps = {
   content: RichTextDoc;
   // The language of the text (en, es), which is not the studio's: for the
   // browser's spelling check and for screen readers.
-  lang: string;
+  lang: Locale;
+  // The library images the saved document shows. Read once, like content.
+  images: StudioImage[];
   // Called with the whole document after each change, as editorDocument
   // gives it.
   onChange: (content: RichTextDoc) => void;
@@ -52,9 +63,22 @@ export function RichTextEditor({ toolbarEnd, ...props }: RichTextEditorProps) {
   return <TiptapEditor toolbarEnd={toolbarEnd} {...props} />;
 }
 
-function TiptapEditor({ content, lang, onChange, readOnly, toolbarEnd }: RichTextEditorProps) {
+function TiptapEditor({
+  content,
+  lang,
+  images: initialImages,
+  onChange,
+  readOnly,
+  toolbarEnd,
+}: RichTextEditorProps) {
   const t = useTranslations("Studio.posts.editor");
   const [linkOpen, setLinkOpen] = useState(false);
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  // The images the text shows, by id, for their views. An image chosen in a
+  // picker is added before it goes into the text.
+  const [images, setImages] = useState(
+    () => new Map(initialImages.map((image) => [image.id, image])),
+  );
   // The document after the last change. null until the first one.
   const latestContent = useRef<RichTextDoc | null>(null);
 
@@ -64,7 +88,8 @@ function TiptapEditor({ content, lang, onChange, readOnly, toolbarEnd }: RichTex
   // it update every time.
   const [options] = useState<UseEditorOptions>(() => ({
     extensions: [
-      ...editorExtensions,
+      // Each image of the text is drawn by ImageNodeView, a React component.
+      ...editorExtensions(ReactNodeViewRenderer(ImageNodeView)),
       Placeholder.configure({ placeholder: t("contentPlaceholder") }),
       // setLinkOpen never changes, so the extension can keep it.
       LinkShortcut.configure({ onOpen: () => setLinkOpen(true) }),
@@ -126,18 +151,55 @@ function TiptapEditor({ content, lang, onChange, readOnly, toolbarEnd }: RichTex
     editor?.setEditable(!readOnly, false);
   }, [editor, readOnly]);
 
+  // The same object until one of its parts changes: every image view reads
+  // it, and a new object on each keystroke would render them all again.
+  const imageView = useMemo(
+    () => ({
+      images,
+      addImage: (image: StudioImage) =>
+        setImages((current) => new Map(current).set(image.id, image)),
+      readOnly,
+      lang,
+    }),
+    [images, readOnly, lang],
+  );
+
+  // The image goes where the cursor was: focus() brings back the selection
+  // the editor kept while the picker was open.
+  function insertImage(image: StudioImage) {
+    setImagePickerOpen(false);
+    imageView.addImage(image);
+    editor
+      ?.chain()
+      .focus()
+      .insertContent({ type: "image", attrs: { mediaId: image.id } })
+      .run();
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <EditorToolbar
-        editor={editor}
-        linkOpen={linkOpen}
-        onLinkOpenChange={setLinkOpen}
-        readOnly={readOnly}
-        end={toolbarEnd}
+    <ImageViewContext value={imageView}>
+      <div className="flex flex-col gap-6">
+        <EditorToolbar
+          editor={editor}
+          linkOpen={linkOpen}
+          onLinkOpenChange={setLinkOpen}
+          onInsertImage={() => setImagePickerOpen(true)}
+          readOnly={readOnly}
+          end={toolbarEnd}
+        />
+        {/* min-h: the same height before the editor exists as after, so
+            nothing below it jumps. @container: a wide image is as wide as
+            this area (100cqw). */}
+        <EditorContent editor={editor} className="@container min-h-80" />
+      </div>
+
+      <ImagePickerDialog
+        open={imagePickerOpen}
+        onOpenChange={setImagePickerOpen}
+        onSelect={insertImage}
+        title={t("image.insertTitle")}
+        confirmLabel={t("image.insert")}
       />
-      {/* min-h: the same height before the editor exists as after, so
-          nothing below it jumps. */}
-      <EditorContent editor={editor} className="min-h-80" />
-    </div>
+    </ImageViewContext>
   );
 }

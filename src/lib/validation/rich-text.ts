@@ -1,8 +1,13 @@
 import * as z from "zod";
-import { isInternalPath, isSafeHref } from "@/lib/content/links";
-import { HEADING_LEVELS, MARK_TYPES, RICH_TEXT_LIMITS } from "@/lib/content/rich-text";
+import { isSafeHref } from "@/lib/content/links";
+import {
+  CAPTION_MAX_LENGTH,
+  HEADING_LEVELS,
+  IMAGE_SIZES,
+  MARK_TYPES,
+  RICH_TEXT_LIMITS,
+} from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
-import { ALT_MAX_LENGTH } from "@/lib/media/upload-rules";
 
 // The Zod schema of an article's content: a Tiptap document as the model
 // describes it (src/lib/content/types.ts). The server never trusts the JSON
@@ -81,21 +86,20 @@ const blockquoteSchema = z.object({
 
 const horizontalRuleSchema = z.object({ type: z.literal("horizontalRule") });
 
-// An image as the sample articles hold it: a file on this site or an https
-// URL (next/image only loads the hosts in next.config.ts).
-const imageSrcSchema = z
-  .string()
-  .max(RICH_TEXT_LIMITS.maxHrefLength)
-  .refine((src) => isInternalPath(src) || URL.parse(src)?.protocol === "https:");
-
+// An image of the library: its id, which the action that saves checks
+// against the media table, its caption and its size. Tiptap writes a missing
+// caption as null; an empty one, or one of only spaces, is dropped too.
 const imageSchema = z.object({
   type: z.literal("image"),
   attrs: z.object({
-    src: imageSrcSchema,
-    width: z.number().int().positive().max(20_000),
-    height: z.number().int().positive().max(20_000),
-    alt: z.string().max(ALT_MAX_LENGTH),
-    caption: z.string().max(300).optional(),
+    mediaId: z.number().int().positive(),
+    caption: z
+      .string()
+      .trim()
+      .max(CAPTION_MAX_LENGTH)
+      .nullish()
+      .transform((caption) => caption || undefined),
+    size: z.enum(IMAGE_SIZES),
   }),
 });
 

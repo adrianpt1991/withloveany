@@ -21,7 +21,8 @@ import {
 } from "@/db/schema";
 import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
 import { toLocalizedPost } from "@/lib/content/localize-post";
-import type { LocalizedPost } from "@/lib/content/types";
+import { contentMediaIds } from "@/lib/content/rich-text";
+import type { ContentImage, LocalizedArticle, LocalizedPost } from "@/lib/content/types";
 
 // Posts read from Postgres. Only published posts are ever returned.
 //
@@ -33,10 +34,11 @@ import type { LocalizedPost } from "@/lib/content/types";
 // the background. Content changes reach the site sooner through the tags in
 // src/lib/cache-tags.ts, which the code that changes content invalidates.
 
-// The cover's alt text in each locale. Spanish falls back to English, which is
-// always set (media.alt_en is NOT NULL). A Record, so that adding a locale
-// fails to compile until it has an entry here.
-const COVER_ALT: Record<Locale, SQL<string>> = {
+// An image's alt text in each locale, for covers and for the images of the
+// text. Spanish falls back to English, which is always set (media.alt_en is
+// NOT NULL). A Record, so that adding a locale fails to compile until it has
+// an entry here.
+const IMAGE_ALT: Record<Locale, SQL<string>> = {
   en: sql<string>`${media.altEn}`,
   es: sql<string>`coalesce(${media.altEs}, ${media.altEn})`,
 };
@@ -90,7 +92,11 @@ export async function getPostCountsByRoom(locale: Locale): Promise<Record<string
   return Object.fromEntries(rows.map((row) => [row.key, row.count]));
 }
 
-export async function getPostBySlug(locale: Locale, slug: string): Promise<LocalizedPost | null> {
+// A published article for its page: the post, and the images of its text.
+export async function getPostBySlug(
+  locale: Locale,
+  slug: string,
+): Promise<LocalizedArticle | null> {
   "use cache";
   cacheLife("max");
   const [post] = await findLocalizedPosts(locale, eq(postTranslations.slug, slug), 1);
@@ -103,7 +109,10 @@ export async function getPostBySlug(locale: Locale, slug: string): Promise<Local
     return null;
   }
   cacheTag(postTag(post.id), TAXONOMY_TAG);
-  return post;
+  // In the same cache entry, with the same tags: changing an image's alt
+  // text expires the articles that show it (updateImageAlt).
+  const images = await findContentImages(locale, contentMediaIds(post.content));
+  return { ...post, images };
 }
 
 // Same season first (all-year posts share a season too), then a shared room.
@@ -185,7 +194,7 @@ async function findLocalizedPosts(
       coverUrl: media.url,
       coverWidth: media.width,
       coverHeight: media.height,
-      coverAlt: COVER_ALT[locale],
+      coverAlt: IMAGE_ALT[locale],
       coverFocalX: media.focalX,
       coverFocalY: media.focalY,
       seasonKey: seasons.key,
@@ -273,6 +282,30 @@ async function findLocalizedPosts(
   return rows.map((row) =>
     toLocalizedPost(row, roomsByPost.get(row.id) ?? [], tagsByPost.get(row.id) ?? []),
   );
+}
+
+// The images of an article's text, by id, with their alt text in `locale`.
+// One query, however many images the text has: one per image would send a
+// query for each, one after another (the N+1 problem). An id the library no
+// longer has is left out, and the article shows without that image.
+async function findContentImages(
+  locale: Locale,
+  ids: number[],
+): Promise<Map<number, ContentImage>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  const rows = await db
+    .select({
+      id: media.id,
+      src: media.url,
+      width: media.width,
+      height: media.height,
+      alt: IMAGE_ALT[locale],
+    })
+    .from(media)
+    .where(inArray(media.id, ids));
+  return new Map(rows.map(({ id, ...image }) => [id, image]));
 }
 
 // The ids of the posts in a room, as a subquery: posts.id IN (SELECT …).

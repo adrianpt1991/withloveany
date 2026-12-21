@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { toRichTextDoc } from "@/content/sample/content";
 import { posts } from "@/content/sample/posts";
+import { CAPTION_MAX_LENGTH } from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
 import { richTextDocSchema } from "./rich-text";
 
@@ -55,16 +57,7 @@ const validDoc: RichTextDoc = {
       content: [{ type: "paragraph", content: [{ type: "text", text: "Slow down." }] }],
     },
     { type: "horizontalRule" },
-    {
-      type: "image",
-      attrs: {
-        src: "/images/sample/kitchen-corner.jpg",
-        width: 1264,
-        height: 1568,
-        alt: "A vase of autumn branches.",
-        caption: "My favourite corner.",
-      },
-    },
+    { type: "image", attrs: { mediaId: 12, caption: "My favourite corner.", size: "wide" } },
     { type: "youtube", attrs: { videoId: "DG5SSlNQHTc" } },
   ],
 };
@@ -105,10 +98,12 @@ describe("richTextDocSchema", () => {
     expect(richTextDocSchema.safeParse({ type: "doc", content: [] }).success).toBe(true);
   });
 
-  it("accepts the content of every sample article", () => {
+  it("accepts the content of every sample article, as the seed stores it", () => {
     for (const post of posts) {
       for (const translation of Object.values(post.translations)) {
-        expect(richTextDocSchema.safeParse(translation.content).success).toBe(true);
+        // Any id will do: the schema does not look the images up.
+        const content = toRichTextDoc(translation.content, () => 1);
+        expect(richTextDocSchema.safeParse(content).success).toBe(true);
       }
     }
   });
@@ -279,4 +274,60 @@ describe("richTextDocSchema", () => {
       expect(richTextDocSchema.safeParse(value).success).toBe(false);
     },
   );
+});
+
+describe("richTextDocSchema: images", () => {
+  function docWithImage(attrs: unknown): unknown {
+    return { type: "doc", content: [{ type: "image", attrs }] };
+  }
+
+  it("accepts an image of the library, with a caption and a size", () => {
+    const doc = docWithImage({ mediaId: 3, caption: "A vase.", size: "normal" });
+    expect(richTextDocSchema.parse(doc)).toEqual(doc);
+  });
+
+  it("rejects an image without an id, or with an id that is not a whole number", () => {
+    expect(richTextDocSchema.safeParse(docWithImage({ size: "normal" })).success).toBe(false);
+    expect(
+      richTextDocSchema.safeParse(docWithImage({ mediaId: "3", size: "normal" })).success,
+    ).toBe(false);
+    expect(
+      richTextDocSchema.safeParse(docWithImage({ mediaId: 1.5, size: "normal" })).success,
+    ).toBe(false);
+  });
+
+  it("rejects a size the model does not have", () => {
+    expect(richTextDocSchema.safeParse(docWithImage({ mediaId: 3, size: "huge" })).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a caption that is too long", () => {
+    const caption = "a".repeat(CAPTION_MAX_LENGTH + 1);
+    expect(
+      richTextDocSchema.safeParse(docWithImage({ mediaId: 3, caption, size: "normal" })).success,
+    ).toBe(false);
+  });
+
+  it("drops an empty caption, and the null Tiptap writes for a missing one", () => {
+    for (const caption of [null, "", "   "]) {
+      const parsed = richTextDocSchema.parse(docWithImage({ mediaId: 3, caption, size: "normal" }));
+      expect(parsed.content[0]).toEqual({ type: "image", attrs: { mediaId: 3, size: "normal" } });
+    }
+  });
+
+  it("trims a caption", () => {
+    const parsed = richTextDocSchema.parse(
+      docWithImage({ mediaId: 3, caption: "  A vase.  ", size: "normal" }),
+    );
+    expect(parsed.content[0]).toEqual({
+      type: "image",
+      attrs: { mediaId: 3, caption: "A vase.", size: "normal" },
+    });
+  });
+
+  it("rejects an image that names its file, as the text held them before", () => {
+    const doc = docWithImage({ src: "/images/sample/vase.jpg", width: 10, height: 10, alt: "A." });
+    expect(richTextDocSchema.safeParse(doc).success).toBe(false);
+  });
 });
