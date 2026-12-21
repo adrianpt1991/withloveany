@@ -268,12 +268,6 @@
         "updatedAt": "Last modified"
       },
       "resultCount": "{count, plural, =0 {No articles} one {# article} other {# articles}}",
-      "pagination": {
-        "label": "Pages",
-        "previous": "Previous",
-        "next": "Next",
-        "page": "Page {page} of {pageCount}"
-      },
       "empty": {
         "title": "No articles yet",
         "description": "It will start as a draft: nobody will see it until you publish it.",
@@ -720,6 +714,231 @@
         }
       }
     },
+    "taxonomy": {
+      "loading": "Loading the taxonomy…",
+      "intro": "{kind, select, rooms {The rooms in the home page's “Explore by room”, the rooms page and the journal's filters. Every article has at least one. This list's order is the site's.} categories {The categories in the journal's filters; every article has one. This list's order is the site's.} other {Free tags that describe the articles (candles, hydrangeas, linen…). The site does not show them yet: they will serve search and related stories.}}",
+      "new": "{kind, select, rooms {New room} categories {New category} other {New tag}}",
+      "seasonsNote": "Seasons are not edited here: they are fixed, and each one has its color in the site's design.",
+      "empty": {
+        "title": "{kind, select, rooms {No rooms yet} categories {No categories yet} other {No tags yet}}",
+        "description": "{kind, select, rooms {Create the first one with “New room”.} categories {Create the first one with “New category”.} other {Create the first one with “New tag”, here or from an article's settings.}}"
+      },
+      "tabs": {
+        "label": "Kinds of taxonomy",
+        "rooms": "Rooms",
+        "categories": "Categories",
+        "tags": "Tags"
+      },
+      "table": {
+        "caption": "{kind, select, rooms {Rooms} categories {Categories} other {Tags}}",
+        "name": "Name",
+        "languages": "Languages",
+        "posts": "Articles",
+        "order": "Order",
+        "actions": "Actions",
+        "noName": "No name: showing its key",
+        "untranslated": "No name in English: showing another language's",
+        "edit": "Edit",
+        "editLabel": "Edit “{name}”"
+      },
+      "move": {
+        "up": "Move “{name}” up",
+        "down": "Move “{name}” down",
+        "moved": "“{name}”: position {position} of {total}",
+        "errors": {
+          "moveFailed": "It could not be moved. Try again."
+        }
+      },
+      "panel": {
+        "close": "Close",
+        "editTitle": "{kind, select, rooms {Room} categories {Category} other {Tag}} “{name}”",
+        "newTitle": "{kind, select, rooms {New room} categories {New category} other {New tag}}",
+        "usage": {
+          "title": "Where it is used",
+          "none": "{kind, select, rooms {No article uses this room.} categories {No article uses this category.} other {No article uses this tag.}}",
+          "untitled": "Untitled",
+          "status": "{status, select, draft {draft} scheduled {scheduled} other {published}}"
+        }
+      },
+      "form": {
+        "optionalLanguage": "{language} (optional)",
+        "name": "Name",
+        "slugHint": "The last part of the address. It follows the name until you change it; empty it to go back to the suggestion.",
+        "tagSlugHint": "Tags have no page on the site yet: the slug is ready for when they do. It follows the name until you change it.",
+        "slugPlaceholder": "made-from-the-name",
+        "key": "Key",
+        "keyPlaceholder": "made-from-the-english-name",
+        "keyHint": "{kind, select, rooms {It identifies this room} categories {It identifies this category} other {It identifies this tag}} in the code and the database, and it does not appear on the site. It follows the English name, and it cannot change later.",
+        "keyFixed": "{kind, select, rooms {It identifies this room} categories {It identifies this category} other {It identifies this tag}} in the code and the database. It does not appear on the site and cannot change.",
+        "saved": "{kind, select, rooms {Room saved} categories {Category saved} other {Tag saved}}",
+        "created": "{kind, select, rooms {Room created} categories {Category created} other {Tag created}}",
+        "pending": "Saving…",
+        "save": "Save changes",
+        "create": "Create",
+        "errors": {
+          "saveFailed": "It could not be saved. Try again.",
+          "notFound": "It no longer exists: someone deleted it while you were editing it.",
+          "conflict": "Someone used this key or one of these slugs while you were saving. Try again to see which.",
+          "imageNotFound": "That image is no longer in the library. Choose another one."
+        },
+        "image": {
+          "label": "Photo",
+          "hint": "Optional. It shows in the home page's “Explore by room” and on the rooms page, cropped square around its focal point.",
+          "empty": "No photo",
+          "choose": "Choose photo",
+          "change": "Change",
+          "remove": "Remove",
+          "pickerTitle": "Choose the room's photo",
+          "pickerConfirm": "Use this photo"
+        }
+      },
+      "delete": {
+        "trigger": "{kind, select, rooms {Delete room} categories {Delete category} other {Delete tag}}",
+        "title": "Delete “{name}”?",
+        "description": "{kind, select, rooms {It will be deleted with its names and slugs, and its page will no longer exist on the site. The photo stays in the library. This cannot be undone.} categories {It will be deleted with its names and slugs, and its page will no longer exist on the site. This cannot be undone.} other {It will be deleted with its names and slugs. This cannot be undone.}}",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "pending": "Deleting…",
+        "inUseNote": "{kind, select, rooms {To delete it, first remove it from {count, plural, one {the article that uses it} other {the # articles that use it}}.} categories {To delete it, first change the category of {count, plural, one {the article that uses it} other {the # articles that use it}}.} other {To delete it, first remove it from {count, plural, one {the article that uses it} other {the # articles that use it}}.}}",
+        "errors": {
+          "inUse": "{kind, select, rooms {Not deleted: an article has just started using it. See the list above.} categories {Not deleted: an article has just started using it. See the list above.} other {Not deleted: an article has just started using it. See the list above.}}",
+          "notFound": "It no longer exists: someone deleted it first.",
+          "deleteFailed": "It could not be deleted. Try again."
+        }
+      },
+      "newTag": {
+        "trigger": "New tag",
+        "close": "Close",
+        "title": "New tag",
+        "description": "It is created at once and checked in this article. Save the settings to give it the tag.",
+        "keyTaken": "A tag with the key “{key}” already exists. Find it in the list or change the English slug.",
+        "cancel": "Cancel"
+      }
+    },
+    "siteSettings": {
+      "intro": "What changes across the whole site without touching the code. Saving updates the site right away.",
+      "season": {
+        "title": "Season",
+        "legend": "Active season",
+        "description": "Gives the whole site its accent color, the home page its texts and the Seasons link its destination.",
+        "warning": "This affects the whole site: every page changes color as soon as you save.",
+        "year": "Year",
+        "yearHint": "Shown on the home page, e.g. “Autumn 2026”."
+      },
+      "social": {
+        "title": "Social",
+        "description": "The links in the footer, at the end of every article and on the About page. Leave one empty to hide it.",
+        "youtube": "YouTube",
+        "instagram": "Instagram",
+        "pinterest": "Pinterest",
+        "hint": "Your profile's full address, starting with https://.",
+        "placeholders": {
+          "youtube": "https://www.youtube.com/@yourchannel",
+          "instagram": "https://www.instagram.com/yourprofile/",
+          "pinterest": "https://www.pinterest.com/yourprofile/"
+        }
+      },
+      "video": {
+        "title": "Featured video",
+        "description": "The video in the home page's YouTube block.",
+        "label": "Video address",
+        "hint": "Paste the video's address as YouTube's Share button gives it.",
+        "preview": "Preview",
+        "empty": "Paste a YouTube video's address to see its thumbnail."
+      },
+      "spanish": {
+        "title": "Spanish version",
+        "label": "Show the language switcher",
+        "description": "Shows the EN · ES switcher in the header and the mobile menu, so readers can change language from any page. Turn it on once there are enough articles in Spanish.",
+        "note": "With the switcher hidden, the Spanish site still exists: the pages under /es, the “Also available in” link of every translated article, and the hreflang tags that tell Google which version to show."
+      },
+      "save": "Save settings",
+      "pending": "Saving…",
+      "saved": "Settings saved",
+      "errors": {
+        "saveFailed": "The settings could not be saved. Try again."
+      }
+    },
+    "users": {
+      "loading": "Loading users…",
+      "intro": "Who has an account on the site and what they can do. Readers comment on and save articles; editors also write and publish in the Studio; admins also manage users, settings and the newsletter.",
+      "resultCount": "{count, plural, =0 {No users} one {# user} other {# users}}",
+      "search": {
+        "label": "Search by name or email",
+        "placeholder": "Search by name or email…",
+        "submit": "Search",
+        "clear": "Clear search"
+      },
+      "filter": {
+        "label": "Filter by role",
+        "all": "All",
+        "reader": "Readers",
+        "editor": "Editors",
+        "admin": "Admins"
+      },
+      "table": {
+        "caption": "Users of the site",
+        "user": "User",
+        "role": "Role",
+        "createdAt": "Joined",
+        "lastSeen": "Last access",
+        "actions": "Sessions",
+        "noData": "No data"
+      },
+      "you": "You",
+      "configured": "Admin by configuration",
+      "notes": {
+        "lastSeen": "Last access: the last time they used an open session, to the day. If they signed out in every browser, there is no data.",
+        "configured": "Admin by configuration: their email is in ADMIN_EMAILS, in the server's configuration. They become admin each time they sign in, so their role is not changed here."
+      },
+      "noResults": {
+        "title": "No users match",
+        "description": "Try another search or another role.",
+        "showAll": "Show all"
+      },
+      "role": {
+        "label": "{name}'s role",
+        "change": "Change",
+        "changeLabel": "Change {name}'s role",
+        "title": "Change {name}'s role?",
+        "description": "From {from} to {to}.",
+        "allows": {
+          "reader": "As a reader, they can read, comment on, react to and save articles. They cannot open the Studio.",
+          "editor": "As an editor, they can also open the Studio: write, edit and publish articles, and manage images, comments and taxonomies.",
+          "admin": "As an admin, they can also manage users and their roles, the site settings and the newsletter."
+        },
+        "immediate": "The change applies on their next action on the site, without signing them out.",
+        "cancel": "Cancel",
+        "confirm": "Change to {role}",
+        "pending": "Changing…",
+        "saved": "{name} is now {role}",
+        "errors": {
+          "ownRole": "You cannot change your own role: ask another admin.",
+          "notAllowed": "You are no longer an admin: another admin has changed your role.",
+          "configuredAdmin": "Their email is in ADMIN_EMAILS: they are admin by configuration, and their role is not changed here.",
+          "lastAdmin": "The site would be left without any admin: another admin has just changed the roles. Check the list.",
+          "notFound": "This user no longer exists.",
+          "invalid": "This role is not valid. Reload the page and try again.",
+          "saveFailed": "The role could not be changed. Try again."
+        }
+      },
+      "sessions": {
+        "trigger": "{count, plural, =0 {No open sessions} one {Sign them out} other {Close their # sessions}}",
+        "triggerLabel": "Close {name}'s sessions",
+        "title": "Close all of {name}'s sessions?",
+        "description": "They will be signed out in every browser and will have to sign in with Google again. Closing their sessions does not take their access away: change their role for that.",
+        "cancel": "Cancel",
+        "confirm": "Close sessions",
+        "pending": "Closing…",
+        "closed": "{name}'s sessions closed",
+        "errors": {
+          "ownSessions": "To close your own session, use Sign out in your menu.",
+          "notFound": "This user no longer exists.",
+          "invalid": "This user is not valid. Reload the page and try again.",
+          "closeFailed": "Their sessions could not be closed. Try again."
+        }
+      }
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
@@ -727,10 +946,19 @@
     "flash": {
       "postDeleted": "Draft deleted",
       "imageDeleted": "Image deleted",
-      "translationDeleted": "Version deleted"
+      "translationDeleted": "Version deleted",
+      "roomDeleted": "Room deleted",
+      "categoryDeleted": "Category deleted",
+      "tagDeleted": "Tag deleted"
     },
     "toast": {
       "close": "Dismiss notice"
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pageCount}"
     },
     "validation": {
       "invalidOption": "This option isn't valid or no longer exists. Reload the page and try again.",
@@ -742,6 +970,10 @@
       "slugRequired": "Choose a slug of its own: the English version of a published or scheduled article needs one.",
       "slugTaken": "Another article already uses this slug in this language. Choose another one.",
       "slugLocked": "This link is already published and cannot change.",
+      "keyTaken": "This key already exists. Choose another one.",
+      "termSlugTaken": "Another one in this list already uses this slug in this language. Choose another one.",
+      "nameRequired": "Write the name.",
+      "nameTooLong": "Use 60 characters at most.",
       "altRequired": "Write the alt text in English.",
       "altTooLong": "Use 200 characters at most.",
       "titleRequired": "Write a title: the English version of a published or scheduled article needs one.",
@@ -750,7 +982,11 @@
       "excerptTooLong": "Use at most 300 characters.",
       "contentRequired": "Write the text: the English version of a published or scheduled article needs it.",
       "contentInvalid": "The text has something that cannot be saved. Reload the page and try again.",
-      "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it."
+      "imageMissing": "An image in the text is no longer in the library. Reload the page to see which one, then replace it or remove it.",
+      "yearInvalid": "Enter a year between 2000 and 2100.",
+      "urlInvalid": "Paste the full address, starting with https://.",
+      "urlWrongSite": "This is not the address of a profile on this network. Copy it from your profile.",
+      "videoUrlInvalid": "This is not a YouTube video's address. Copy it with the video's Share button."
     }
   },
   "Account": {

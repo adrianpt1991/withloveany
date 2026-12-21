@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { UserMenu, UserMenuPlaceholder } from "@/components/auth/user-menu";
 import { Container } from "@/components/ui/container";
 import { eyebrowStyles } from "@/components/ui/eyebrow";
-import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
+import { getSiteSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
@@ -19,15 +19,19 @@ const linkStyles = eyebrowStyles(
 
 export async function SiteHeader() {
   const t = await getTranslations("Header");
-  const navItems = await getNavItems(await getLocale());
+  const [navItems, { spanishPublished }] = await Promise.all([
+    getNavItems(await getLocale()),
+    getSiteSettings(),
+  ]);
 
   return (
     <header className="border-b border-sand">
       <Container className="grid h-19 grid-cols-[1fr_auto_1fr] items-center lg:h-28">
         <div className="flex items-center">
-          {/* MobileNav is a Client Component and cannot read the taxonomy,
-              which is server-only, so it receives the items already built. */}
-          <MobileNav items={navItems} />
+          {/* MobileNav is a Client Component and cannot read the taxonomy
+              or the settings, which are server-only, so it receives the
+              items already built and whether to offer the switcher. */}
+          <MobileNav items={navItems} showLanguageSwitcher={spanishPublished} />
 
           <nav aria-label={t("mainNav")} className="hidden lg:block">
             <ul className="flex gap-8">
@@ -47,7 +51,7 @@ export async function SiteHeader() {
         </Link>
 
         <div className="flex items-center justify-end gap-8">
-          {siteConfig.spanishPublished && <LanguageSwitcher className="hidden lg:flex" />}
+          {spanishPublished && <LanguageSwitcher className="hidden lg:flex" />}
 
           <Link
             href={{ pathname: "/", hash: "newsletter" }}

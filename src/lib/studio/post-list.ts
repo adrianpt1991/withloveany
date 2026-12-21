@@ -60,10 +60,11 @@ export function postListHref({ status, query, page = 1 }: Partial<PostListParams
   return queryString === "" ? "/studio/posts" : `/studio/posts?${queryString}`;
 }
 
-// How many pages a list of `total` articles has. At least 1: an empty list
-// is one empty page.
-export function countPages(total: number): number {
-  return Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
+// How many pages a list of `total` items has, `perPage` to a page: the
+// articles here, the users in user-list.ts. At least 1: an empty list is one
+// empty page.
+export function countPages(total: number, perPage = POSTS_PER_PAGE): number {
+  return Math.max(1, Math.ceil(total / perPage));
 }
 
 // In a LIKE or ILIKE pattern, % and _ are wildcards and \ escapes them.

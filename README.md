@@ -6,11 +6,11 @@ Live site: https://withloveany.vercel.app
 
 ## What works today
 
-The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both. Any writes, translates, schedules and publishes articles from `/studio`.
+The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both. Any writes, translates, schedules and publishes articles from `/studio`, where she also manages the rooms, categories and tags, the site's settings and its users.
 
 **Pages**
 
-- **Home:** a seasonal hero, the latest three stories, "Explore by room" tiles, the latest YouTube video and a newsletter teaser. Sign-ups are not open yet, so the button is disabled.
+- **Home:** a seasonal hero, the latest three stories, "Explore by room" tiles, a featured YouTube video and a newsletter teaser. Sign-ups are not open yet, so the button is disabled.
 - **Journal** (`/journal`): every story, filtered by season (pills) and by room and category (selects). The filters live in the URL, so a filtered view can be shared. A loading skeleton shows while results stream in.
 - **Article** (`/journal/[slug]`):
   - a cover image and reading time;
@@ -28,13 +28,16 @@ The public site is complete and reads its content from Postgres. Readers can sig
   - **Articles** (`/studio/posts`): every article, with tabs by status, a search by title and pages of 20. The filters live in the URL.
   - **An article's page** (`/studio/posts/[id]`): a tab per language with its Tiptap editor, its slug and SEO texts with a search preview, and the article's settings (cover, season, rooms, category, tags). A preview opens the article as the site would show it, at `/preview/[id]`, whatever its status. The buttons publish, schedule or unpublish it (see Publishing).
   - **Images** (`/studio/media`): the image library (see Images).
-  - Taxonomy, Comments, Newsletter, Users and Settings are placeholders that say "Próximamente".
+  - **Taxonomy** (`/studio/taxonomy`): rooms, categories and tags, with their names, slugs, photos and order (see Managing the site).
+  - **Users** (`/studio/users`), for admins: every user, with their role and sessions (see Managing users).
+  - **Settings** (`/studio/settings`), for admins: the active season, the language switcher, the featured video and the social links (see Managing the site).
+  - Comments and Newsletter are placeholders that say "Próximamente".
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
 
 **Content and database**
 
-- Articles, seasons, rooms, categories, tags and image alt text live in Postgres on Neon, through Drizzle ORM. What an article shares across languages (cover, season, rooms, date) is stored once; what changes per language (title, slug, excerpt, content, SEO texts) is stored per language.
-- Six sample articles, two of them also in Spanish, are loaded with `pnpm db:seed`, which can run again without duplicating anything.
+- Articles, seasons, rooms, categories, tags, image alt text and the site settings live in Postgres on Neon, through Drizzle ORM. What an article shares across languages (cover, season, rooms, date) is stored once; what changes per language (title, slug, excerpt, content, SEO texts) is stored per language.
+- Six sample articles, two of them also in Spanish, are loaded with `pnpm db:seed`, which can run again without duplicating anything. Running it again puts the sample articles and terms back as the sample data has them, so studio edits to them are lost; what the studio created is left alone.
 - Pages are prerendered from the database and their reads are cached. Publishing, unpublishing or updating an article refreshes the pages that show it at once (see Caching). Every deployment migrates its own database before building.
 
 See Database.
@@ -42,7 +45,7 @@ See Database.
 **Sign-in and roles**
 
 - **Google sign-in** with Better Auth. Users and sessions are stored in Postgres.
-- **Three roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`.
+- **Three roles:** reader, editor and admin. Every new user is a reader; the first admins come from `ADMIN_EMAILS`, and admins change roles in `/studio/users`.
 - **Access is checked on the server.** `/studio` needs an editor or admin, and `/account` any signed-in user.
 - **User menu:** signed-in readers see their Google photo (or their initial) in the header, with links to their account and to sign out. Editors and admins also see a link to Studio, and the mobile menu has the same links. The header stays static: the browser asks for the session after the page loads.
 
@@ -55,13 +58,13 @@ See Authentication.
 - **Slugs:** every article and taxonomy term has its own slug in each language, e.g. `/seasons/autumn` and `/es/seasons/otono`, or `/journal/candlelit-corner-for-slow-evenings` and `/es/journal/rincon-a-la-luz-de-las-velas`.
 - **Per-language articles:** an article shows only in the languages where its translation is ready (see Publishing). `/es/journal` lists the two Spanish articles, and a translated article links to its other version under its header.
 - **Search engines:** each page declares its canonical URL and `hreflang` links only for the languages it exists in, plus `x-default` for English.
-- **Language switcher:** an EN · ES switcher for the header and the mobile menu is built, but hidden until there is more Spanish content.
+- **Language switcher:** an EN · ES switcher for the header and the mobile menu, hidden until an admin turns it on in `/studio/settings`, once there is more Spanish content.
 
 See Languages.
 
 **Across the site**
 
-- **Seasonal theme:** the active season in `src/config/site.ts` sets the accent color, the home hero and the featured season.
+- **Seasonal theme:** the active season, chosen in `/studio/settings`, sets the accent color, the home hero and the featured season.
 - **SEO basics:**
   - a title and description on every page, with separate SEO texts per language for articles;
   - canonical and `hreflang` links;
@@ -82,7 +85,7 @@ The footer already links to Privacy and Terms; those pages come in later steps.
 
 ## What comes next
 
-- The studio sections that are still placeholders: taxonomy, comments, newsletter, users and settings.
+- The studio sections that are still placeholders: comments and newsletter.
 - Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
 
 The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. The approved design is in [`docs/design/`](docs/design/README.md).
@@ -168,12 +171,12 @@ The `db:*` scripts refuse to run against any endpoint other than `NEON_DEV_ENDPO
 
 ### Commands
 
-| Command                            | Description                                              |
-| ---------------------------------- | -------------------------------------------------------- |
-| `pnpm db:generate --name=<change>` | Generate a migration from the schema changes             |
-| `pnpm db:migrate`                  | Apply pending migrations                                 |
-| `pnpm db:studio`                   | Browse and edit the data at https://local.drizzle.studio |
-| `pnpm db:seed`                     | Load the sample taxonomy and posts; safe to run again    |
+| Command                            | Description                                                      |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `pnpm db:generate --name=<change>` | Generate a migration from the schema changes                     |
+| `pnpm db:migrate`                  | Apply pending migrations                                         |
+| `pnpm db:studio`                   | Browse and edit the data at https://local.drizzle.studio         |
+| `pnpm db:seed`                     | Load the sample taxonomy and posts; running it again resets them |
 
 ### Changing the schema
 
@@ -194,17 +197,18 @@ Vercel runs `pnpm db:migrate && pnpm build` (`vercel.json`), so every deployment
 
 - The guard needs `ALLOW_NON_DEV_DATABASE=true` in the Vercel environment variables for Production and Preview.
 - Preview branches copy `main`, data included, and are deleted when their deployments expire. The Neon Free plan allows 10 branches per project: delete stale `preview/*` branches in the Neon console if you get close.
-- A new production database starts empty: migrate it and load the sample content once, with `pnpm db:migrate` and `pnpm db:seed` run against `main` as shown above.
+- A new production database starts empty: migrate it and load the sample content once, with `pnpm db:migrate` and `pnpm db:seed` run against `main` as shown above. The site settings need no seed: until an admin saves them, the site uses the defaults in the code (see Managing the site).
 
 ### Caching
 
-The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts` and `src/lib/taxonomy.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`):
+The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts`, `src/lib/taxonomy.ts` and `src/lib/site-settings.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`):
 
-| Tag         | Entries                                                                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------- |
-| `posts`     | Everything that depends on which articles are published: listings, room counts, static params, slugs not found |
-| `post:<id>` | One article: its page and its slugs, which feed its `hreflang` links                                           |
-| `taxonomy`  | The names, slugs and photos of seasons, rooms, categories and tags                                             |
+| Tag             | Entries                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `posts`         | Everything that depends on which articles are published: listings, room counts, static params, slugs not found |
+| `post:<id>`     | One article: its page and its slugs, which feed its `hreflang` links                                           |
+| `taxonomy`      | The names, slugs, photos and order of seasons, rooms, categories and tags, and the articles that show them     |
+| `site-settings` | The site settings: every page, through its root layout's season                                                |
 
 **One function refreshes an article: `revalidatePost(postId)`** (`src/lib/studio/revalidate.ts`). It expires `posts` and `post:<id>` at once, so the next visit, Any's own included, waits for fresh data instead of seeing the old page. Everything that changes what the site shows of an article calls it:
 
@@ -219,36 +223,61 @@ It expires the tags in one of two ways, depending on who calls it:
 - **From a Server Action:** `updateTag()`. It also renders the current studio page again, in the action's response, and clears the browser's cache of pages, so the list and the dashboard show the change.
 - **From a Route Handler**, such as the cron job: `revalidateTag(tag, { expire: 0 })`. `updateTag()` only works in Server Actions, and `{ expire: 0 }` expires the entries at once too. The default profile, `"max"`, would serve the old page once more: the home page without the new article, and "page not found" at its address.
 
-**The taxonomy cannot be edited in the studio yet.** Its tag is only expired when the focal point of a room's photo changes. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
+Two more functions in the same file refresh the rest. Both are only called from Server Actions, with `updateTag()`:
+
+- **`revalidateTaxonomy()`** expires `taxonomy` after any change in `/studio/taxonomy`, or a tag created from an article's settings. A single tag for every page that shows a term: the taxonomy changes seldom, and finer tags would cost more to keep right. Changing the focal point of a room's photo expires it too.
+- **`revalidateSiteSettings()`** expires `site-settings` when the settings are saved. Every page carries that tag, so every page renders again on its next visit.
+
+Roles and sessions are not on the site, so changing them refreshes nothing. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
 
 ## Authentication
 
 Readers sign in with Google through [Better Auth](https://better-auth.com). There is no email and password sign-in. Users, their Google accounts and their sessions live in Postgres (`src/db/schema/auth.ts`).
 
-| File                                 | Purpose                                                               |
-| ------------------------------------ | --------------------------------------------------------------------- |
-| `src/lib/auth.ts`                    | Server configuration, server-only                                     |
-| `src/app/api/auth/[...all]/route.ts` | Serves the Better Auth endpoints under `/api/auth`                    |
-| `src/lib/auth-client.ts`             | Browser client for Client Components: sign-in, sign-out, session      |
-| `src/lib/auth/session.ts`            | `getCurrentUser()`, `requireUser()` and `requireRole()`, server-only  |
-| `src/lib/auth/roles.ts`              | The three roles and the rules that compare them                       |
-| `src/lib/auth/access-control.ts`     | Permissions for the admin plugin's endpoints under `/api/auth/admin/` |
+| File                                 | Purpose                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `src/lib/auth.ts`                    | Server configuration, server-only                                               |
+| `src/app/api/auth/[...all]/route.ts` | Serves the Better Auth endpoints under `/api/auth`                              |
+| `src/lib/auth-client.ts`             | Browser client for Client Components: sign-in, sign-out, session                |
+| `src/lib/auth/session.ts`            | `getCurrentUser()`, `requireUser()` and `requireRole()`, server-only            |
+| `src/lib/auth/roles.ts`              | The three roles and the rules that compare them                                 |
+| `src/lib/auth/access-control.ts`     | The admin plugin's permissions; its HTTP endpoints are off (see Managing users) |
 
 ### Roles
 
 Roles come from Better Auth's admin plugin and are stored in `users.role`. Each role can do everything the roles before it can. The full table is in [`docs/concept.md`](docs/concept.md).
 
-| Role     | Can also                                                   |
-| -------- | ---------------------------------------------------------- |
-| `reader` | Comment, give a ♡ and save articles. Every new user is one |
-| `editor` | Write and publish in `/studio`, moderate comments          |
-| `admin`  | Send the newsletter, change site settings and users' roles |
+| Role     | Can also                                                               |
+| -------- | ---------------------------------------------------------------------- |
+| `reader` | Comment, give a ♡ and save articles. Every new user is one             |
+| `editor` | Write and publish in `/studio`, manage the taxonomy, moderate comments |
+| `admin`  | Send the newsletter, change site settings and users' roles             |
 
 - **The first admins come from `ADMIN_EMAILS`.** A listed user is created as admin. An existing user becomes admin the next time they sign in after their email is added to the list.
 - **Only Google-verified emails count**, so nobody becomes admin with an address that is not theirs.
-- **The list only promotes, never demotes.** To remove an admin, take their email off the list and change their role.
-- **Users cannot set their own role.** Better Auth rejects it, and only admins can call the `/api/auth/admin/*` endpoints.
+- **The list only promotes, never demotes.** To demote a listed admin, take their email off the list and redeploy (the server reads it when it starts; locally, restart `pnpm dev`). Then change their role in `/studio/users`.
+- **Only admins change roles,** in `/studio/users`, and never their own (see Managing users).
 - **The menus only show or hide links.** Access is always checked on the server.
+
+### Managing users
+
+`/studio/users`, for admins only, lists every user with their photo, name, email, role, the day they joined and when they were last seen. It has a search by name or email, tabs by role and pages of 20; on phones the table becomes cards. "Last seen" is the most recent `updated_at` of the user's sessions, which Better Auth refreshes at most once a day. It shows "—" once they have no session left.
+
+Each row can change the user's role and close all their sessions, which deletes their rows in `sessions`. Both ask for a confirmation first. The Server Actions are in `src/lib/studio/user-actions.ts`. Whatever the page shows, they refuse on the server:
+
+- **changing your own role**, or closing your own sessions ("Salir" does that);
+- **changing a user in `ADMIN_EMAILS`**: the list would make them admin again at their next sign-in. The page shows them as "Admin por configuración", without a select;
+- **leaving the site without an admin**;
+- **any change from a user who is no longer an admin.**
+
+The rules are in `src/lib/studio/user-rules.ts`, with tests. The action checks them inside a transaction that first locks every admin's row (`SELECT … FOR UPDATE`): if two admins demote each other at the same time, the second waits, then finds that its change would leave no admin.
+
+**A change applies on the user's next request,** without signing in again:
+
+- **Better Auth's cookie cache is off,** its default, so every request reads the session and the role from the database. With it on, a signed cookie would keep the old role for up to five minutes, and closing the sessions would not cut that short.
+- **`getCurrentUser()` asks for the session with `disableCookieCache: true`,** so the role checks keep reading the database even if the cache is turned on one day.
+
+**Better Auth's admin endpoints are off.** The admin plugin serves `/api/auth/admin/set-role`, `impersonate-user` and others, which an admin could call with `fetch()` to skip these rules. `disabledPaths` in `src/lib/auth.ts` turns all of them off, so they answer 404, while the server can still call `auth.api`. The plugin stays: it adds the `role` field and gives every new user the reader role.
 
 ### Private pages
 
@@ -338,7 +367,7 @@ The panel edits the alt texts, copies the URL and deletes the image.
   - the images inside an article's text, which are never cropped;
   - the About photo, which is not in the library.
 
-- **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it: an article's cover, in its settings, or an image inside its text, in the editor. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
+- **The picker** (`src/components/studio/media/image-picker-dialog.tsx`) chooses an image from the library, or uploads one, and returns it to whoever opened it: an article's cover, in its settings, an image inside its text, in the editor, or a room's photo, in the taxonomy. It reads the library from `GET /api/studio/media?q=&offset=`, a route handler, and not from a Server Action: Next.js runs Server Actions one at a time, as changes, so reading through them would queue each page.
 - **Cost.** Every studio thumbnail is an image transformation on Vercel, which counts toward the Hobby plan's monthly limit. The `sizes` of each grid keep it to one or two widths per image.
 
 ## Publishing
@@ -418,18 +447,59 @@ curl -i -H "Authorization: Bearer <your CRON_SECRET>" http://localhost:3000/api/
 
 To have something to publish, schedule a complete draft in the studio, then set its `scheduled_at` to a past date with `pnpm db:studio` and call the route again.
 
+## Managing the site
+
+Besides articles and images, the studio manages what used to change only with the code. Each page and each Server Action checks the role itself.
+
+| Section            | Who                | What it changes                                                               |
+| ------------------ | ------------------ | ----------------------------------------------------------------------------- |
+| `/studio/taxonomy` | Editors and admins | Rooms, categories and tags: names, slugs, room photos and order               |
+| `/studio/settings` | Admins             | The active season, the language switcher, the featured video and social links |
+| `/studio/users`    | Admins             | Users' roles and sessions (see Managing users)                                |
+
+What stays in the code:
+
+- **`siteConfig`** in `src/config/site.ts`: the site's name, the studio's language and the time zone.
+- **The four seasons** (`SEASONS` in the same file), with their colors in `src/app/globals.css`. Their names and slugs come from `pnpm db:seed`.
+- **The default site settings** (`defaultSiteSettings`), see below.
+- **The first admins,** in `ADMIN_EMAILS` (see Roles).
+
+### Site settings
+
+The settings are one row of the `site_settings` table. Its `id` is always 1: a check constraint refuses a second row.
+
+- **While the table is empty, the site uses `defaultSiteSettings`** (`src/config/site.ts`). A new database, production included, needs no seed: the site shows the defaults until an admin saves the form for the first time. From then on the row wins, and changing the defaults changes nothing.
+- **What they hold:**
+  - the active season and its year: the accent color, the home hero and the Seasons link;
+  - the language switcher (`spanishPublished`), off by default (see Languages);
+  - the home page's featured video, pasted as a YouTube URL and stored as its id;
+  - the YouTube, Instagram and Pinterest links of the footer, the About page and the video block. An empty link is hidden, and each one must be an `https` address on its network's own site.
+- **Every page reads them** with `getSiteSettings()` (`src/lib/site-settings.ts`), cached with the `site-settings` tag: the root layout needs the season for the accent color. Saving expires the tag (see Caching). The studio's form reads the row without the cache.
+
+### Taxonomy
+
+`/studio/taxonomy` has a tab for rooms, one for categories and one for tags. Seasons are fixed in the code and are not edited there.
+
+- **A term** has a key, which names it in the code and never changes, and a name and a slug per language. Rooms and categories need both languages, because they have pages and filters in each. A tag's Spanish is optional: an article in Spanish leaves out a tag without it. A room also has a photo from the image library.
+- **Order.** Rooms and categories keep the order chosen with "Subir" and "Bajar" (`sort_order`), which the site's menus, filters and the home page's rooms follow. Tags are listed alphabetically.
+- **Slugs lock** while a published article uses the term: links to its pages must keep working.
+- **Deleting.** Only a term that no article uses, whatever the article's status. The database refuses it too.
+- **Every change** calls `revalidateTaxonomy()` (see Caching).
+
+`pnpm db:seed` puts back the names, slugs and room photos of the sample terms, but keeps their order and focal points. Terms created in the studio are left alone.
+
 ## Languages
 
 [next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
 
 ### What is translated, and where
 
-| Content        | Where                                                                                                                                                                   |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys      |
-| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language    |
-| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every term must exist in every language       |
-| Image alt text | `alt_en` (required) and `alt_es` on each `media` row; Spanish falls back to English. Images inside an article carry their alt text and caption in the article's content |
+| Content        | Where                                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys                                                  |
+| Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language                                                |
+| Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every season, room and category must exist in every language; a tag's Spanish is optional |
+| Image alt text | `alt_en` (required) and `alt_es` on each `media` row; Spanish falls back to English. Images inside an article carry their alt text and caption in the article's content                                             |
 
 ### Links between languages
 
@@ -464,7 +534,7 @@ The sample articles' translations come from `src/content/sample/posts.ts`, and `
 
 ### The language switcher
 
-The EN · ES switcher in the header and the mobile menu is hidden while `spanishPublished` is `false` in `src/config/site.ts`. Turn it on once there are enough Spanish articles. The link from each article to its translation shows either way.
+The EN · ES switcher in the header and the mobile menu is hidden until an admin turns on "Mostrar el selector de idioma" in `/studio/settings` (`spanishPublished`, off by default). Turn it on once there are enough Spanish articles. The `/es` pages, their `hreflang` links and the link from each article to its translation exist either way.
 
 ### Limits
 
@@ -472,33 +542,33 @@ The EN · ES switcher in the header and the mobile menu is hidden while `spanish
 
 ## Project structure
 
-| Path                     | Contents                                                                                                  |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `src/app/[locale]/`      | Public pages; the `(site)` group adds the header and footer                                               |
-| `src/app/studio/`        | Private panel for editors and admins, with its own root layout and styles                                 |
-| `src/components/`        | UI components, grouped by area; `ui/` holds the primitives                                                |
-| `src/components/studio/` | The studio's components; `ui/` holds its shadcn/ui primitives                                             |
-| `src/lib/`               | Server-only data access (`posts.ts`, `taxonomy.ts`) and helpers                                           |
-| `src/lib/auth.ts`        | Better Auth configuration, see Authentication                                                             |
-| `src/lib/auth/`          | Roles, permissions and the server helper for the current user                                             |
-| `src/lib/studio/`        | The studio's queries, Server Actions and helpers: articles, publishing, scheduling, images, cache refresh |
-| `src/lib/validation/`    | Zod schemas for everything the studio sends                                                               |
-| `src/lib/media/`         | Image helpers: preparing an upload, upload rules, focal point                                             |
-| `src/app/api/auth/`      | Better Auth endpoints                                                                                     |
-| `src/app/api/studio/`    | The image library's page reads and upload tokens, for the studio                                          |
-| `src/app/api/cron/`      | The cron job that publishes scheduled articles (see Publishing)                                           |
-| `src/i18n/`              | next-intl routing, navigation helpers and request config                                                  |
-| `src/lib/content/`       | Content types (posts, taxonomy, rich text) and pure helpers                                               |
-| `src/content/sample/`    | Sample posts and taxonomy, the source data of `pnpm db:seed`                                              |
-| `src/db/`                | Drizzle schema, database client, write guard and seed script                                              |
-| `drizzle/`               | Migrations generated by drizzle-kit, committed                                                            |
-| `src/config/site.ts`     | Site settings: active season, language switcher, studio language, time zone, latest video, social links   |
-| `messages/`              | UI translations (`en.json`, `es.json`)                                                                    |
-| `docs/`                  | Product concept and design references                                                                     |
-| `vercel.json`            | Vercel's build command, which migrates first, and the cron job                                            |
+| Path                     | Contents                                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/[locale]/`      | Public pages; the `(site)` group adds the header and footer                                                                               |
+| `src/app/studio/`        | Private panel for editors and admins, with its own root layout and styles                                                                 |
+| `src/components/`        | UI components, grouped by area; `ui/` holds the primitives                                                                                |
+| `src/components/studio/` | The studio's components; `ui/` holds its shadcn/ui primitives                                                                             |
+| `src/lib/`               | Server-only data access (`posts.ts`, `taxonomy.ts`, `site-settings.ts`) and helpers                                                       |
+| `src/lib/auth.ts`        | Better Auth configuration, see Authentication                                                                                             |
+| `src/lib/auth/`          | Roles, permissions and the server helper for the current user                                                                             |
+| `src/lib/studio/`        | The studio's queries, Server Actions and helpers: articles, publishing, scheduling, images, taxonomy, site settings, users, cache refresh |
+| `src/lib/validation/`    | Zod schemas for everything the studio sends                                                                                               |
+| `src/lib/media/`         | Image helpers: preparing an upload, upload rules, focal point                                                                             |
+| `src/app/api/auth/`      | Better Auth endpoints                                                                                                                     |
+| `src/app/api/studio/`    | The image library's page reads and upload tokens, for the studio                                                                          |
+| `src/app/api/cron/`      | The cron job that publishes scheduled articles (see Publishing)                                                                           |
+| `src/i18n/`              | next-intl routing, navigation helpers and request config                                                                                  |
+| `src/lib/content/`       | Content types (posts, taxonomy, rich text) and pure helpers                                                                               |
+| `src/content/sample/`    | Sample posts and taxonomy, the source data of `pnpm db:seed`                                                                              |
+| `src/db/`                | Drizzle schema, database client, write guard and seed script                                                                              |
+| `drizzle/`               | Migrations generated by drizzle-kit, committed                                                                                            |
+| `src/config/site.ts`     | What only changes with the code (name, studio language, time zone), the seasons and the default site settings                             |
+| `messages/`              | UI translations (`en.json`, `es.json`)                                                                                                    |
+| `docs/`                  | Product concept and design references                                                                                                     |
+| `vercel.json`            | Vercel's build command, which migrates first, and the cron job                                                                            |
 
 Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, and phase 2, the database and sign-in, are done. Phase 3, the studio, is under way: Any can write, translate, schedule and publish articles, with the images of her library.
+Work in progress. Phase 1, the public site, and phase 2, the database and sign-in, are done. Phase 3, the studio, is under way: Any can write, translate, schedule and publish articles, with the images of her library, and manage the taxonomy, the site's settings and its users.

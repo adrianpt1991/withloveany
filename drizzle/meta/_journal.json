@@ -57,6 +57,20 @@
       "when": 1797856582980,
       "tag": "0007_publishing",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797865838646,
+      "tag": "0008_taxonomy_sort_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797868120924,
+      "tag": "0009_site_settings",
+      "breakpoints": true
     }
   ]
 }

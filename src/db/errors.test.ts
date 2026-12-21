@@ -1,7 +1,7 @@
 import { DrizzleQueryError } from "drizzle-orm";
 import { DatabaseError } from "pg";
 import { describe, expect, it } from "vitest";
-import { isUniqueViolation } from "./errors";
+import { isForeignKeyViolation, isUniqueViolation } from "./errors";
 import { POST_SLUG_UNIQUE } from "./schema";
 
 // The error the pg driver raises, as Postgres reports it. Built by hand: the
@@ -50,6 +50,35 @@ describe("isUniqueViolation", () => {
     "ignores %j, which is not an error",
     (value) => {
       expect(isUniqueViolation(value, POST_SLUG_UNIQUE)).toBe(false);
+    },
+  );
+});
+
+describe("isForeignKeyViolation", () => {
+  it("recognizes a write that a foreign key refused", () => {
+    const error = queryError(databaseError("23503", "posts_cover_media_id_media_id_fk"));
+    expect(isForeignKeyViolation(error)).toBe(true);
+  });
+
+  it("recognizes a delete that an ON DELETE RESTRICT key refused", () => {
+    // 23001: restrict_violation, what Postgres raises when deleting a room
+    // that post_rooms still points to.
+    const error = queryError(databaseError("23001", "post_rooms_room_id_rooms_id_fk"));
+    expect(isForeignKeyViolation(error)).toBe(true);
+  });
+
+  it("recognizes the driver's error when Drizzle did not wrap it", () => {
+    expect(isForeignKeyViolation(databaseError("23503"))).toBe(true);
+  });
+
+  it("ignores other database errors", () => {
+    expect(isForeignKeyViolation(queryError(databaseError("23505", POST_SLUG_UNIQUE)))).toBe(false);
+  });
+
+  it.each([null, undefined, "23503", { code: "23503" }, new Error("23503")])(
+    "ignores %j, which is not a database error",
+    (value) => {
+      expect(isForeignKeyViolation(value)).toBe(false);
     },
   );
 });

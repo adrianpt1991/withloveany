@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale } from "next-intl";
-import { siteConfig } from "@/config/site";
+import { getSiteSettings } from "@/lib/site-settings";
 import { getSeasons } from "@/lib/taxonomy";
 
 export type NavItem = {
@@ -13,8 +13,8 @@ export type NavItem = {
 // Seasons opens the active season's page, whose slug depends on the locale
 // (/seasons/autumn, /es/seasons/otono), so the items are built per locale.
 export async function getNavItems(locale: Locale): Promise<NavItem[]> {
-  const seasons = await getSeasons(locale);
-  const activeSeason = seasons.find((season) => season.key === siteConfig.activeSeason);
+  const [seasons, settings] = await Promise.all([getSeasons(locale), getSiteSettings()]);
+  const activeSeason = seasons.find((season) => season.key === settings.activeSeason);
 
   return [
     { label: "journal", href: "/journal" },

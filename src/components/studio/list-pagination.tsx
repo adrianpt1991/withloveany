@@ -4,34 +4,35 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/studio/ui/button";
 import { siteConfig } from "@/config/site";
-import type { PostStatus } from "@/lib/content/types";
-import { postListHref } from "@/lib/studio/post-list";
 import { cn } from "@/lib/utils";
 
-type PostsPaginationProps = {
-  status?: PostStatus;
-  query?: string;
+type ListPaginationProps = {
   page: number;
   pageCount: number;
+  // The URL of a page of this list, keeping its filters and its search.
+  hrefForPage: (page: number) => string;
   className?: string;
 };
 
-// Previous and next page, keeping the status and the search. Nothing when
-// the list fits on one page.
-export async function PostsPagination({
-  status,
-  query,
+// Previous and next page of a studio list: the articles, the users. Nothing
+// when the list fits on one page.
+//
+// A Server Component, so hrefForPage can be a function: it runs here, on the
+// server, and only the links reach the browser. A Client Component could
+// not receive it, since functions cannot be sent to the browser.
+export async function ListPagination({
   page,
   pageCount,
+  hrefForPage,
   className,
-}: PostsPaginationProps) {
+}: ListPaginationProps) {
   if (pageCount <= 1) {
     return null;
   }
 
   const t = await getTranslations({
     locale: siteConfig.studioLocale,
-    namespace: "Studio.posts.pagination",
+    namespace: "Studio.pagination",
   });
 
   const previous = (
@@ -53,10 +54,7 @@ export async function PostsPagination({
       className={cn("flex items-center justify-between gap-4", className)}
     >
       {page > 1 ? (
-        <Link
-          href={postListHref({ status, query, page: page - 1 })}
-          className={buttonVariants({ variant: "outline" })}
-        >
+        <Link href={hrefForPage(page - 1)} className={buttonVariants({ variant: "outline" })}>
           {previous}
         </Link>
       ) : (
@@ -66,10 +64,7 @@ export async function PostsPagination({
       <p className="text-sm text-muted-foreground">{t("page", { page, pageCount })}</p>
 
       {page < pageCount ? (
-        <Link
-          href={postListHref({ status, query, page: page + 1 })}
-          className={buttonVariants({ variant: "outline" })}
-        >
+        <Link href={hrefForPage(page + 1)} className={buttonVariants({ variant: "outline" })}>
           {next}
         </Link>
       ) : (

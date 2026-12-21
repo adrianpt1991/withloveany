@@ -4,13 +4,15 @@ import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { highlightOnDark } from "@/components/ui/highlight";
-import { siteConfig } from "@/config/site";
+import { getSiteSettings } from "@/lib/site-settings";
 
 const TITLE_ID = "video-block-title";
 
-// The latest YouTube video, on a cocoa section, with a link to the channel.
+// The featured YouTube video (the site settings), on a cocoa section, with
+// a link to the channel.
 export async function VideoBlock() {
   const t = await getTranslations("Home.video");
+  const { featuredVideoId, social } = await getSiteSettings();
 
   return (
     // The global focus ring takes the seasonal accent, which is hard to see
@@ -21,7 +23,7 @@ export async function VideoBlock() {
       className="bg-cocoa py-14 text-sand md:py-24 [&_:focus-visible]:outline-brass-light"
     >
       <Container className="grid gap-10 md:grid-cols-[7fr_5fr] md:items-center md:gap-16">
-        <YoutubeEmbed videoId={siteConfig.latestVideoId} />
+        <YoutubeEmbed videoId={featuredVideoId} />
 
         <div>
           <Eyebrow tone="inherit">{t("eyebrow")}</Eyebrow>
@@ -32,9 +34,9 @@ export async function VideoBlock() {
 
           <p className="mt-5 text-lg">{t("intro")}</p>
 
-          {siteConfig.social.youtube && (
+          {social.youtube && (
             <a
-              href={siteConfig.social.youtube}
+              href={social.youtube}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonStyles("light", "mt-8 w-full md:w-auto")}

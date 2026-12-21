@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { FieldError } from "@/components/studio/field-error";
 import { Button } from "@/components/studio/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/studio/ui/card";
@@ -9,10 +9,11 @@ import { NativeSelect, NativeSelectOption } from "@/components/studio/ui/native-
 import { useToastManager } from "@/components/studio/ui/toast";
 import type { PostStatus } from "@/lib/content/types";
 import type { StudioImage } from "@/lib/studio/media-list";
-import { savePostSettings } from "@/lib/studio/post-actions";
+import { savePostSettings, type SavePostSettingsState } from "@/lib/studio/post-actions";
 import type { PostSettingsValues } from "@/lib/studio/post-settings";
 import type { TaxonomyOption, TaxonomyOptions } from "@/lib/studio/taxonomy";
 import type { ValidationError } from "@/lib/validation/errors";
+import { NewTagDialog } from "./new-tag-dialog";
 import { PostCoverField } from "./post-cover-field";
 
 type PostSettingsFormProps = {
@@ -58,6 +59,17 @@ export function PostSettingsForm({
       add({ title: savedMessage });
     }
   }, [state, add, savedMessage]);
+
+  // The tags created here with "Nueva etiqueta", checked from the start, as
+  // long as the form has not been saved since: then the saved choices are
+  // the defaults again (state.values). Kept with the state they follow,
+  // rather than reset in an effect after a save, so no render shows them
+  // checked once the form is saved without them.
+  const [created, setCreated] = useState<{ after: SavePostSettingsState; keys: string[] }>({
+    after: null,
+    keys: [],
+  });
+  const createdTagKeys = created.after === state ? created.keys : [];
 
   const values = state?.values ?? defaults;
   const errors = state?.fieldErrors ?? {};
@@ -139,21 +151,31 @@ export function PostSettingsForm({
             <FieldError id="settings-category-error" error={errors.categoryKey} />
           </div>
 
-          {options.tags.length > 0 ? (
-            <CheckboxGroup
-              id="settings-tags"
-              legend={t("settings.tags")}
-              name="tagKeys"
-              options={options.tags}
-              checked={values.tagKeys}
-              error={errors.tagKeys}
-            />
-          ) : (
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">{t("settings.tags")}</p>
-              <p className="text-sm text-muted-foreground">{t("settings.noTags")}</p>
+          <div className="flex flex-col gap-3">
+            {options.tags.length > 0 ? (
+              <CheckboxGroup
+                id="settings-tags"
+                legend={t("settings.tags")}
+                name="tagKeys"
+                options={options.tags}
+                checked={[...values.tagKeys, ...createdTagKeys]}
+                error={errors.tagKeys}
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">{t("settings.tags")}</p>
+                <p className="text-sm text-muted-foreground">{t("settings.noTags")}</p>
+              </div>
+            )}
+            {/* The new tag arrives with the page the action renders again,
+                as a new checkbox: it mounts checked. The boxes already
+                there keep what Any checked, saved or not. */}
+            <div>
+              <NewTagDialog
+                onCreated={(key) => setCreated({ after: state, keys: [...createdTagKeys, key] })}
+              />
             </div>
-          )}
+          </div>
 
           {state?.error && (
             <p role="alert" className="text-sm text-destructive">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { siteConfig, titleTemplate } from "@/config/site";
 import { getSiteUrl } from "@/lib/env";
+import { getSiteSettings } from "@/lib/site-settings";
 import { fontVariables } from "../fonts";
 import "./studio.css";
 
@@ -20,16 +21,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function StudioLayout({ children }: LayoutProps<"/studio">) {
+export default async function StudioLayout({ children }: LayoutProps<"/studio">) {
+  // The site's season: its accent colors, for the studio's 404 page, which
+  // is the site's (not-found.tsx).
+  const { activeSeason } = await getSiteSettings();
+
   return (
     // The studio's language. Menus and panels render at the end of <body>,
     // outside the frame, and take theirs from here. The 404 page, which is
     // the site's, sets its own (not-found.tsx).
-    <html
-      lang={siteConfig.studioLocale}
-      data-season={siteConfig.activeSeason}
-      className={fontVariables}
-    >
+    <html lang={siteConfig.studioLocale} data-season={activeSeason} className={fontVariables}>
       <body className="antialiased">
         {/* Messages in the request's language, the site's default under
             /studio, for the site's components on the 404 page. The frame

@@ -36,6 +36,7 @@ export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAXONOMY_TAG);
+  // In the order chosen in /studio/taxonomy; the id breaks ties.
   return db
     .select({
       key: rooms.key,
@@ -57,14 +58,15 @@ export async function getRooms(locale: Locale): Promise<LocalizedRoom[]> {
       and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
     )
     .leftJoin(media, eq(media.id, rooms.coverMediaId))
-    .orderBy(asc(rooms.id));
+    .orderBy(asc(rooms.sortOrder), asc(rooms.id));
 }
 
 export async function getCategories(locale: Locale): Promise<LocalizedTerm[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAXONOMY_TAG);
-  return categoriesIn(locale).orderBy(asc(categories.id));
+  // As for rooms.
+  return categoriesIn(locale).orderBy(asc(categories.sortOrder), asc(categories.id));
 }
 
 export async function getSeasonBySlug(

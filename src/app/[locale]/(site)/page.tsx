@@ -6,9 +6,9 @@ import { NewsletterSignup } from "@/components/home/newsletter-signup";
 import { SeasonalHero } from "@/components/home/seasonal-hero";
 import { VideoBlock } from "@/components/home/video-block";
 import { CurrentPagePaths } from "@/components/layout/localized-paths-context";
-import { siteConfig } from "@/config/site";
 import { localizedAlternates, localizedPaths } from "@/lib/localized-paths";
 import { getPosts } from "@/lib/posts";
+import { getSiteSettings } from "@/lib/site-settings";
 import { getRooms } from "@/lib/taxonomy";
 
 const PATHS = localizedPaths({ pathname: "/" });
@@ -24,8 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const locale = await getLocale();
+  const { activeSeason, activeSeasonYear } = await getSiteSettings();
+  // The season is part of getPosts' cache key: a new active season is a new
+  // entry, read fresh, so changing it needs no other tag.
   const [seasonPosts, latestPosts, rooms] = await Promise.all([
-    getPosts({ locale, season: siteConfig.activeSeason, limit: 1 }),
+    getPosts({ locale, season: activeSeason, limit: 1 }),
     getPosts({ locale, limit: 3 }),
     getRooms(locale),
   ]);
@@ -33,7 +36,11 @@ export default async function HomePage() {
   return (
     <main>
       <CurrentPagePaths paths={PATHS} />
-      <SeasonalHero post={seasonPosts.at(0) ?? null} />
+      <SeasonalHero
+        season={activeSeason}
+        year={activeSeasonYear}
+        post={seasonPosts.at(0) ?? null}
+      />
       <LatestPosts posts={latestPosts} />
       <ExploreRooms rooms={rooms} />
       <VideoBlock />

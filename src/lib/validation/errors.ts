@@ -19,6 +19,14 @@ export const VALIDATION_ERRORS = [
   "slugRequired",
   "slugTaken",
   "slugLocked",
+  // A room's, category's or tag's key or slug that another term of its kind
+  // already uses (in the slug's language).
+  "keyTaken",
+  "termSlugTaken",
+  // A room's, category's or tag's name: missing (in English, or in Spanish
+  // for rooms and categories, or next to a Spanish slug), or too long.
+  "nameRequired",
+  "nameTooLong",
   "altRequired",
   "altTooLong",
   // A translation's fields: too long, or missing from the English version
@@ -33,6 +41,13 @@ export const VALIDATION_ERRORS = [
   "contentInvalid",
   // An image in the text that the library no longer has.
   "imageMissing",
+  // The site settings: the season's year out of range, a social link that
+  // is not a full https address or not a profile on its platform, and a
+  // featured video that is not a YouTube address.
+  "yearInvalid",
+  "urlInvalid",
+  "urlWrongSite",
+  "videoUrlInvalid",
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];
