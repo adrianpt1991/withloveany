@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { toRichTextDoc } from "@/content/sample/content";
+import { posts } from "@/content/sample/posts";
 import { MARK_TYPES, NODE_TYPES } from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
 import { richTextDocSchema } from "@/lib/validation/rich-text";
@@ -7,7 +9,7 @@ import { canEditContent, editorDocument, editorSchema } from "./extensions";
 // The editor may only write what the model has, which is what the site can
 // render and the Zod schema accepts.
 
-// Everything the editor can write today.
+// Everything the editor can write: every node and mark of the model.
 const editorDoc: RichTextDoc = {
   type: "doc",
   content: [
@@ -29,6 +31,26 @@ const editorDoc: RichTextDoc = {
     { type: "paragraph" },
     { type: "image", attrs: { mediaId: 3, caption: "A vase.", size: "wide" } },
     { type: "image", attrs: { mediaId: 4, size: "normal" } },
+    {
+      type: "blockquote",
+      attrs: { attribution: "William Morris" },
+      content: [
+        { type: "paragraph", content: [{ type: "text", text: "Have nothing in your house" }] },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "that you do not know to be useful." }],
+        },
+      ],
+    },
+    // As a quote without an attribution is saved: the Zod schema drops the
+    // editor's null.
+    {
+      type: "blockquote",
+      attrs: {},
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Slow down." }] }],
+    },
+    { type: "horizontalRule" },
+    { type: "youtube", attrs: { videoId: "DG5SSlNQHTc" } },
     { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Two" }] },
     { type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Three" }] },
     {
@@ -57,9 +79,10 @@ const editorDoc: RichTextDoc = {
 };
 
 describe("the editor's schema", () => {
-  it("only has node types the model has", () => {
-    const nodeTypes = Object.keys(editorSchema.nodes);
-    expect(nodeTypes.filter((type) => !NODE_TYPES.includes(type as never))).toEqual([]);
+  // Both ways: the editor writes nothing the site cannot render, and every
+  // block the site renders can be written in the editor.
+  it("has exactly the node types the model has", () => {
+    expect(Object.keys(editorSchema.nodes).toSorted()).toEqual(NODE_TYPES.toSorted());
   });
 
   it("only has mark types the model has", () => {
@@ -95,6 +118,35 @@ describe("the editor's schema", () => {
     expect(canEditContent(doc)).toBe(false);
   });
 
+  it("gives a quote no attribution until it has one, also one saved before attributions", () => {
+    const [quote] = editorDocument({
+      type: "doc",
+      content: [
+        {
+          type: "blockquote",
+          content: [{ type: "paragraph", content: [{ type: "text", text: "Slow down." }] }],
+        },
+      ],
+    }).content;
+    expect(quote).toMatchObject({ type: "blockquote", attrs: { attribution: null } });
+  });
+
+  it("does not allow a heading inside a quote", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        {
+          type: "blockquote",
+          content: [
+            { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "No" }] },
+          ],
+        },
+      ],
+      // The model does not allow it either.
+    } as unknown as RichTextDoc;
+    expect(canEditContent(doc)).toBe(false);
+  });
+
   it("does not allow a heading inside a list item", () => {
     const doc = {
       type: "doc",
@@ -126,11 +178,16 @@ describe("canEditContent", () => {
     expect(canEditContent({ type: "doc", content: [] })).toBe(true);
   });
 
-  it("turns down a document with a node the editor does not have yet", () => {
-    const doc: RichTextDoc = {
-      type: "doc",
-      content: [{ type: "youtube", attrs: { videoId: "DG5SSlNQHTc" } }],
-    };
+  it("opens every sample article, as the seed stores it", () => {
+    for (const post of posts) {
+      for (const translation of Object.values(post.translations)) {
+        expect(canEditContent(toRichTextDoc(translation.content, () => 1))).toBe(true);
+      }
+    }
+  });
+
+  it("turns down a document with a node type the model does not have", () => {
+    const doc = { type: "doc", content: [{ type: "table" }] } as unknown as RichTextDoc;
     expect(canEditContent(doc)).toBe(false);
   });
 });

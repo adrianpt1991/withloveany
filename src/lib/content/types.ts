@@ -43,9 +43,11 @@ export type OrderedListNode = {
   content: ListItemNode[];
 };
 
-// Rendered as the pull quote.
+// Rendered as the pull quote. Its attribution, if it has one, is plain text
+// shown under it. Quotes saved before it existed have no attrs.
 export type BlockquoteNode = {
   type: "blockquote";
+  attrs?: { attribution?: string };
   content: ParagraphNode[];
 };
 
@@ -77,6 +79,7 @@ export type ImageNode = {
 // text in the page's language.
 export type ContentImage = ImageFile & { alt: string };
 
+// A YouTube video: only its id (src/lib/content/youtube.ts).
 export type YoutubeNode = {
   type: "youtube";
   attrs: { videoId: string };

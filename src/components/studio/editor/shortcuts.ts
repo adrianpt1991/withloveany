@@ -16,6 +16,7 @@ export const SHORTCUTS = {
   link: ["Mod", "K"],
   bulletList: ["Mod", "Shift", "8"],
   orderedList: ["Mod", "Shift", "7"],
+  quote: ["Mod", "Shift", "B"],
 } as const satisfies Record<string, Shortcut>;
 
 // A Mac writes modifiers as symbols, in the order ⌥ ⇧ ⌘ and without

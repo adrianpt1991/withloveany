@@ -21,7 +21,8 @@ import {
 import { CAPTION_MAX_LENGTH, IMAGE_SIZES, type ImageSize } from "@/lib/content/rich-text";
 import { altIn, type StudioImage } from "@/lib/studio/media-list";
 import { cn } from "@/lib/utils";
-import { useImageView } from "./image-view-context";
+import { NodeTextField } from "./node-text-field";
+import { useNodeViewContext } from "./node-view-context";
 
 // How wide the image is in the editor, for next/image: the text column, or
 // the whole writing area beside the settings.
@@ -47,7 +48,7 @@ export function ImageNodeView({
   editor,
 }: NodeViewProps) {
   const t = useTranslations("Studio.posts.editor.image");
-  const { images, addImage, readOnly, lang } = useImageView();
+  const { images, addImage, readOnly, lang } = useNodeViewContext();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   // Tiptap types attributes loosely: the schema (image-node.ts) sets them.
@@ -118,13 +119,16 @@ export function ImageNodeView({
         )}
       </div>
 
-      <CaptionField
-        caption={caption}
+      {/* Written as the site shows it. */}
+      <NodeTextField
+        value={caption}
         onChange={(value) => updateAttributes({ caption: value })}
+        maxLength={CAPTION_MAX_LENGTH}
         readOnly={readOnly}
         lang={lang}
         label={t("captionLabel")}
         placeholder={t("captionPlaceholder")}
+        className="mt-3 px-5 pb-1 font-display text-base text-stone italic md:px-0"
       />
 
       <ImagePickerDialog
@@ -195,58 +199,5 @@ function ImageMenu({ size, disabled, onSizeChange, onReplace, onRemove }: ImageM
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-type CaptionFieldProps = {
-  // The caption in the document.
-  caption: string;
-  onChange: (caption: string) => void;
-  readOnly: boolean;
-  lang: string;
-  label: string;
-  placeholder: string;
-};
-
-// The caption, written under the image as the site shows it. Plain text, in
-// a field of its own: Tiptap leaves the keys typed in a field to it.
-//
-// The field keeps its own text. Tiptap tells React that the node changed a
-// moment after each keystroke, not during it; a field showing the node's
-// caption directly would get its text back late, and the cursor would jump
-// to the end. The node can also change without the field, with Cmd+Z: then
-// the field takes the node's caption.
-function CaptionField({
-  caption,
-  onChange,
-  readOnly,
-  lang,
-  label,
-  placeholder,
-}: CaptionFieldProps) {
-  const [text, setText] = useState(caption);
-  const [lastCaption, setLastCaption] = useState(caption);
-
-  // Adjusting state while rendering, as React recommends for "state that
-  // follows a prop": React renders again at once, before showing anything.
-  if (caption !== lastCaption) {
-    setLastCaption(caption);
-    setText(caption);
-  }
-
-  return (
-    <input
-      value={text}
-      onChange={(event) => {
-        setText(event.target.value);
-        onChange(event.target.value);
-      }}
-      readOnly={readOnly}
-      maxLength={CAPTION_MAX_LENGTH}
-      lang={lang}
-      aria-label={label}
-      placeholder={placeholder}
-      className="mt-3 w-full border-b border-transparent bg-transparent px-5 pb-1 text-center font-display text-base text-stone italic outline-none placeholder:text-muted-foreground focus-visible:border-input md:px-0"
-    />
   );
 }

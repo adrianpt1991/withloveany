@@ -5,9 +5,11 @@ import {
   HEADING_LEVELS,
   IMAGE_SIZES,
   MARK_TYPES,
+  QUOTE_ATTRIBUTION_MAX_LENGTH,
   RICH_TEXT_LIMITS,
 } from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
+import { YOUTUBE_VIDEO_ID } from "@/lib/content/youtube";
 
 // The Zod schema of an article's content: a Tiptap document as the model
 // describes it (src/lib/content/types.ts). The server never trusts the JSON
@@ -79,34 +81,41 @@ const listItemSchema = z.object({
   },
 });
 
+// Plain text an attribute holds, such as an image's caption: Tiptap writes
+// a missing one as null. An empty one, or one of only spaces, is dropped
+// too.
+function optionalPlainText(maxLength: number) {
+  return z
+    .string()
+    .trim()
+    .max(maxLength)
+    .nullish()
+    .transform((text) => text || undefined);
+}
+
+// Quotes saved before the attribution existed have no attrs.
 const blockquoteSchema = z.object({
   type: z.literal("blockquote"),
+  attrs: z.object({ attribution: optionalPlainText(QUOTE_ATTRIBUTION_MAX_LENGTH) }).optional(),
   content: z.array(paragraphSchema).min(1),
 });
 
 const horizontalRuleSchema = z.object({ type: z.literal("horizontalRule") });
 
 // An image of the library: its id, which the action that saves checks
-// against the media table, its caption and its size. Tiptap writes a missing
-// caption as null; an empty one, or one of only spaces, is dropped too.
+// against the media table, its caption and its size.
 const imageSchema = z.object({
   type: z.literal("image"),
   attrs: z.object({
     mediaId: z.number().int().positive(),
-    caption: z
-      .string()
-      .trim()
-      .max(CAPTION_MAX_LENGTH)
-      .nullish()
-      .transform((caption) => caption || undefined),
+    caption: optionalPlainText(CAPTION_MAX_LENGTH),
     size: z.enum(IMAGE_SIZES),
   }),
 });
 
-// A YouTube video id: 11 letters, digits, "-" or "_".
 const youtubeSchema = z.object({
   type: z.literal("youtube"),
-  attrs: z.object({ videoId: z.string().regex(/^[\w-]{11}$/) }),
+  attrs: z.object({ videoId: z.string().regex(YOUTUBE_VIDEO_ID) }),
 });
 
 const blockSchema = z.discriminatedUnion("type", [

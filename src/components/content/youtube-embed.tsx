@@ -1,12 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { YoutubeThumbnail } from "./youtube-thumbnail";
 
-// A light YouTube embed. It starts as the video thumbnail with a play button
-// and only loads YouTube's player, about a megabyte of scripts, once the
-// reader presses play. The iframe fills the same 16:9 frame, so nothing jumps.
+// A light YouTube embed (a "facade"). It starts as the video thumbnail with
+// a play button and only loads YouTube's player, about a megabyte of
+// scripts, once the reader presses play. Until then, the page makes no
+// request to YouTube at all: the thumbnail comes from this site's server
+// (youtube-thumbnail.tsx). The player is youtube-nocookie.com's, which sets
+// no cookies until the video plays. The iframe fills the same 16:9 frame,
+// so nothing jumps.
 export function YoutubeEmbed({ videoId }: { videoId: string }) {
   const t = useTranslations("Article");
   const [isPlaying, setIsPlaying] = useState(false);
@@ -26,12 +30,9 @@ export function YoutubeEmbed({ videoId }: { videoId: string }) {
       ) : (
         <>
           {/* Decorative: the button already says what it does. */}
-          <Image
-            src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
-            alt=""
-            fill
+          <YoutubeThumbnail
+            videoId={videoId}
             sizes="(min-width: 768px) 640px, calc(100vw - 40px)"
-            className="object-cover"
           />
           <button
             type="button"

@@ -10,7 +10,10 @@ import {
   ListIcon,
   ListOrderedIcon,
   type LucideIcon,
+  MinusIcon,
   Redo2Icon,
+  SquarePlayIcon,
+  TextQuoteIcon,
   Undo2Icon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -28,8 +31,10 @@ type EditorToolbarProps = {
   editor: Editor | null;
   linkOpen: boolean;
   onLinkOpenChange: (open: boolean) => void;
-  // "Imagen": the editor opens the image picker.
+  // "Imagen" and "Vídeo": the editor opens the image picker, or the field
+  // for a YouTube address.
   onInsertImage: () => void;
+  onInsertVideo: () => void;
   // The text cannot be changed: every button is disabled.
   readOnly: boolean;
   // At the end of the bar, always in view: the save status.
@@ -37,7 +42,7 @@ type EditorToolbarProps = {
 };
 
 // The formats a toggle turns on and off.
-type Format = "heading2" | "heading3" | "bold" | "italic" | "bulletList" | "orderedList";
+type Format = "heading2" | "heading3" | "bold" | "italic" | "bulletList" | "orderedList" | "quote";
 
 // The editor's toolbar. It sticks below the studio's header while the text
 // scrolls. On narrow screens its buttons scroll sideways, and `end` stays.
@@ -46,6 +51,7 @@ export function EditorToolbar({
   linkOpen,
   onLinkOpenChange,
   onInsertImage,
+  onInsertVideo,
   readOnly,
   end,
 }: EditorToolbarProps) {
@@ -69,10 +75,13 @@ export function EditorToolbar({
         link: editor.isActive("link"),
         bulletList: editor.isActive("bulletList"),
         orderedList: editor.isActive("orderedList"),
+        quote: editor.isActive("blockquote"),
         // can() runs a command without applying it: false when there is
-        // nothing to undo or redo.
+        // nothing to undo or redo, or when the selection cannot become a
+        // quote (a quote holds only paragraphs: not a heading, nor a list).
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
+        canQuote: editor.can().toggleBlockquote(),
       };
     },
   });
@@ -87,11 +96,13 @@ export function EditorToolbar({
     }
   }
 
-  // A toggle for a format: pressed while the selection has it.
+  // A toggle for a format: pressed while the selection has it. enabled:
+  // false when the format cannot apply to the selection.
   function formatToggle(
     format: Format,
     Icon: LucideIcon,
     command: (chain: ChainedCommands) => ChainedCommands,
+    enabled = true,
   ) {
     return (
       <ToolbarTooltip
@@ -101,7 +112,7 @@ export function EditorToolbar({
           <Toggle
             pressed={state?.[format] ?? false}
             onPressedChange={() => run(command)}
-            disabled={disabled}
+            disabled={disabled || !enabled}
             className="w-8 px-0"
           />
         }
@@ -171,6 +182,12 @@ export function EditorToolbar({
           <Separator />
           {formatToggle("bulletList", ListIcon, (chain) => chain.toggleBulletList())}
           {formatToggle("orderedList", ListOrderedIcon, (chain) => chain.toggleOrderedList())}
+          {formatToggle(
+            "quote",
+            TextQuoteIcon,
+            (chain) => chain.toggleBlockquote(),
+            state?.canQuote ?? false,
+          )}
 
           <Separator />
           <ToolbarTooltip
@@ -180,6 +197,28 @@ export function EditorToolbar({
             }
           >
             <ImagePlusIcon aria-hidden="true" />
+          </ToolbarTooltip>
+          <ToolbarTooltip
+            label={t("video")}
+            render={
+              <Button variant="ghost" size="icon" disabled={disabled} onClick={onInsertVideo} />
+            }
+          >
+            <SquarePlayIcon aria-hidden="true" />
+          </ToolbarTooltip>
+          {/* Also "---" at the start of an empty line. */}
+          <ToolbarTooltip
+            label={t("divider")}
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={disabled}
+                onClick={() => run((chain) => chain.setHorizontalRule())}
+              />
+            }
+          >
+            <MinusIcon aria-hidden="true" />
           </ToolbarTooltip>
         </div>
 

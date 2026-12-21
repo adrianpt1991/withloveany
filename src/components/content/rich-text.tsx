@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Divider } from "@/components/ui/divider";
+import { eyebrowStyles } from "@/components/ui/eyebrow";
 import { Link } from "@/i18n/navigation";
 import { isInternalPath, isSafeHref } from "@/lib/content/links";
 import type {
@@ -194,18 +195,36 @@ function ImageFigure({ node, image }: { node: ImageNode; image: ContentImage | u
 
 // The quotation marks come from CSS (open-quote / close-quote), not from the
 // data: globals.css sets “…” for English and «…» for Spanish.
+//
+// The attribution goes under the quote, in a figcaption: HTML keeps it
+// outside the blockquote, which holds only the quoted words. The dash before
+// it is CSS too. Empty paragraphs are skipped, so the marks never open on an
+// empty line.
 function PullQuote({ node }: { node: BlockquoteNode }) {
+  const paragraphs = node.content.filter((paragraph) => paragraph.content);
+  if (paragraphs.length === 0) {
+    return null;
+  }
+  const attribution = node.attrs?.attribution;
+
   return (
-    <blockquote className="my-12 border-y border-brass px-4 py-8 text-center font-display text-2xl leading-[1.4] italic md:text-[2rem]">
-      {node.content.map((paragraph, index) => (
-        <p
-          key={index}
-          className="first:before:content-[open-quote] last:after:content-[close-quote]"
-        >
-          <InlineContent nodes={paragraph.content ?? []} />
-        </p>
-      ))}
-    </blockquote>
+    <figure className="my-12 border-y border-brass px-4 py-8 text-center">
+      <blockquote className="font-display text-2xl leading-[1.4] italic md:text-[2rem]">
+        {paragraphs.map((paragraph, index) => (
+          <p
+            key={index}
+            className="first:before:content-[open-quote] last:after:content-[close-quote]"
+          >
+            <InlineContent nodes={paragraph.content ?? []} />
+          </p>
+        ))}
+      </blockquote>
+      {attribution && (
+        <figcaption className={eyebrowStyles("muted", "mt-5 before:content-['—_']")}>
+          {attribution}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 

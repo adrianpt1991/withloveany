@@ -24,6 +24,10 @@ export type ImageSize = (typeof IMAGE_SIZES)[number];
 // Characters of an image's caption.
 export const CAPTION_MAX_LENGTH = 300;
 
+// Characters of a quote's attribution: a name, perhaps with a book or a
+// place ("William Morris, Hopes and Fears for Art").
+export const QUOTE_ATTRIBUTION_MAX_LENGTH = 120;
+
 type RichTextNode = RichTextDoc | BlockNode | ListItemNode | TextNode;
 
 // `satisfies Record<…, true>` makes TypeScript check these objects against

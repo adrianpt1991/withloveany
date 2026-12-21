@@ -288,8 +288,8 @@
         "contentLabel": "Article text",
         "contentPlaceholder": "Start writing…",
         "unsupported": {
-          "title": "This text cannot be edited here yet",
-          "description": "The article has blocks, such as images or videos, that the editor does not support yet. To keep them safe, the text is not opened."
+          "title": "This text cannot be edited here",
+          "description": "The article has content the editor cannot open without losing part of it. To keep everything, the text is not opened."
         },
         "toolbar": {
           "label": "Text format",
@@ -302,7 +302,10 @@
           "link": "Link",
           "bulletList": "Bulleted list",
           "orderedList": "Numbered list",
-          "image": "Image"
+          "image": "Image",
+          "quote": "Pull quote",
+          "video": "YouTube video",
+          "divider": "Divider"
         },
         "link": {
           "label": "Link address",
@@ -330,6 +333,24 @@
             "title": "This image is no longer in the library",
             "description": "Someone deleted it. Replace it with another image, or remove it from the text."
           }
+        },
+        "video": {
+          "label": "YouTube video",
+          "insertTitle": "Insert a YouTube video",
+          "insert": "Insert",
+          "changeTitle": "Change the video",
+          "change": "Change video",
+          "remove": "Remove",
+          "menu": "Video options",
+          "cancel": "Cancel",
+          "urlLabel": "Video address",
+          "urlPlaceholder": "https://youtu.be/…",
+          "hint": "Paste the address of a video or a Short, as YouTube's Share button or the browser's address bar gives it.",
+          "invalid": "This does not look like a YouTube address. Copy it from the video's Share button."
+        },
+        "quote": {
+          "attributionLabel": "Quote attribution",
+          "attributionPlaceholder": "Attribution (optional)"
         },
         "save": {
           "status": {

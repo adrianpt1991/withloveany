@@ -288,8 +288,8 @@
         "contentLabel": "Texto del artículo",
         "contentPlaceholder": "Empieza a escribir…",
         "unsupported": {
-          "title": "Este texto aún no se puede editar aquí",
-          "description": "El artículo tiene bloques, como imágenes o vídeos, que el editor todavía no admite. Para no perderlos, el texto no se abre."
+          "title": "Este texto no se puede editar aquí",
+          "description": "El artículo tiene contenido que el editor no puede abrir sin perder una parte. Para no perder nada, el texto no se abre."
         },
         "toolbar": {
           "label": "Formato del texto",
@@ -302,7 +302,10 @@
           "link": "Enlace",
           "bulletList": "Lista con viñetas",
           "orderedList": "Lista numerada",
-          "image": "Imagen"
+          "image": "Imagen",
+          "quote": "Cita destacada",
+          "video": "Vídeo de YouTube",
+          "divider": "Separador"
         },
         "link": {
           "label": "Dirección del enlace",
@@ -330,6 +333,24 @@
             "title": "Esta imagen ya no está en la biblioteca",
             "description": "Alguien la ha eliminado. Reemplázala por otra o quítala del texto."
           }
+        },
+        "video": {
+          "label": "Vídeo de YouTube",
+          "insertTitle": "Insertar un vídeo de YouTube",
+          "insert": "Insertar",
+          "changeTitle": "Cambiar el vídeo",
+          "change": "Cambiar vídeo",
+          "remove": "Quitar",
+          "menu": "Opciones del vídeo",
+          "cancel": "Cancelar",
+          "urlLabel": "Dirección del vídeo",
+          "urlPlaceholder": "https://youtu.be/…",
+          "hint": "Pega la dirección de un vídeo o de un Short, tal como la da el botón Compartir de YouTube o la barra del navegador.",
+          "invalid": "No reconozco esta dirección de YouTube. Cópiala desde el botón Compartir del vídeo."
+        },
+        "quote": {
+          "attributionLabel": "Autoría de la cita",
+          "attributionPlaceholder": "Autoría (opcional)"
         },
         "save": {
           "status": {

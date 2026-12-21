@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toRichTextDoc } from "@/content/sample/content";
 import { posts } from "@/content/sample/posts";
-import { CAPTION_MAX_LENGTH } from "@/lib/content/rich-text";
+import { CAPTION_MAX_LENGTH, QUOTE_ATTRIBUTION_MAX_LENGTH } from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
 import { richTextDocSchema } from "./rich-text";
 
@@ -55,6 +55,11 @@ const validDoc: RichTextDoc = {
     {
       type: "blockquote",
       content: [{ type: "paragraph", content: [{ type: "text", text: "Slow down." }] }],
+    },
+    {
+      type: "blockquote",
+      attrs: { attribution: "William Morris" },
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Have nothing…" }] }],
     },
     { type: "horizontalRule" },
     { type: "image", attrs: { mediaId: 12, caption: "My favourite corner.", size: "wide" } },
@@ -329,5 +334,85 @@ describe("richTextDocSchema: images", () => {
   it("rejects an image that names its file, as the text held them before", () => {
     const doc = docWithImage({ src: "/images/sample/vase.jpg", width: 10, height: 10, alt: "A." });
     expect(richTextDocSchema.safeParse(doc).success).toBe(false);
+  });
+});
+
+describe("richTextDocSchema: quotes", () => {
+  function docWithQuote(attrs: unknown): unknown {
+    return {
+      type: "doc",
+      content: [
+        {
+          type: "blockquote",
+          attrs,
+          content: [{ type: "paragraph", content: [{ type: "text", text: "Slow down." }] }],
+        },
+      ],
+    };
+  }
+
+  it("accepts a quote with an attribution", () => {
+    const doc = docWithQuote({ attribution: "William Morris" });
+    expect(richTextDocSchema.parse(doc)).toEqual(doc);
+  });
+
+  it("accepts a quote without attrs, as those saved before attributions", () => {
+    const doc = docWithQuote(undefined);
+    expect(richTextDocSchema.parse(doc)).toEqual(doc);
+  });
+
+  it("drops an empty attribution, and the null Tiptap writes for a missing one", () => {
+    for (const attribution of [null, "", "   "]) {
+      const parsed = richTextDocSchema.parse(docWithQuote({ attribution }));
+      // toEqual takes a property set to undefined as missing, as JSON does.
+      expect(parsed.content[0]).toEqual({
+        type: "blockquote",
+        attrs: {},
+        content: [{ type: "paragraph", content: [{ type: "text", text: "Slow down." }] }],
+      });
+    }
+  });
+
+  it("trims an attribution", () => {
+    const parsed = richTextDocSchema.parse(docWithQuote({ attribution: "  Any  " }));
+    expect(parsed.content[0]).toMatchObject({ attrs: { attribution: "Any" } });
+  });
+
+  it("rejects an attribution that is too long, or that is not text", () => {
+    const attribution = "a".repeat(QUOTE_ATTRIBUTION_MAX_LENGTH + 1);
+    expect(richTextDocSchema.safeParse(docWithQuote({ attribution })).success).toBe(false);
+    expect(richTextDocSchema.safeParse(docWithQuote({ attribution: 42 })).success).toBe(false);
+  });
+
+  it("rejects a quote holding something other than paragraphs", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        {
+          type: "blockquote",
+          content: [
+            { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "A" }] },
+          ],
+        },
+      ],
+    };
+    expect(richTextDocSchema.safeParse(doc).success).toBe(false);
+  });
+});
+
+describe("richTextDocSchema: videos", () => {
+  function docWithVideo(videoId: unknown): unknown {
+    return { type: "doc", content: [{ type: "youtube", attrs: { videoId } }] };
+  }
+
+  it("accepts a YouTube video id", () => {
+    const doc = docWithVideo("DG5SSlNQHTc");
+    expect(richTextDocSchema.parse(doc)).toEqual(doc);
+  });
+
+  it("rejects an address instead of an id, or an id of the wrong length", () => {
+    for (const videoId of ["https://youtu.be/DG5SSlNQHTc", "DG5SSlNQHT", "DG5SSlNQHTc1", 42]) {
+      expect(richTextDocSchema.safeParse(docWithVideo(videoId)).success).toBe(false);
+    }
   });
 });

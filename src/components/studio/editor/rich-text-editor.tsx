@@ -18,7 +18,10 @@ import { editorContentStyles } from "./editor-styles";
 import { EditorToolbar } from "./editor-toolbar";
 import { canEditContent, editorDocument, editorExtensions, LinkShortcut } from "./extensions";
 import { ImageNodeView } from "./image-node-view";
-import { ImageViewContext } from "./image-view-context";
+import { NodeViewContext } from "./node-view-context";
+import { QuoteNodeView } from "./quote-node-view";
+import { YoutubeDialog } from "./youtube-dialog";
+import { YoutubeNodeView } from "./youtube-node-view";
 
 type RichTextEditorProps = {
   // The saved document. The editor reads it once, when it is created: to
@@ -74,6 +77,7 @@ function TiptapEditor({
   const t = useTranslations("Studio.posts.editor");
   const [linkOpen, setLinkOpen] = useState(false);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [videoDialogOpen, setVideoDialogOpen] = useState(false);
   // The images the text shows, by id, for their views. An image chosen in a
   // picker is added before it goes into the text.
   const [images, setImages] = useState(
@@ -88,8 +92,12 @@ function TiptapEditor({
   // it update every time.
   const [options] = useState<UseEditorOptions>(() => ({
     extensions: [
-      // Each image of the text is drawn by ImageNodeView, a React component.
-      ...editorExtensions(ReactNodeViewRenderer(ImageNodeView)),
+      // Images, quotes and videos are drawn by React components.
+      ...editorExtensions({
+        image: ReactNodeViewRenderer(ImageNodeView),
+        quote: ReactNodeViewRenderer(QuoteNodeView),
+        video: ReactNodeViewRenderer(YoutubeNodeView),
+      }),
       Placeholder.configure({ placeholder: t("contentPlaceholder") }),
       // setLinkOpen never changes, so the extension can keep it.
       LinkShortcut.configure({ onOpen: () => setLinkOpen(true) }),
@@ -151,9 +159,9 @@ function TiptapEditor({
     editor?.setEditable(!readOnly, false);
   }, [editor, readOnly]);
 
-  // The same object until one of its parts changes: every image view reads
+  // The same object until one of its parts changes: every node view reads
   // it, and a new object on each keystroke would render them all again.
-  const imageView = useMemo(
+  const nodeView = useMemo(
     () => ({
       images,
       addImage: (image: StudioImage) =>
@@ -168,7 +176,7 @@ function TiptapEditor({
   // the editor kept while the picker was open.
   function insertImage(image: StudioImage) {
     setImagePickerOpen(false);
-    imageView.addImage(image);
+    nodeView.addImage(image);
     editor
       ?.chain()
       .focus()
@@ -176,14 +184,20 @@ function TiptapEditor({
       .run();
   }
 
+  function insertVideo(videoId: string) {
+    setVideoDialogOpen(false);
+    editor?.chain().focus().insertContent({ type: "youtube", attrs: { videoId } }).run();
+  }
+
   return (
-    <ImageViewContext value={imageView}>
+    <NodeViewContext value={nodeView}>
       <div className="flex flex-col gap-6">
         <EditorToolbar
           editor={editor}
           linkOpen={linkOpen}
           onLinkOpenChange={setLinkOpen}
           onInsertImage={() => setImagePickerOpen(true)}
+          onInsertVideo={() => setVideoDialogOpen(true)}
           readOnly={readOnly}
           end={toolbarEnd}
         />
@@ -200,6 +214,13 @@ function TiptapEditor({
         title={t("image.insertTitle")}
         confirmLabel={t("image.insert")}
       />
-    </ImageViewContext>
+      <YoutubeDialog
+        open={videoDialogOpen}
+        onOpenChange={setVideoDialogOpen}
+        onSubmit={insertVideo}
+        title={t("video.insertTitle")}
+        confirmLabel={t("video.insert")}
+      />
+    </NodeViewContext>
   );
 }

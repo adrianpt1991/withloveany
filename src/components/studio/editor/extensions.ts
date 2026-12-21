@@ -5,6 +5,8 @@ import { isSafeHref } from "@/lib/content/links";
 import { HEADING_LEVELS } from "@/lib/content/rich-text";
 import type { RichTextDoc } from "@/lib/content/types";
 import { ContentImage } from "./image-node";
+import { Quote } from "./quote-node";
+import { YoutubeVideo } from "./youtube-node";
 
 // What the article editor knows how to write. Each Tiptap extension adds
 // nodes (paragraph, heading…), marks (bold, link…) or behaviour (undo,
@@ -13,10 +15,16 @@ import { ContentImage } from "./image-node";
 // same schema in Node (extensions.test.ts) and check it against the model.
 //
 // The placeholder ("Empieza a escribir…") is added by the editor component,
-// which has the studio's messages: it changes nothing in the schema. So does
-// imageView, the React component that draws an image in the editor: the
-// tests leave it out.
-export function editorExtensions(imageView?: NodeViewRenderer) {
+// which has the studio's messages: it changes nothing in the schema. Nor do
+// the node views, the React components that draw an image, a quote or a
+// video in the editor: the tests leave them out.
+type NodeViews = {
+  image?: NodeViewRenderer;
+  quote?: NodeViewRenderer;
+  video?: NodeViewRenderer;
+};
+
+export function editorExtensions(views: NodeViews = {}) {
   return [
     StarterKit.configure({
       // H1 is the article's title.
@@ -33,21 +41,20 @@ export function editorExtensions(imageView?: NodeViewRenderer) {
         HTMLAttributes: { target: null, rel: null },
       },
       // Replaced below, with stricter content.
-      listItem: false,
-      // Not in the model, or not in the editor yet: the quote and the
-      // divider come with their own buttons.
       blockquote: false,
+      listItem: false,
+      // Not in the model.
       code: false,
       codeBlock: false,
       hardBreak: false,
-      horizontalRule: false,
       strike: false,
       underline: false,
       // Tiptap adds an empty paragraph after a document's last block when
       // that block is not a paragraph, at the first click or keystroke. The
       // editor's page would count that as a change (Cambios sin guardar) when
       // Any only clicked in the text. The cursor still gets past a last list
-      // (Enter twice) or, later, a last image (the arrow keys).
+      // or quote (Enter twice), or a last image, video or divider (the arrow
+      // keys).
       trailingNode: false,
     }),
     // Tiptap's list item takes any block after its first paragraph, so typing
@@ -56,7 +63,9 @@ export function editorExtensions(imageView?: NodeViewRenderer) {
     ListItem.extend({
       content: "paragraph (paragraph | bulletList | orderedList)*",
     }),
-    ContentImage.configure({ nodeView: imageView }),
+    Quote.configure({ nodeView: views.quote }),
+    ContentImage.configure({ nodeView: views.image }),
+    YoutubeVideo.configure({ nodeView: views.video }),
   ];
 }
 
@@ -90,10 +99,11 @@ export const LinkShortcut = Extension.create<{ onOpen: () => void }>({
 export const editorSchema = getSchema(editorExtensions());
 
 // Whether the editor can open a document without losing anything. Tiptap
-// replaces content it cannot read (a node type it does not have, such as an
-// image before the editor supports images) with an empty document, and
-// saving that would erase the article. The editor checks first and, if this
-// returns false, does not open the content at all.
+// replaces content it cannot read (a node type it does not have, or one in
+// a place its schema does not allow) with an empty document, and saving
+// that would erase the article. The editor writes every node of the model,
+// so only a document written some other way can fail: the editor checks
+// first and, if this returns false, does not open the content at all.
 export function canEditContent(doc: RichTextDoc): boolean {
   // A document with no blocks, as a new draft has, is invalid in
   // ProseMirror (a document holds at least one block): the editor starts
