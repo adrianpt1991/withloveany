@@ -197,7 +197,9 @@ function mimeTypeOf(src: string): string {
 }
 
 // The four taxonomies and their translations. On a first run the terms are
-// inserted in the order of the sample data, so ORDER BY id keeps that order.
+// inserted in the order of the sample data, and rooms and categories get that
+// order as their sort_order. A later run keeps the order chosen in
+// /studio/taxonomy, as it keeps the focal points.
 async function seedTaxonomy(tx: Transaction, mediaIds: IdsByKey): Promise<TermIds> {
   // Tables with only a key get a no-op update (key = excluded.key) instead of
   // DO NOTHING, so RETURNING also gives back the rows that already existed.
@@ -223,9 +225,10 @@ async function seedTaxonomy(tx: Transaction, mediaIds: IdsByKey): Promise<TermId
   const roomRows = await tx
     .insert(rooms)
     .values(
-      sample.rooms.map((room) => ({
+      sample.rooms.map((room, index) => ({
         key: room.key,
         coverMediaId: room.coverImage ? idOf(mediaIds, room.coverImage.src) : null,
+        sortOrder: index + 1,
       })),
     )
     .onConflictDoUpdate({ target: rooms.key, set: { coverMediaId: excluded(rooms.coverMediaId) } })
@@ -246,7 +249,9 @@ async function seedTaxonomy(tx: Transaction, mediaIds: IdsByKey): Promise<TermId
 
   const categoryRows = await tx
     .insert(categories)
-    .values(sample.categories.map((category) => ({ key: category.key })))
+    .values(
+      sample.categories.map((category, index) => ({ key: category.key, sortOrder: index + 1 })),
+    )
     .onConflictDoUpdate({ target: categories.key, set: { key: excluded(categories.key) } })
     .returning({ id: categories.id, key: categories.key });
   const categoryIds = new Map(categoryRows.map((row) => [row.key, row.id]));

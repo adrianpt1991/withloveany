@@ -1,6 +1,6 @@
 import "server-only";
 import { revalidateTag, updateTag } from "next/cache";
-import { POSTS_TAG, postTag } from "@/lib/cache-tags";
+import { POSTS_TAG, postTag, TAXONOMY_TAG } from "@/lib/cache-tags";
 
 // The one function that refreshes the site after a change to an article.
 // Every action that changes what the site shows of an article calls it, and
@@ -32,4 +32,27 @@ export function revalidatePost(postId: string, caller: "action" | "route" = "act
       revalidateTag(tag, { expire: 0 });
     }
   }
+}
+
+// The one function that refreshes the site after a change to the taxonomy:
+// a room, category or tag created, edited, moved or deleted. Only from a
+// Server Action (/studio/taxonomy, or a tag created from an article's
+// settings).
+//
+// It expires TAXONOMY_TAG (src/lib/cache-tags.ts), which every read of the
+// site that shows a term's name, slug, photo or order carries:
+// - the lists of terms (getRooms, getCategories): the home page's rooms, the
+//   rooms page, the journal's filters, and the static params of the room
+//   and category pages;
+// - the term pages and their hreflang links (get*BySlug, get*Slugs),
+//   including the slugs that found nothing, which a new term may answer now;
+// - the posts (getPosts, getPostBySlug): cards and articles show the names
+//   of their season and rooms.
+//
+// A single tag for all of it, on purpose: the taxonomy changes seldom and
+// the site is small, so refreshing every page that shows a term costs less
+// than keeping finer tags right. As in revalidatePost, updateTag makes the
+// next visit wait for fresh data, and renders the current studio page again.
+export function revalidateTaxonomy(): void {
+  updateTag(TAXONOMY_TAG);
 }

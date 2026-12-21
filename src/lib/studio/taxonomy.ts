@@ -55,7 +55,8 @@ export async function getTaxonomyOptions(): Promise<TaxonomyOptions> {
         roomTranslations,
         and(eq(roomTranslations.roomId, rooms.id), eq(roomTranslations.locale, locale)),
       )
-      .orderBy(asc(rooms.id)),
+      // The site's order (sort_order), as in src/lib/taxonomy.ts.
+      .orderBy(asc(rooms.sortOrder), asc(rooms.id)),
     db
       .select({ key: categories.key, name: categoryTranslations.name })
       .from(categories)
@@ -66,7 +67,7 @@ export async function getTaxonomyOptions(): Promise<TaxonomyOptions> {
           eq(categoryTranslations.locale, locale),
         ),
       )
-      .orderBy(asc(categories.id)),
+      .orderBy(asc(categories.sortOrder), asc(categories.id)),
     // Tags have no natural order: alphabetical, so a tag is easy to find.
     db
       .select({ key: tags.key, name: tagTranslations.name })

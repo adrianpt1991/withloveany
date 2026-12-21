@@ -7,6 +7,7 @@ import { toValidationError, type ValidationError } from "./errors";
 import { imageIdSchema } from "./media";
 import { richTextDocSchema } from "./rich-text";
 import { SLUG_PATTERN, slugSchema } from "./slug";
+import { termKeySchema } from "./taxonomy";
 
 // Zod schemas for what the studio sends about an article. They check the
 // shape of the input on the server: a form can be edited, or skipped with a
@@ -28,11 +29,6 @@ export const postCoverSchema = z.object({
   postId: postIdSchema,
   mediaId: imageIdSchema.nullable(),
 });
-
-// A room, category or tag key, such as "living-room". Keys look like slugs.
-// Zod only checks that it looks like one: whether it exists is up to the
-// Server Action, which looks it up in the taxonomy tables.
-const termKeySchema = z.string({ error: "invalidOption" }).max(80).regex(SLUG_PATTERN);
 
 // The settings form's checkboxes never send a key twice, and a repeated key
 // would break the primary key of post_rooms or post_tags.

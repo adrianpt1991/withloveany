@@ -720,6 +720,107 @@
         }
       }
     },
+    "taxonomy": {
+      "loading": "Cargando la taxonomía…",
+      "intro": "{kind, select, rooms {Los espacios de «Explore by room» en la portada, de la página de espacios y de los filtros del journal. Cada artículo tiene al menos uno. El orden de esta lista es el de la web.} categories {Las categorías de los filtros del journal; cada artículo tiene una. El orden de esta lista es el de la web.} other {Etiquetas libres que describen los artículos (velas, hortensias, lino…). La web todavía no las muestra: servirán para la búsqueda y los artículos relacionados.}}",
+      "new": "{kind, select, rooms {Nuevo espacio} categories {Nueva categoría} other {Nueva etiqueta}}",
+      "seasonsNote": "Las temporadas no se editan aquí: son fijas, y cada una tiene su color en el diseño de la web.",
+      "empty": {
+        "title": "{kind, select, rooms {Todavía no hay espacios} categories {Todavía no hay categorías} other {Todavía no hay etiquetas}}",
+        "description": "{kind, select, rooms {Crea el primero con «Nuevo espacio».} categories {Crea la primera con «Nueva categoría».} other {Crea la primera con «Nueva etiqueta», aquí o desde los ajustes de un artículo.}}"
+      },
+      "tabs": {
+        "label": "Tipos de taxonomía",
+        "rooms": "Espacios",
+        "categories": "Categorías",
+        "tags": "Etiquetas"
+      },
+      "table": {
+        "caption": "{kind, select, rooms {Espacios} categories {Categorías} other {Etiquetas}}",
+        "name": "Nombre",
+        "languages": "Idiomas",
+        "posts": "Artículos",
+        "order": "Orden",
+        "actions": "Acciones",
+        "noName": "Sin nombre: se muestra su clave",
+        "untranslated": "Sin nombre en español: se muestra en inglés",
+        "edit": "Editar",
+        "editLabel": "Editar «{name}»"
+      },
+      "move": {
+        "up": "Subir «{name}»",
+        "down": "Bajar «{name}»",
+        "moved": "«{name}»: posición {position} de {total}",
+        "errors": {
+          "moveFailed": "No se pudo mover. Inténtalo de nuevo."
+        }
+      },
+      "panel": {
+        "close": "Cerrar",
+        "editTitle": "{kind, select, rooms {Espacio} categories {Categoría} other {Etiqueta}} «{name}»",
+        "newTitle": "{kind, select, rooms {Nuevo espacio} categories {Nueva categoría} other {Nueva etiqueta}}",
+        "usage": {
+          "title": "Dónde se usa",
+          "none": "{kind, select, rooms {Ningún artículo usa este espacio.} categories {Ningún artículo usa esta categoría.} other {Ningún artículo usa esta etiqueta.}}",
+          "untitled": "Sin título",
+          "status": "{status, select, draft {borrador} scheduled {programado} other {publicado}}"
+        }
+      },
+      "form": {
+        "optionalLanguage": "{language} (opcional)",
+        "name": "Nombre",
+        "slugHint": "La última parte de la dirección. Se propone a partir del nombre mientras no lo cambies; si lo vacías, vuelve a la propuesta.",
+        "tagSlugHint": "Las etiquetas todavía no tienen página en la web: el slug queda listo para cuando la tengan. Se propone a partir del nombre mientras no lo cambies.",
+        "slugPlaceholder": "se-crea-a-partir-del-nombre",
+        "key": "Clave",
+        "keyPlaceholder": "se-crea-a-partir-del-nombre-en-ingles",
+        "keyHint": "{kind, select, rooms {Identifica este espacio} categories {Identifica esta categoría} other {Identifica esta etiqueta}} en el código y en la base de datos, y no aparece en la web. Se propone a partir del nombre en inglés y después no se puede cambiar.",
+        "keyFixed": "{kind, select, rooms {Identifica este espacio} categories {Identifica esta categoría} other {Identifica esta etiqueta}} en el código y en la base de datos. No aparece en la web y no se puede cambiar.",
+        "saved": "{kind, select, rooms {Espacio guardado} categories {Categoría guardada} other {Etiqueta guardada}}",
+        "created": "{kind, select, rooms {Espacio creado} categories {Categoría creada} other {Etiqueta creada}}",
+        "pending": "Guardando…",
+        "save": "Guardar cambios",
+        "create": "Crear",
+        "errors": {
+          "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+          "notFound": "Ya no existe: alguien lo ha eliminado mientras lo editabas.",
+          "conflict": "Alguien ha usado esta clave o uno de estos slugs mientras guardabas. Inténtalo de nuevo para ver cuál.",
+          "imageNotFound": "Esa imagen ya no está en la biblioteca. Elige otra."
+        },
+        "image": {
+          "label": "Foto",
+          "hint": "Opcional. Se ve en «Explore by room» de la portada y en la página de espacios, recortada en cuadrado alrededor de su punto de encuadre.",
+          "empty": "Sin foto",
+          "choose": "Elegir foto",
+          "change": "Cambiar",
+          "remove": "Quitar",
+          "pickerTitle": "Elegir la foto del espacio",
+          "pickerConfirm": "Usar esta foto"
+        }
+      },
+      "delete": {
+        "trigger": "{kind, select, rooms {Eliminar espacio} categories {Eliminar categoría} other {Eliminar etiqueta}}",
+        "title": "¿Eliminar «{name}»?",
+        "description": "{kind, select, rooms {Se borrará con sus nombres y slugs, y su página dejará de existir en la web. La foto sigue en la biblioteca. No se puede deshacer.} categories {Se borrará con sus nombres y slugs, y su página dejará de existir en la web. No se puede deshacer.} other {Se borrará con sus nombres y slugs. No se puede deshacer.}}",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar",
+        "pending": "Eliminando…",
+        "inUseNote": "{kind, select, rooms {Para eliminarlo, quítalo antes de {count, plural, one {el artículo que lo usa} other {los # artículos que lo usan}}.} categories {Para eliminarla, cambia antes la categoría de {count, plural, one {el artículo que la usa} other {los # artículos que la usan}}.} other {Para eliminarla, quítala antes de {count, plural, one {el artículo que la usa} other {los # artículos que la usan}}.}}",
+        "errors": {
+          "inUse": "{kind, select, rooms {No se ha eliminado: un artículo acaba de empezar a usarlo. Mira la lista de arriba.} categories {No se ha eliminado: un artículo acaba de empezar a usarla. Mira la lista de arriba.} other {No se ha eliminado: un artículo acaba de empezar a usarla. Mira la lista de arriba.}}",
+          "notFound": "Ya no existe: alguien lo ha eliminado antes.",
+          "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo."
+        }
+      },
+      "newTag": {
+        "trigger": "Nueva etiqueta",
+        "close": "Cerrar",
+        "title": "Nueva etiqueta",
+        "description": "Se crea al momento y queda marcada en este artículo. Guarda los ajustes para asignársela.",
+        "keyTaken": "Ya existe una etiqueta con la clave «{key}». Búscala en la lista o cambia el slug en inglés.",
+        "cancel": "Cancelar"
+      }
+    },
     "comingSoon": {
       "title": "Próximamente",
       "description": "Esta sección todavía está en construcción. Llegará en una próxima versión del Studio."
@@ -727,7 +828,10 @@
     "flash": {
       "postDeleted": "Borrador eliminado",
       "imageDeleted": "Imagen eliminada",
-      "translationDeleted": "Versión eliminada"
+      "translationDeleted": "Versión eliminada",
+      "roomDeleted": "Espacio eliminado",
+      "categoryDeleted": "Categoría eliminada",
+      "tagDeleted": "Etiqueta eliminada"
     },
     "toast": {
       "close": "Cerrar aviso"
@@ -742,6 +846,10 @@
       "slugRequired": "Elige un slug propio: la versión en inglés de un artículo publicado o programado lo necesita.",
       "slugTaken": "Otro artículo ya usa este slug en este idioma. Elige otro.",
       "slugLocked": "Este enlace ya está publicado y no se puede cambiar.",
+      "keyTaken": "Esta clave ya existe. Elige otra.",
+      "termSlugTaken": "Otro de esta lista ya usa este slug en este idioma. Elige otro.",
+      "nameRequired": "Escribe el nombre.",
+      "nameTooLong": "Usa como máximo 60 caracteres.",
       "altRequired": "Escribe el texto alternativo en inglés.",
       "altTooLong": "Usa como máximo 200 caracteres.",
       "titleRequired": "Escribe un título: la versión en inglés de un artículo publicado o programado lo necesita.",

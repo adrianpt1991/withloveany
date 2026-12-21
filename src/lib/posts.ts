@@ -266,7 +266,10 @@ async function findLocalizedPosts(
       })
       .from(postTags)
       .innerJoin(tags, eq(tags.id, postTags.tagId))
-      .leftJoin(
+      // INNER JOIN, unlike the rooms: a tag may have no Spanish name (the
+      // studio only requires it for rooms and categories), and a tag missing
+      // in `locale` is left out of the post instead of failing its page.
+      .innerJoin(
         tagTranslations,
         and(eq(tagTranslations.tagId, tags.id), eq(tagTranslations.locale, locale)),
       )

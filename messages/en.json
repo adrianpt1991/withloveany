@@ -720,6 +720,107 @@
         }
       }
     },
+    "taxonomy": {
+      "loading": "Loading the taxonomy…",
+      "intro": "{kind, select, rooms {The rooms in the home page's “Explore by room”, the rooms page and the journal's filters. Every article has at least one. This list's order is the site's.} categories {The categories in the journal's filters; every article has one. This list's order is the site's.} other {Free tags that describe the articles (candles, hydrangeas, linen…). The site does not show them yet: they will serve search and related stories.}}",
+      "new": "{kind, select, rooms {New room} categories {New category} other {New tag}}",
+      "seasonsNote": "Seasons are not edited here: they are fixed, and each one has its color in the site's design.",
+      "empty": {
+        "title": "{kind, select, rooms {No rooms yet} categories {No categories yet} other {No tags yet}}",
+        "description": "{kind, select, rooms {Create the first one with “New room”.} categories {Create the first one with “New category”.} other {Create the first one with “New tag”, here or from an article's settings.}}"
+      },
+      "tabs": {
+        "label": "Kinds of taxonomy",
+        "rooms": "Rooms",
+        "categories": "Categories",
+        "tags": "Tags"
+      },
+      "table": {
+        "caption": "{kind, select, rooms {Rooms} categories {Categories} other {Tags}}",
+        "name": "Name",
+        "languages": "Languages",
+        "posts": "Articles",
+        "order": "Order",
+        "actions": "Actions",
+        "noName": "No name: showing its key",
+        "untranslated": "No name in English: showing another language's",
+        "edit": "Edit",
+        "editLabel": "Edit “{name}”"
+      },
+      "move": {
+        "up": "Move “{name}” up",
+        "down": "Move “{name}” down",
+        "moved": "“{name}”: position {position} of {total}",
+        "errors": {
+          "moveFailed": "It could not be moved. Try again."
+        }
+      },
+      "panel": {
+        "close": "Close",
+        "editTitle": "{kind, select, rooms {Room} categories {Category} other {Tag}} “{name}”",
+        "newTitle": "{kind, select, rooms {New room} categories {New category} other {New tag}}",
+        "usage": {
+          "title": "Where it is used",
+          "none": "{kind, select, rooms {No article uses this room.} categories {No article uses this category.} other {No article uses this tag.}}",
+          "untitled": "Untitled",
+          "status": "{status, select, draft {draft} scheduled {scheduled} other {published}}"
+        }
+      },
+      "form": {
+        "optionalLanguage": "{language} (optional)",
+        "name": "Name",
+        "slugHint": "The last part of the address. It follows the name until you change it; empty it to go back to the suggestion.",
+        "tagSlugHint": "Tags have no page on the site yet: the slug is ready for when they do. It follows the name until you change it.",
+        "slugPlaceholder": "made-from-the-name",
+        "key": "Key",
+        "keyPlaceholder": "made-from-the-english-name",
+        "keyHint": "{kind, select, rooms {It identifies this room} categories {It identifies this category} other {It identifies this tag}} in the code and the database, and it does not appear on the site. It follows the English name, and it cannot change later.",
+        "keyFixed": "{kind, select, rooms {It identifies this room} categories {It identifies this category} other {It identifies this tag}} in the code and the database. It does not appear on the site and cannot change.",
+        "saved": "{kind, select, rooms {Room saved} categories {Category saved} other {Tag saved}}",
+        "created": "{kind, select, rooms {Room created} categories {Category created} other {Tag created}}",
+        "pending": "Saving…",
+        "save": "Save changes",
+        "create": "Create",
+        "errors": {
+          "saveFailed": "It could not be saved. Try again.",
+          "notFound": "It no longer exists: someone deleted it while you were editing it.",
+          "conflict": "Someone used this key or one of these slugs while you were saving. Try again to see which.",
+          "imageNotFound": "That image is no longer in the library. Choose another one."
+        },
+        "image": {
+          "label": "Photo",
+          "hint": "Optional. It shows in the home page's “Explore by room” and on the rooms page, cropped square around its focal point.",
+          "empty": "No photo",
+          "choose": "Choose photo",
+          "change": "Change",
+          "remove": "Remove",
+          "pickerTitle": "Choose the room's photo",
+          "pickerConfirm": "Use this photo"
+        }
+      },
+      "delete": {
+        "trigger": "{kind, select, rooms {Delete room} categories {Delete category} other {Delete tag}}",
+        "title": "Delete “{name}”?",
+        "description": "{kind, select, rooms {It will be deleted with its names and slugs, and its page will no longer exist on the site. The photo stays in the library. This cannot be undone.} categories {It will be deleted with its names and slugs, and its page will no longer exist on the site. This cannot be undone.} other {It will be deleted with its names and slugs. This cannot be undone.}}",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "pending": "Deleting…",
+        "inUseNote": "{kind, select, rooms {To delete it, first remove it from {count, plural, one {the article that uses it} other {the # articles that use it}}.} categories {To delete it, first change the category of {count, plural, one {the article that uses it} other {the # articles that use it}}.} other {To delete it, first remove it from {count, plural, one {the article that uses it} other {the # articles that use it}}.}}",
+        "errors": {
+          "inUse": "{kind, select, rooms {Not deleted: an article has just started using it. See the list above.} categories {Not deleted: an article has just started using it. See the list above.} other {Not deleted: an article has just started using it. See the list above.}}",
+          "notFound": "It no longer exists: someone deleted it first.",
+          "deleteFailed": "It could not be deleted. Try again."
+        }
+      },
+      "newTag": {
+        "trigger": "New tag",
+        "close": "Close",
+        "title": "New tag",
+        "description": "It is created at once and checked in this article. Save the settings to give it the tag.",
+        "keyTaken": "A tag with the key “{key}” already exists. Find it in the list or change the English slug.",
+        "cancel": "Cancel"
+      }
+    },
     "comingSoon": {
       "title": "Coming soon",
       "description": "This section is still being built. It will arrive in an upcoming version of Studio."
@@ -727,7 +828,10 @@
     "flash": {
       "postDeleted": "Draft deleted",
       "imageDeleted": "Image deleted",
-      "translationDeleted": "Version deleted"
+      "translationDeleted": "Version deleted",
+      "roomDeleted": "Room deleted",
+      "categoryDeleted": "Category deleted",
+      "tagDeleted": "Tag deleted"
     },
     "toast": {
       "close": "Dismiss notice"
@@ -742,6 +846,10 @@
       "slugRequired": "Choose a slug of its own: the English version of a published or scheduled article needs one.",
       "slugTaken": "Another article already uses this slug in this language. Choose another one.",
       "slugLocked": "This link is already published and cannot change.",
+      "keyTaken": "This key already exists. Choose another one.",
+      "termSlugTaken": "Another one in this list already uses this slug in this language. Choose another one.",
+      "nameRequired": "Write the name.",
+      "nameTooLong": "Use 60 characters at most.",
       "altRequired": "Write the alt text in English.",
       "altTooLong": "Use 200 characters at most.",
       "titleRequired": "Write a title: the English version of a published or scheduled article needs one.",

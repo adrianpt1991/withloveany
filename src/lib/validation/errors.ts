@@ -19,6 +19,14 @@ export const VALIDATION_ERRORS = [
   "slugRequired",
   "slugTaken",
   "slugLocked",
+  // A room's, category's or tag's key or slug that another term of its kind
+  // already uses (in the slug's language).
+  "keyTaken",
+  "termSlugTaken",
+  // A room's, category's or tag's name: missing (in English, or in Spanish
+  // for rooms and categories, or next to a Spanish slug), or too long.
+  "nameRequired",
+  "nameTooLong",
   "altRequired",
   "altTooLong",
   // A translation's fields: too long, or missing from the English version
