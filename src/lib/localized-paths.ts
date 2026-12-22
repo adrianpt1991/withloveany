@@ -6,7 +6,10 @@ import { routing } from "@/i18n/routing";
 // locale they exist in, since a slug may change between locales: a season is
 // /seasons/autumn in English and /es/seasons/otono in Spanish.
 export type PageRef =
-  | { pathname: "/" | "/journal" | "/rooms" | "/about" | "/sign-in" | "/account" }
+  | {
+      pathname:
+        "/" | "/journal" | "/rooms" | "/about" | "/sign-in" | "/account" | "/newsletter/confirmed";
+    }
   | {
       pathname: "/journal/[slug]" | "/seasons/[slug]" | "/rooms/[slug]" | "/categories/[slug]";
       slugs: Partial<Record<Locale, string>>;

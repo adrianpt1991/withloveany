@@ -9,6 +9,14 @@ describe("localizedPaths", () => {
     });
   });
 
+  it("gives the newsletter's confirmation page a path in every locale", () => {
+    // Buttondown redirects to the English one: changing it breaks that link.
+    expect(localizedPaths({ pathname: "/newsletter/confirmed" })).toEqual({
+      en: "/newsletter/confirmed",
+      es: "/es/newsletter/confirmed",
+    });
+  });
+
   it("gives the home page the bare locale prefix", () => {
     expect(localizedPaths({ pathname: "/" })).toEqual({ en: "/", es: "/es" });
   });

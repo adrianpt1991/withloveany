@@ -9,8 +9,9 @@ import type { LocalizedPaths } from "@/lib/localized-paths";
 const linkStyles =
   "inline-flex min-h-11 items-center underline decoration-brass underline-offset-4 transition-colors hover:text-accent";
 
-// "Also available in Español": a link to each translation of the article.
-// Renders nothing when the article exists only in the current locale.
+// "Also available in Español": a link to each translation of the page,
+// an article most of the time. Renders nothing when it exists only in the
+// current locale.
 //
 // The paths already carry their locale prefix, so the link uses next/link
 // (see the language switcher). hrefLang tells the browser and crawlers the

@@ -164,6 +164,15 @@
     "portraitAlt": "Any en su cocina, con una taza de cerámica ondulada y su plato en las manos, junto a un jarrón blanco con hortensias burdeos.",
     "follow": "Sígueme"
   },
+  "NewsletterConfirmed": {
+    "metaTitle": "Suscripción confirmada",
+    "eyebrow": "Newsletter",
+    "title": "Gracias por <highlight>acompañarme</highlight>",
+    "intro": "Tu suscripción está confirmada. Una vez al mes te escribiré, en inglés, con artículos nuevos, las piezas que me están encantando y pequeñas ideas para tu casa.",
+    "invitation": "Hasta que llegue la primera carta, el diario está abierto.",
+    "journal": "Leer el diario",
+    "home": "Volver al inicio"
+  },
   "Auth": {
     "signIn": {
       "metaTitle": "Entrar",
@@ -826,6 +835,42 @@
         "keyTaken": "Ya existe una etiqueta con la clave «{key}». Búscala en la lista o cambia el slug en inglés.",
         "cancel": "Cancelar"
       }
+    },
+    "newsletter": {
+      "intro": "La newsletter se escribe y se envía en Buttondown, un servicio aparte. Allí están también los suscriptores: esta web solo recoge las altas del formulario de la portada y no guarda sus direcciones.",
+      "open": "Abrir Buttondown",
+      "subscribers": "Ver suscriptores",
+      "newTab": "(se abre en otra pestaña)",
+      "stepsTitle": "El envío de cada mes",
+      "stepsDescription": "El formulario promete una carta al mes, en inglés. Los nombres de los botones están en inglés, como en Buttondown.",
+      "steps": {
+        "choose": {
+          "title": "Elige los artículos",
+          "text": "Los del mes que ya estén publicados: un borrador o un artículo programado todavía no se puede abrir."
+        },
+        "create": {
+          "title": "Crea la carta",
+          "text": "En <ui>Emails</ui>, pulsa <ui>New</ui>. Escribe el asunto en inglés, de entre 10 y 78 caracteres. Se guarda solo mientras escribes."
+        },
+        "write": {
+          "title": "Escríbela en inglés",
+          "text": "Enlaza cada artículo con su dirección completa, empezando por https://, y pon un texto alternativo a cada imagen."
+        },
+        "sign": {
+          "title": "Firma",
+          "text": "Cierra con «With love, Any». El enlace para darse de baja se añade solo."
+        },
+        "test": {
+          "title": "Envíate una prueba",
+          "text": "Pulsa <ui>Preview</ui> y luego <ui>Send draft</ui>. Ábrela en el móvil y prueba todos los enlaces."
+        },
+        "publish": {
+          "title": "Envíala o prográmala",
+          "text": "Pulsa <ui>Publish</ui> y revisa el resumen. Puedes enviarla en el momento o elegir día y hora."
+        }
+      },
+      "limitTitle": "Límite del plan gratuito",
+      "limitText": "Cubre 100 suscriptores activos. Al llegar ahí, Buttondown puede dejar de aceptar altas y el formulario dirá que las suscripciones están en pausa. Mira de vez en cuando cuántos hay."
     },
     "siteSettings": {
       "intro": "Lo que cambia en toda la web sin tocar el código. Al guardar, la web se actualiza en el momento.",

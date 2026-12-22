@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { ComingSoon } from "@/components/studio/coming-soon";
+import { NewsletterGuide } from "@/components/studio/newsletter/newsletter-guide";
 import { requireRole } from "@/lib/auth/session";
 
-// Subscribers and newsletter issues: not built yet. Admins only.
+// How to write and send the newsletter, in Buttondown. Admins only.
 // See ../layout.tsx for why the page has its own <Suspense>.
 export default function NewsletterPage() {
   return (
@@ -14,5 +14,5 @@ export default function NewsletterPage() {
 
 async function Newsletter() {
   await requireRole("admin", "/studio/newsletter");
-  return <ComingSoon />;
+  return <NewsletterGuide />;
 }

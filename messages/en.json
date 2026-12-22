@@ -164,6 +164,15 @@
     "portraitAlt": "Any in her kitchen, holding a scalloped cup and saucer, next to a white vase of burgundy hydrangeas.",
     "follow": "Follow along"
   },
+  "NewsletterConfirmed": {
+    "metaTitle": "Subscription confirmed",
+    "eyebrow": "Newsletter",
+    "title": "Thank you for <highlight>joining</highlight>",
+    "intro": "Your subscription is confirmed. Once a month I'll write to you with new articles, the pieces I'm loving and small ideas for your home.",
+    "invitation": "Until the first letter arrives, the journal is open.",
+    "journal": "Read the journal",
+    "home": "Back home"
+  },
   "Auth": {
     "signIn": {
       "metaTitle": "Sign in",
@@ -826,6 +835,42 @@
         "keyTaken": "A tag with the key “{key}” already exists. Find it in the list or change the English slug.",
         "cancel": "Cancel"
       }
+    },
+    "newsletter": {
+      "intro": "The newsletter is written and sent in Buttondown, a separate service. Its subscribers live there too: this site only takes the sign-ups from the form on the home page and does not keep their addresses.",
+      "open": "Open Buttondown",
+      "subscribers": "See subscribers",
+      "newTab": "(opens in a new tab)",
+      "stepsTitle": "Each month's letter",
+      "stepsDescription": "The form promises one letter a month, in English. Buttons are named as in Buttondown.",
+      "steps": {
+        "choose": {
+          "title": "Choose the articles",
+          "text": "The month's published ones: nobody can open a draft or a scheduled article yet."
+        },
+        "create": {
+          "title": "Create the letter",
+          "text": "In <ui>Emails</ui>, press <ui>New</ui>. Write the subject in English, between 10 and 78 characters. It saves itself as you write."
+        },
+        "write": {
+          "title": "Write it in English",
+          "text": "Link each article with its full address, starting with https://, and give every image an alternative text."
+        },
+        "sign": {
+          "title": "Sign it",
+          "text": "Close with “With love, Any”. The unsubscribe link is added for you."
+        },
+        "test": {
+          "title": "Send yourself a test",
+          "text": "Press <ui>Preview</ui>, then <ui>Send draft</ui>. Open it on your phone and try every link."
+        },
+        "publish": {
+          "title": "Send it or schedule it",
+          "text": "Press <ui>Publish</ui> and check the summary. You can send it at once or pick a day and time."
+        }
+      },
+      "limitTitle": "Free plan limit",
+      "limitText": "It covers 100 active subscribers. From there, Buttondown may stop taking sign-ups, and the form will say that they are paused. Check the number now and then."
     },
     "siteSettings": {
       "intro": "What changes across the whole site without touching the code. Saving updates the site right away.",
