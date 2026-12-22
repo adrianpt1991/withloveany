@@ -64,11 +64,16 @@ export async function subscribe({
 
   const api: Api = { apiKey, signal: AbortSignal.timeout(TIMEOUT_MS) };
 
-  const created = await send(api, "POST", "", {
-    email_address: email,
-    metadata: { locale },
-    ip_address: ipAddress,
-  });
+  const subscriber = { email_address: email, ip_address: ipAddress };
+  let created = await send(api, "POST", "", { ...subscriber, metadata: { locale } });
+  // Metadata is a paid feature of Buttondown. The free plan takes it in this
+  // request, but nothing says that it always will. Losing the language is
+  // better than losing the subscriber.
+  if (created?.status === 403 && created.error.code === "feature_disabled") {
+    console.warn("Buttondown refused the metadata: signing up without the language.");
+    created = await send(api, "POST", "", subscriber);
+  }
+
   const result = toResult(created);
   return result === "alreadySubscribed" ? askToConfirmAgain(api, email) : result;
 }

@@ -83,6 +83,58 @@ describe("subscribe", () => {
     expect(requests[0].body).not.toHaveProperty("ip_address");
   });
 
+  describe("when the plan does not include metadata", () => {
+    const FEATURE_DISABLED = () => Response.json({ code: "feature_disabled" }, { status: 403 });
+
+    // Refuses the first request, the one with the metadata, and answers the
+    // second.
+    function refuseMetadata(second: () => Response) {
+      const answers = [FEATURE_DISABLED, second];
+      return () => answers.shift()!();
+    }
+
+    it("signs up without the language", async () => {
+      const requests = mockButtondown({
+        [CREATE]: refuseMetadata(() => Response.json({}, { status: 201 })),
+      });
+
+      expect(await subscribe(SUBSCRIPTION)).toBe("pendingConfirmation");
+      expect(requests.map(({ body }) => body)).toEqual([
+        { email_address: EMAIL, ip_address: "203.0.113.7", metadata: { locale: "es" } },
+        // Still without a `type`: the confirmation is not skipped.
+        { email_address: EMAIL, ip_address: "203.0.113.7" },
+      ]);
+      expect(logs()).toContain("without the language");
+      expect(logs()).not.toContain(EMAIL);
+    });
+
+    it("still recognizes an address that is already on the list", async () => {
+      const requests = mockButtondown({
+        [CREATE]: refuseMetadata(ALREADY_EXISTS),
+        [UPDATE]: () => Response.json({}),
+      });
+
+      expect(await subscribe(SUBSCRIPTION)).toBe("pendingConfirmation");
+      expect(requests.map(({ name }) => name)).toEqual([CREATE, CREATE, UPDATE]);
+    });
+
+    it("tries only once more", async () => {
+      const requests = mockButtondown({ [CREATE]: FEATURE_DISABLED });
+
+      expect(await subscribe(SUBSCRIPTION)).toBe("unavailable");
+      expect(requests).toHaveLength(2);
+    });
+  });
+
+  it("does not repeat a sign-up refused for another reason", async () => {
+    const requests = mockButtondown({
+      [CREATE]: () => Response.json({ detail: "Not allowed" }, { status: 403 }),
+    });
+
+    expect(await subscribe(SUBSCRIPTION)).toBe("unavailable");
+    expect(requests).toHaveLength(1);
+  });
+
   it("asks someone who unsubscribed to confirm again", async () => {
     const requests = mockButtondown({
       [CREATE]: ALREADY_EXISTS,
@@ -139,7 +191,7 @@ describe("subscribe", () => {
     { status: 400, body: { detail: "Use POST /v1/imports instead." }, result: "rateLimited" },
     { status: 400, body: { code: "newsletter_not_accepting_subscribers" }, result: "closed" },
     { status: 401, body: { detail: "Invalid token" }, result: "unavailable" },
-    { status: 403, body: { code: "feature_disabled" }, result: "unavailable" },
+    { status: 403, body: { detail: "Not allowed" }, result: "unavailable" },
     { status: 400, body: { code: "something_new" }, result: "unavailable" },
     { status: 500, body: "<html>", result: "unavailable" },
   ])("reads a $status with $body as $result", async ({ status, body, result }) => {
