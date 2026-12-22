@@ -28,34 +28,13 @@
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
 
+  /* The season's colors. SeasonStyles (src/components/layout) defines the two
+     variables for each data-season, in the <head> of every page. */
   --color-accent: var(--season-accent);
   --color-accent-soft: var(--season-accent-soft);
 }
 
 @layer base {
-  /* Every accent must reach 4.5:1 on ivory and on linen, because small labels
-     and links use it on both backgrounds. */
-  :root,
-  [data-season="autumn"] {
-    --season-accent: #7a2232;
-    --season-accent-soft: #b5694a;
-  }
-
-  [data-season="winter"] {
-    --season-accent: #2f4a3a;
-    --season-accent-soft: #b8955a;
-  }
-
-  [data-season="spring"] {
-    --season-accent: #915551;
-    --season-accent-soft: #8e9b84;
-  }
-
-  [data-season="summer"] {
-    --season-accent: #4b687e;
-    --season-accent-soft: #ede5da;
-  }
-
   html {
     color-scheme: light;
   }

@@ -4,6 +4,12 @@ export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 
 export type Season = (typeof SEASONS)[number];
 
+// A season's colors, as "#rrggbb". The main one is for text: labels, script
+// words, links under the pointer. The soft one is a decoration.
+export type SeasonTheme = { accent: string; accentSoft: string };
+
+export type SeasonThemes = Record<Season, SeasonTheme>;
+
 export const SOCIAL_PLATFORMS = ["youtube", "instagram", "pinterest"] as const;
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
@@ -54,6 +60,20 @@ export const defaultSiteSettings: SiteSettings = {
     instagram: "https://www.instagram.com/withlovee.any/",
     pinterest: null,
   },
+};
+
+// The original colors of each season: what the site shows for a season without
+// a row in season_themes. The only place in the code that has them; the site
+// reads them with getSeasonThemes() (src/lib/season-themes.ts), never from
+// here.
+//
+// Every accent must reach 4.5:1 on ivory and on linen, because small labels
+// and links use it on both backgrounds.
+export const defaultSeasonThemes: SeasonThemes = {
+  spring: { accent: "#915551", accentSoft: "#8e9b84" },
+  summer: { accent: "#4b687e", accentSoft: "#ede5da" },
+  autumn: { accent: "#7a2232", accentSoft: "#b5694a" },
+  winter: { accent: "#2f4a3a", accentSoft: "#b8955a" },
 };
 
 // The <title> of every page that sets its own: "%s" is the page's title.

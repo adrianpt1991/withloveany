@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { SeasonStyles } from "@/components/layout/season-styles";
 import { siteConfig, titleTemplate } from "@/config/site";
 import { routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
@@ -40,8 +41,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     notFound();
   }
 
-  // The active season's accent colors (globals.css), for the whole page. A
-  // cached read (see getSiteSettings): it does not keep the page from being
+  // The active season, whose accent colors (SeasonStyles) the whole page takes.
+  // A cached read (see getSiteSettings): it does not keep the page from being
   // prerendered.
   const { activeSeason } = await getSiteSettings();
 
@@ -52,6 +53,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} data-season={activeSeason} className={fontVariables}>
+      <head>
+        <SeasonStyles />
+      </head>
       <body className="antialiased">
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>

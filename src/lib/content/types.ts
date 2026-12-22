@@ -114,7 +114,7 @@ export type TaxonomyTerm = {
 };
 
 // The season keys are fixed, because the code depends on them: each one has
-// its own accent color in globals.css. Their names and slugs are data.
+// its own accent colors (getSeasonThemes). Their names and slugs are data.
 export type SeasonTerm = TaxonomyTerm & { key: Season };
 // A room's photo is its tile on the home page. null means it has no photo
 // yet (in phase 2, a nullable column), and the tile shows an empty frame.

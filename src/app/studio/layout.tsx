@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import { SeasonStyles } from "@/components/layout/season-styles";
 import { siteConfig, titleTemplate } from "@/config/site";
 import { getSiteUrl } from "@/lib/env";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -31,6 +32,9 @@ export default async function StudioLayout({ children }: LayoutProps<"/studio">)
     // outside the frame, and take theirs from here. The 404 page, which is
     // the site's, sets its own (not-found.tsx).
     <html lang={siteConfig.studioLocale} data-season={activeSeason} className={fontVariables}>
+      <head>
+        <SeasonStyles />
+      </head>
       <body className="antialiased">
         {/* Messages in the request's language, the site's default under
             /studio, for the site's components on the 404 page. The frame

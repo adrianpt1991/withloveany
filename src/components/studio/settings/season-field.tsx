@@ -46,7 +46,7 @@ export function SeasonField({ id, seasons, season, year, errors }: SeasonFieldPr
                 />
                 <span className="font-medium">{option.name}</span>
               </span>
-              {/* The season's own colors, from globals.css: data-season
+              {/* The season's own colors, from SeasonStyles: data-season
                   gives this span the season's --season-accent variables,
                   whatever the season of the page. Decorative: the name says
                   which season it is. */}
