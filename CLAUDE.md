@@ -32,7 +32,7 @@ Approved design: `docs/design/README.md` and the screenshots next to it. Follow 
 - Postgres on Neon with Drizzle ORM (from phase 2)
 - Better Auth with Google login; roles: reader, editor, admin (from phase 2)
 - Tiptap editor; article content stored as Tiptap JSON, one per locale (from phase 3)
-- Resend and React Email for transactional email and the newsletter
+- Buttondown for the newsletter, with Cloudflare Turnstile on its form; Resend and React Email once the site has its own domain
 - Vercel for hosting, preview deployments and cron jobs
 - Vitest and Playwright for tests
 - Package manager: pnpm. Always use pnpm (`pnpm add`, `pnpm add -D`, `pnpm dlx`), never npm, npx or yarn. The only lockfile is `pnpm-lock.yaml`.
