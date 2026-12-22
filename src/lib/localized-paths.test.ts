@@ -9,6 +9,13 @@ describe("localizedPaths", () => {
     });
   });
 
+  it("gives the privacy policy a path in every locale", () => {
+    expect(localizedPaths({ pathname: "/privacy" })).toEqual({
+      en: "/privacy",
+      es: "/es/privacy",
+    });
+  });
+
   it("gives the newsletter's confirmation page a path in every locale", () => {
     // Buttondown redirects to the English one: changing it breaks that link.
     expect(localizedPaths({ pathname: "/newsletter/confirmed" })).toEqual({

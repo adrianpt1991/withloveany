@@ -173,6 +173,92 @@
     "journal": "Read the journal",
     "home": "Back home"
   },
+  "Privacy": {
+    "metaTitle": "Privacy policy",
+    "metaDescription": "What data Withlove by Any uses, what for, who receives it, how long it is kept and how to have it deleted.",
+    "eyebrow": "Privacy policy",
+    "title": "Your data, in plain <highlight>words</highlight>",
+    "updated": "Last updated: <date></date>",
+    "summary": {
+      "title": "In short",
+      "reading": "You can read everything here without an account.",
+      "noAds": "There is no advertising and no analytics, and I don't sell your data.",
+      "optional": "I only ask for your details if you join the newsletter or create an account, and you can have them deleted whenever you like."
+    },
+    "controller": {
+      "title": "Who is responsible",
+      "body": "My name is {name}, though here I'm just Any, and I'm responsible for your data on this site. I live in the United Arab Emirates. For anything about your privacy, write to me at <contact>{email}</contact>."
+    },
+    "visiting": {
+      "title": "When you visit",
+      "body": "To show you a page, Vercel, the company that hosts this site, receives what every browser sends: your IP address, the page you ask for and some details of your browser and device. The site needs it to work and to stay secure. I don't use it to find out who you are."
+    },
+    "newsletter": {
+      "title": "When you join the newsletter",
+      "data": "I ask for your email address to send you one letter a month. The form passes it to Buttondown, the service that sends the letters, together with the language of the page and your IP address, which helps to stop fake sign-ups. Your address is kept there, not in this site's database.",
+      "consent": "You only join when you press the link in the confirmation email. That is your consent, and you can withdraw it at any time. I don't measure who opens the letters or which links they follow.",
+      "turnstile": "The form also uses Turnstile, from Cloudflare, to check that you're not a robot. It loads when you get near the form. Cloudflare then receives your IP address and technical details of your browser, but, as it explains, not what you type."
+    },
+    "account": {
+      "title": "When you create an account",
+      "intro": "You sign in with Google, so I never see your password. Your account keeps:",
+      "profile": "Your name, your email address, the link to your photo and the identifier of your Google account.",
+      "role": "Your role on the site, such as reader or editor.",
+      "tokens": "The access keys that Google hands over when you sign in. They are stored encrypted, and the site doesn't use them.",
+      "sessions": "For each browser you sign in with, its IP address, its type and the dates of the session. They keep you signed in, help to protect the accounts and show when an account was last used.",
+      "why": "This is what it takes to give you the account you ask for and keep it safe. Only the site's administrators can see the list of accounts."
+    },
+    "videos": {
+      "title": "When you play a video",
+      "body": "Until you press play, a video is only a picture that comes from this site, and your browser doesn't contact YouTube. When you press play, it connects to YouTube's privacy-enhanced player. Google then receives your IP address and may store information in your browser, under its own policy."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "intro": "This site only sets the cookies it needs to work. If you read without signing in, it sets none.",
+      "session": "<strong>Session.</strong> Keeps you signed in. It lasts 7 days, renewed as you keep visiting, and signing out deletes it.",
+      "signIn": "<strong>Sign-in.</strong> Protects the trip to Google and back. It lasts a few minutes.",
+      "notice": "<strong>Notice.</strong> Only in the private panel where the site is written. It lasts one minute, to say that something was saved."
+    },
+    "sharing": {
+      "title": "Who else receives your data",
+      "intro": "These companies handle it so that the site can work. Each link leads to the company's own policy:",
+      "vercel": "<link>Vercel</link> hosts the site.",
+      "neon": "<link>Neon</link>, part of Databricks, stores the database with the accounts.",
+      "google": "<link>Google</link> handles sign-in, the YouTube videos and the email you send me.",
+      "buttondown": "<link>Buttondown</link> keeps the newsletter's list and sends the letters.",
+      "cloudflare": "<link>Cloudflare</link> checks that whoever fills in the form isn't a robot.",
+      "transfer": "They are companies from the United States, so your data is handled there and, at times, in other countries where they work. The law in those places may protect it differently from the law where you live."
+    },
+    "retention": {
+      "title": "How long it is kept",
+      "account": "<strong>Your account:</strong> until you ask me to delete it.",
+      "sessions": "<strong>Your sessions:</strong> until you sign out. If you don't, they are deleted 30 days after they expire.",
+      "newsletter": "<strong>Your subscription:</strong> until you unsubscribe. After that, Buttondown keeps your address marked as unsubscribed until you ask me to delete it.",
+      "logs": "<strong>Technical records of visits:</strong> the ones I can see last about an hour. Vercel keeps its own, under its policy.",
+      "copies": "<strong>Copies:</strong> backup and test copies of the database may hold deleted data for a short while longer, until they are deleted too."
+    },
+    "rights": {
+      "title": "Your rights",
+      "intro": "You can write to me at any time to:",
+      "access": "see the data I have about you, and get a copy to take with you;",
+      "correct": "correct anything that is wrong;",
+      "delete": "have it deleted;",
+      "limit": "limit how it is used, or object to it;",
+      "withdraw": "withdraw your consent, which doesn't affect what was done before.",
+      "complaint": "Your exact rights depend on where you live. If you think I haven't looked after your data well, you can also complain to the data protection authority of your country."
+    },
+    "deletion": {
+      "title": "How to have your data deleted",
+      "newsletter": "<strong>Your subscription:</strong> use the unsubscribe link in any letter. If you also want your address erased from Buttondown, write to me at <contact>{email}</contact>.",
+      "account": "<strong>Your account:</strong> write to me at <contact>{email}</contact> from the address you sign in with, so that I know it's yours. I'll delete your account with everything it keeps.",
+      "google": "You can also remove this site's access in <link>your Google account</link>, although that doesn't delete your account here.",
+      "reply": "I'll answer you within a month at most."
+    },
+    "changes": {
+      "title": "If this changes",
+      "body": "When the site starts to use data in a different way, I'll update this page and the date at the top."
+    }
+  },
   "Auth": {
     "signIn": {
       "metaTitle": "Sign in",

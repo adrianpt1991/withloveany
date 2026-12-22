@@ -8,7 +8,14 @@ import { routing } from "@/i18n/routing";
 export type PageRef =
   | {
       pathname:
-        "/" | "/journal" | "/rooms" | "/about" | "/sign-in" | "/account" | "/newsletter/confirmed";
+        | "/"
+        | "/journal"
+        | "/rooms"
+        | "/about"
+        | "/privacy"
+        | "/sign-in"
+        | "/account"
+        | "/newsletter/confirmed";
     }
   | {
       pathname: "/journal/[slug]" | "/seasons/[slug]" | "/rooms/[slug]" | "/categories/[slug]";

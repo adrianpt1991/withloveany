@@ -173,6 +173,92 @@
     "journal": "Leer el diario",
     "home": "Volver al inicio"
   },
+  "Privacy": {
+    "metaTitle": "Política de privacidad",
+    "metaDescription": "Qué datos usa Withlove by Any, para qué, quién los recibe, cuánto tiempo se guardan y cómo pedir que se borren.",
+    "eyebrow": "Política de privacidad",
+    "title": "Tus datos, en palabras <highlight>claras</highlight>",
+    "updated": "Última actualización: <date></date>",
+    "summary": {
+      "title": "En pocas palabras",
+      "reading": "Puedes leer todo lo que hay aquí sin tener cuenta.",
+      "noAds": "No hay publicidad ni analíticas, y no vendo tus datos.",
+      "optional": "Solo te pido datos si te apuntas a la newsletter o creas una cuenta, y puedes pedir que se borren cuando quieras."
+    },
+    "controller": {
+      "title": "Quién responde de tus datos",
+      "body": "Me llamo {name}, aunque aquí soy simplemente Any, y respondo de tus datos en esta web. Vivo en los Emiratos Árabes Unidos. Para cualquier cosa sobre tu privacidad, escríbeme a <contact>{email}</contact>."
+    },
+    "visiting": {
+      "title": "Cuando visitas la web",
+      "body": "Para mostrarte una página, Vercel, la empresa que aloja esta web, recibe lo que envía cualquier navegador: tu dirección IP, la página que pides y algunos datos de tu navegador y tu dispositivo. La web los necesita para funcionar y para ser segura. No los uso para averiguar quién eres."
+    },
+    "newsletter": {
+      "title": "Cuando te apuntas a la newsletter",
+      "data": "Te pido tu email para enviarte una carta al mes, escrita en inglés. El formulario se lo pasa a Buttondown, el servicio que envía las cartas, junto con el idioma de la página y tu dirección IP, que ayuda a frenar las altas falsas. Tu email se guarda allí, no en la base de datos de esta web.",
+      "consent": "La suscripción solo empieza cuando pulsas el enlace del correo de confirmación. Ese es tu consentimiento, y puedes retirarlo en cualquier momento. No mido quién abre las cartas ni qué enlaces sigue.",
+      "turnstile": "El formulario también usa Turnstile, de Cloudflare, para comprobar que no eres un robot. Se carga cuando te acercas al formulario. Cloudflare recibe entonces tu dirección IP y datos técnicos de tu navegador, pero, según explica, no lo que escribes."
+    },
+    "account": {
+      "title": "Cuando creas una cuenta",
+      "intro": "Entras con Google, así que nunca veo tu contraseña. Tu cuenta guarda:",
+      "profile": "Tu nombre, tu email, el enlace a tu foto y el identificador de tu cuenta de Google.",
+      "role": "Tu papel en la web, por ejemplo, lector o editor.",
+      "tokens": "Las claves de acceso que entrega Google cuando entras. Se guardan cifradas, y la web no las usa.",
+      "sessions": "De cada navegador con el que entras, su dirección IP, su tipo y las fechas de la sesión. Sirven para mantener tu sesión abierta, ayudar a proteger las cuentas y saber cuándo se usó una por última vez.",
+      "why": "Es lo que hace falta para darte la cuenta que pides y mantenerla segura. Solo quienes administran la web pueden ver la lista de cuentas."
+    },
+    "videos": {
+      "title": "Cuando reproduces un vídeo",
+      "body": "Hasta que pulsas reproducir, un vídeo es solo una imagen que sale de esta web, y tu navegador no contacta con YouTube. Al pulsar, se conecta al reproductor de YouTube con privacidad mejorada. Google recibe entonces tu dirección IP y puede guardar información en tu navegador, según su propia política."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "intro": "Esta web solo crea las cookies que necesita para funcionar. Si lees sin entrar en tu cuenta, no crea ninguna.",
+      "session": "<strong>Sesión.</strong> Mantiene tu sesión abierta. Dura 7 días, que se renuevan mientras sigues viniendo, y se borra al salir de tu cuenta.",
+      "signIn": "<strong>Entrada.</strong> Protege el viaje de ida y vuelta a Google. Dura unos minutos.",
+      "notice": "<strong>Aviso.</strong> Solo en el panel privado donde se escribe la web. Dura un minuto, para decir que algo se ha guardado."
+    },
+    "sharing": {
+      "title": "Quién más recibe tus datos",
+      "intro": "Estas empresas los tratan para que la web funcione. Cada enlace lleva a la política de la empresa:",
+      "vercel": "<link>Vercel</link> aloja la web.",
+      "neon": "<link>Neon</link>, parte de Databricks, guarda la base de datos con las cuentas.",
+      "google": "<link>Google</link> se ocupa de la entrada a tu cuenta, de los vídeos de YouTube y de los correos que me escribes.",
+      "buttondown": "<link>Buttondown</link> guarda la lista de la newsletter y envía las cartas.",
+      "cloudflare": "<link>Cloudflare</link> comprueba que quien rellena el formulario no es un robot.",
+      "transfer": "Son empresas de Estados Unidos, así que tus datos se tratan allí y, a veces, en otros países donde trabajan. La ley de esos lugares puede protegerlos de forma distinta a la del país donde vives."
+    },
+    "retention": {
+      "title": "Cuánto tiempo se guardan",
+      "account": "<strong>Tu cuenta:</strong> hasta que me pidas que la borre.",
+      "sessions": "<strong>Tus sesiones:</strong> hasta que sales de tu cuenta. Si no lo haces, se borran 30 días después de caducar.",
+      "newsletter": "<strong>Tu suscripción:</strong> hasta que te das de baja. Después, Buttondown conserva tu email marcado como baja hasta que me pidas que lo borre.",
+      "logs": "<strong>Registros técnicos de las visitas:</strong> los que yo puedo ver duran alrededor de una hora. Vercel guarda los suyos según su política.",
+      "copies": "<strong>Copias:</strong> las copias de seguridad y de pruebas de la base de datos pueden conservar datos borrados un poco más, hasta que también se borran."
+    },
+    "rights": {
+      "title": "Tus derechos",
+      "intro": "Puedes escribirme en cualquier momento para:",
+      "access": "ver los datos que tengo sobre ti y recibir una copia para llevártela;",
+      "correct": "corregir lo que esté mal;",
+      "delete": "pedir que se borren;",
+      "limit": "limitar cómo se usan u oponerte a ello;",
+      "withdraw": "retirar tu consentimiento, lo que no afecta a lo que se hizo antes.",
+      "complaint": "Tus derechos exactos dependen de dónde vives. Si crees que no he cuidado bien tus datos, también puedes reclamar ante la autoridad de protección de datos de tu país."
+    },
+    "deletion": {
+      "title": "Cómo pedir que se borren tus datos",
+      "newsletter": "<strong>Tu suscripción:</strong> usa el enlace de baja que hay en cada carta. Si además quieres que tu email desaparezca de Buttondown, escríbeme a <contact>{email}</contact>.",
+      "account": "<strong>Tu cuenta:</strong> escríbeme a <contact>{email}</contact> desde el email con el que entras, para que sepa que es tuya. Borraré tu cuenta con todo lo que guarda.",
+      "google": "También puedes quitar el acceso de esta web en <link>tu cuenta de Google</link>, aunque eso no borra tu cuenta de aquí.",
+      "reply": "Te responderé en un mes como máximo."
+    },
+    "changes": {
+      "title": "Si esto cambia",
+      "body": "Cuando la web empiece a usar datos de otra forma, actualizaré esta página y la fecha del principio."
+    }
+  },
   "Auth": {
     "signIn": {
       "metaTitle": "Entrar",
