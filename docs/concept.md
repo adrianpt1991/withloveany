@@ -195,35 +195,36 @@ El sitio tiene dos zonas: la parte pública, traducible, y el panel /studio, sol
 
 **Panel /studio**
 
-| Ruta                 | Página                                                        | Acceso        |
-| -------------------- | ------------------------------------------------------------- | ------------- |
-| /studio              | Escritorio                                                    | Editor, admin |
-| /studio/posts        | Artículos: borrador, programado, publicado                    | Editor, admin |
-| /studio/posts/\[id\] | Editor Tiptap con pestañas de idioma y SEO                    | Editor, admin |
-| /studio/media        | Biblioteca de imágenes                                        | Editor, admin |
-| /studio/comments     | Moderación de comentarios                                     | Editor, admin |
-| /studio/taxonomy     | Temporadas, espacios, categorías y etiquetas                  | Editor, admin |
-| /studio/newsletter   | Guía para escribir y enviar la carta en Buttondown            | Admin         |
-| /studio/users        | Usuarios y roles                                              | Admin         |
-| /studio/settings     | Temporada activa, redes, vídeo destacado y selector de idioma | Admin         |
+| Ruta                 | Página                                                                                   | Acceso        |
+| -------------------- | ---------------------------------------------------------------------------------------- | ------------- |
+| /studio              | Escritorio                                                                               | Editor, admin |
+| /studio/posts        | Artículos: borrador, programado, publicado                                               | Editor, admin |
+| /studio/posts/\[id\] | Editor Tiptap con pestañas de idioma y SEO                                               | Editor, admin |
+| /studio/media        | Biblioteca de imágenes                                                                   | Editor, admin |
+| /studio/comments     | Moderación de comentarios                                                                | Editor, admin |
+| /studio/taxonomy     | Temporadas, espacios, categorías y etiquetas                                             | Editor, admin |
+| /studio/newsletter   | Guía para escribir y enviar la carta en Buttondown                                       | Admin         |
+| /studio/users        | Usuarios y roles                                                                         | Admin         |
+| /studio/settings     | Temporada activa, colores de cada temporada, redes, vídeo destacado y selector de idioma | Admin         |
 
 ## Modelo de datos
 
 Los datos viven en Postgres (Neon) y se definen con Drizzle; lo común de un artículo va en posts y lo que cambia por idioma en post\_translations.
 
-| Tabla                            | Campos clave                                                                                                                | Notas                                                                                |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| users, sessions, accounts        | id, name, email, image, role, locale                                                                                        | Las crea Better Auth; role = reader, editor o admin                                  |
-| posts                            | id, author\_id, type, status, cover\_media\_id, season\_id, category\_id, published\_at, scheduled\_at                      | type = article; status = draft, scheduled o published                                |
-| post\_translations               | post\_id, locale, title, slug, excerpt, content, seo\_title, seo\_description, reading\_time                                | content = JSON de Tiptap; única por (post\_id, locale); slug único por idioma        |
-| seasons, rooms, categories, tags | id, key, accent\_color (solo seasons)                                                                                       | Nombre y slug en tablas \*\_translations                                             |
-| post\_rooms, post\_tags          | post\_id, room\_id / tag\_id                                                                                                | Relaciones muchos a muchos                                                           |
-| media                            | id, url, pathname, width, height, size\_bytes, mime\_type, alt\_en, alt\_es, focal\_x, focal\_y, uploaded\_by               | El archivo vive en Vercel Blob; alt\_en obligatorio y alt\_es usa el inglés si falta |
-| comments                         | id, post\_id, user\_id, parent\_id, body, locale, status                                                                    | parent\_id permite un solo nivel; status = visible u hidden                          |
-| reactions                        | user\_id, post\_id, created\_at                                                                                             | Una por (user\_id, post\_id): el ♡                                                   |
-| bookmarks                        | user\_id, post\_id, created\_at                                                                                             | Una por (user\_id, post\_id): Guardar                                                |
-| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                                            | Aún no existe: llegará con Resend; status = draft o sent                             |
-| site\_settings                   | active\_season, active\_season\_year, youtube\_url, instagram\_url, pinterest\_url, featured\_video\_id, spanish\_published | Una sola fila (id = 1); sin fila, la web usa los valores por defecto del código      |
+| Tabla                            | Campos clave                                                                                                                | Notas                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| users, sessions, accounts        | id, name, email, image, role, locale                                                                                        | Las crea Better Auth; role = reader, editor o admin                                         |
+| posts                            | id, author\_id, type, status, cover\_media\_id, season\_id, category\_id, published\_at, scheduled\_at                      | type = article; status = draft, scheduled o published                                       |
+| post\_translations               | post\_id, locale, title, slug, excerpt, content, seo\_title, seo\_description, reading\_time                                | content = JSON de Tiptap; única por (post\_id, locale); slug único por idioma               |
+| seasons, rooms, categories, tags | id, key                                                                                                                     | Nombre y slug en tablas \*\_translations                                                    |
+| post\_rooms, post\_tags          | post\_id, room\_id / tag\_id                                                                                                | Relaciones muchos a muchos                                                                  |
+| media                            | id, url, pathname, width, height, size\_bytes, mime\_type, alt\_en, alt\_es, focal\_x, focal\_y, uploaded\_by               | El archivo vive en Vercel Blob; alt\_en obligatorio y alt\_es usa el inglés si falta        |
+| comments                         | id, post\_id, user\_id, parent\_id, body, locale, status                                                                    | parent\_id permite un solo nivel; status = visible u hidden                                 |
+| reactions                        | user\_id, post\_id, created\_at                                                                                             | Una por (user\_id, post\_id): el ♡                                                          |
+| bookmarks                        | user\_id, post\_id, created\_at                                                                                             | Una por (user\_id, post\_id): Guardar                                                       |
+| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                                            | Aún no existe: llegará con Resend; status = draft o sent                                    |
+| site\_settings                   | active\_season, active\_season\_year, youtube\_url, instagram\_url, pinterest\_url, featured\_video\_id, spanish\_published | Una sola fila (id = 1); sin fila, la web usa los valores por defecto del código             |
+| season\_themes                   | season, accent, accent\_soft, updated\_at                                                                                   | Una fila por temporada como máximo; sin fila, la web usa los colores por defecto del código |
 
 Los suscriptores de la newsletter no tienen tabla: viven en el servicio que la envía, hoy Buttondown.
 

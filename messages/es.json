@@ -825,7 +825,7 @@
       "loading": "Cargando la taxonomía…",
       "intro": "{kind, select, rooms {Los espacios de «Explore by room» en la portada, de la página de espacios y de los filtros del journal. Cada artículo tiene al menos uno. El orden de esta lista es el de la web.} categories {Las categorías de los filtros del journal; cada artículo tiene una. El orden de esta lista es el de la web.} other {Etiquetas libres que describen los artículos (velas, hortensias, lino…). La web todavía no las muestra: servirán para la búsqueda y los artículos relacionados.}}",
       "new": "{kind, select, rooms {Nuevo espacio} categories {Nueva categoría} other {Nueva etiqueta}}",
-      "seasonsNote": "Las temporadas no se editan aquí: son fijas, y cada una tiene su color en el diseño de la web.",
+      "seasonsNote": "Las temporadas no se editan aquí: son fijas, y un admin puede cambiar sus colores en Ajustes.",
       "empty": {
         "title": "{kind, select, rooms {Todavía no hay espacios} categories {Todavía no hay categorías} other {Todavía no hay etiquetas}}",
         "description": "{kind, select, rooms {Crea el primero con «Nuevo espacio».} categories {Crea la primera con «Nueva categoría».} other {Crea la primera con «Nueva etiqueta», aquí o desde los ajustes de un artículo.}}"
@@ -995,6 +995,48 @@
         "description": "Muestra el selector EN · ES en la cabecera y en el menú móvil, para que los lectores cambien de idioma desde cualquier página. Actívalo cuando haya suficientes artículos en español.",
         "note": "Con el selector oculto, la web en español sigue existiendo: las páginas bajo /es, el enlace «También disponible en» de cada artículo traducido y las etiquetas hreflang que le dicen a Google qué versión mostrar."
       },
+      "colors": {
+        "title": "Colores de temporada",
+        "description": "Los dos colores de cada temporada. Cada una se guarda por separado y, al guardar, la web se actualiza en el momento.",
+        "active": "Activa",
+        "accent": {
+          "label": "Color principal<sr> de {name}</sr>",
+          "picker": "Elegir el color principal de {name}",
+          "hint": "Para etiquetas, palabras destacadas y enlaces. Como es texto, tiene que ser oscuro."
+        },
+        "accentSoft": {
+          "label": "Color suave<sr> de {name}</sr>",
+          "picker": "Elegir el color suave de {name}",
+          "hint": "De momento solo se ve en las muestras de «Temporada activa»: la web aún no lo usa."
+        },
+        "preview": {
+          "label": "Vista previa",
+          "eyebrow": "Etiqueta",
+          "title": "Ideas para tu <highlight>hogar</highlight>",
+          "link": "Un enlace",
+          "button": "Un botón",
+          "note": "En la vista previa, el enlace sale como al pasar el ratón y el botón como al llegar a él con el teclado, que es cuando muestran el color."
+        },
+        "save": "Guardar colores<sr> de {name}</sr>",
+        "pending": "Guardando…",
+        "saved": "Colores guardados: {name}",
+        "errors": {
+          "invalid": "Alguno de los colores no es válido, así que no se ha guardado nada. Revísalos e inténtalo de nuevo.",
+          "saveFailed": "No se pudieron guardar los colores. Inténtalo de nuevo."
+        },
+        "restore": {
+          "trigger": "Restaurar colores originales<sr> de {name}</sr>",
+          "title": "¿Restaurar los colores originales de {name}?",
+          "description": "Se borrarán los colores que guardaste para esta temporada y la web volverá a usar los del diseño original.",
+          "cancel": "Cancelar",
+          "confirm": "Restaurar",
+          "pending": "Restaurando…",
+          "restored": "Colores originales restaurados: {name}",
+          "errors": {
+            "restoreFailed": "No se pudieron restaurar los colores. Inténtalo de nuevo."
+          }
+        }
+      },
       "save": "Guardar ajustes",
       "pending": "Guardando…",
       "saved": "Ajustes guardados",
@@ -1129,7 +1171,9 @@
       "yearInvalid": "Escribe un año entre 2000 y 2100.",
       "urlInvalid": "Pega la dirección completa, empezando por https://.",
       "urlWrongSite": "Esta no es la dirección de un perfil en esta red. Cópiala desde tu perfil.",
-      "videoUrlInvalid": "No es la dirección de un vídeo de YouTube. Cópiala con el botón Compartir del vídeo."
+      "videoUrlInvalid": "No es la dirección de un vídeo de YouTube. Cópiala con el botón Compartir del vídeo.",
+      "colorInvalid": "Escribe el color con # y seis cifras o letras de la A a la F, por ejemplo #7A2232.",
+      "colorTooLight": "Este color es demasiado claro para leerse bien. Prueba uno más oscuro."
     }
   },
   "Account": {

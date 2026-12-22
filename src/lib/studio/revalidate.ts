@@ -1,6 +1,12 @@
 import "server-only";
 import { revalidateTag, updateTag } from "next/cache";
-import { POSTS_TAG, postTag, SITE_SETTINGS_TAG, TAXONOMY_TAG } from "@/lib/cache-tags";
+import {
+  POSTS_TAG,
+  postTag,
+  SEASON_THEMES_TAG,
+  SITE_SETTINGS_TAG,
+  TAXONOMY_TAG,
+} from "@/lib/cache-tags";
 
 // The one function that refreshes the site after a change to an article.
 // Every action that changes what the site shows of an article calls it, and
@@ -70,4 +76,16 @@ export function revalidateTaxonomy(): void {
 // entry, read fresh, and the taxonomy does not change.
 export function revalidateSiteSettings(): void {
   updateTag(SITE_SETTINGS_TAG);
+}
+
+// The one function that refreshes the site after a season's colors are saved
+// or restored in /studio/settings. Only from a Server Action.
+//
+// It expires SEASON_THEMES_TAG (src/lib/cache-tags.ts), the tag of
+// getSeasonThemes(). The root layouts write the colors of the four seasons in
+// the <head> of every page, so every page is rendered again on its next
+// visit, whichever season changed. The studio's layout does it too: the
+// colors of the active season's cards change with the action's answer.
+export function revalidateSeasonThemes(): void {
+  updateTag(SEASON_THEMES_TAG);
 }

@@ -825,7 +825,7 @@
       "loading": "Loading the taxonomy…",
       "intro": "{kind, select, rooms {The rooms in the home page's “Explore by room”, the rooms page and the journal's filters. Every article has at least one. This list's order is the site's.} categories {The categories in the journal's filters; every article has one. This list's order is the site's.} other {Free tags that describe the articles (candles, hydrangeas, linen…). The site does not show them yet: they will serve search and related stories.}}",
       "new": "{kind, select, rooms {New room} categories {New category} other {New tag}}",
-      "seasonsNote": "Seasons are not edited here: they are fixed, and each one has its color in the site's design.",
+      "seasonsNote": "Seasons are not edited here: they are fixed, and an admin can change their colors in Settings.",
       "empty": {
         "title": "{kind, select, rooms {No rooms yet} categories {No categories yet} other {No tags yet}}",
         "description": "{kind, select, rooms {Create the first one with “New room”.} categories {Create the first one with “New category”.} other {Create the first one with “New tag”, here or from an article's settings.}}"
@@ -995,6 +995,48 @@
         "description": "Shows the EN · ES switcher in the header and the mobile menu, so readers can change language from any page. Turn it on once there are enough articles in Spanish.",
         "note": "With the switcher hidden, the Spanish site still exists: the pages under /es, the “Also available in” link of every translated article, and the hreflang tags that tell Google which version to show."
       },
+      "colors": {
+        "title": "Season colors",
+        "description": "The two colors of each season. Each season is saved on its own, and saving updates the site right away.",
+        "active": "Active",
+        "accent": {
+          "label": "Main color<sr> of {name}</sr>",
+          "picker": "Choose the main color of {name}",
+          "hint": "For labels, highlighted words and links. It is used for text, so it has to be dark."
+        },
+        "accentSoft": {
+          "label": "Soft color<sr> of {name}</sr>",
+          "picker": "Choose the soft color of {name}",
+          "hint": "For now it only shows in the samples of “Active season”: the site does not use it yet."
+        },
+        "preview": {
+          "label": "Preview",
+          "eyebrow": "Label",
+          "title": "Ideas for your <highlight>home</highlight>",
+          "link": "A link",
+          "button": "A button",
+          "note": "In the preview, the link looks as it does under the mouse, and the button as when reached with the keyboard: that is when they show the color."
+        },
+        "save": "Save colors<sr> of {name}</sr>",
+        "pending": "Saving…",
+        "saved": "Colors saved: {name}",
+        "errors": {
+          "invalid": "One of the colors is not valid, so nothing was saved. Check them and try again.",
+          "saveFailed": "The colors could not be saved. Try again."
+        },
+        "restore": {
+          "trigger": "Restore original colors<sr> of {name}</sr>",
+          "title": "Restore the original colors of {name}?",
+          "description": "The colors you saved for this season will be deleted, and the site will use the original design's again.",
+          "cancel": "Cancel",
+          "confirm": "Restore",
+          "pending": "Restoring…",
+          "restored": "Original colors restored: {name}",
+          "errors": {
+            "restoreFailed": "The colors could not be restored. Try again."
+          }
+        }
+      },
       "save": "Save settings",
       "pending": "Saving…",
       "saved": "Settings saved",
@@ -1129,7 +1171,9 @@
       "yearInvalid": "Enter a year between 2000 and 2100.",
       "urlInvalid": "Paste the full address, starting with https://.",
       "urlWrongSite": "This is not the address of a profile on this network. Copy it from your profile.",
-      "videoUrlInvalid": "This is not a YouTube video's address. Copy it with the video's Share button."
+      "videoUrlInvalid": "This is not a YouTube video's address. Copy it with the video's Share button.",
+      "colorInvalid": "Write the color as # and six digits or letters from A to F, e.g. #7A2232.",
+      "colorTooLight": "This color is too light to read well. Try a darker one."
     }
   },
   "Account": {

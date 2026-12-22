@@ -32,7 +32,7 @@ The public site is complete and reads its content from Postgres. Readers can sig
   - **Images** (`/studio/media`): the image library (see Images).
   - **Taxonomy** (`/studio/taxonomy`): rooms, categories and tags, with their names, slugs, photos and order (see Managing the site).
   - **Users** (`/studio/users`), for admins: every user, with their role and sessions (see Managing users).
-  - **Settings** (`/studio/settings`), for admins: the active season, the language switcher, the featured video and the social links (see Managing the site).
+  - **Settings** (`/studio/settings`), for admins: the active season, the colors of each season, the language switcher, the featured video and the social links (see Managing the site).
   - **Newsletter** (`/studio/newsletter`), for admins: how to write and send the monthly letter, with links to Buttondown (see Newsletter).
   - Comments is a placeholder that says "Próximamente".
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
@@ -67,7 +67,7 @@ See Languages.
 
 **Across the site**
 
-- **Seasonal theme:** the active season, chosen in `/studio/settings`, sets the accent color, the home hero and the featured season.
+- **Seasonal theme:** the active season, chosen in `/studio/settings`, sets the accent color, the home hero and the featured season. An admin can change each season's colors there too.
 - **SEO basics:**
   - a title and description on every page, with separate SEO texts per language for articles;
   - canonical and `hreflang` links;
@@ -212,7 +212,7 @@ Vercel runs `pnpm db:migrate && pnpm build` (`vercel.json`), so every deployment
 
 ### Caching
 
-The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts`, `src/lib/taxonomy.ts` and `src/lib/site-settings.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`):
+The build reads the database to prerender the pages. The read functions in `src/lib/posts.ts`, `src/lib/taxonomy.ts`, `src/lib/site-settings.ts` and `src/lib/season-themes.ts` are cached with `"use cache"` and `cacheLife("max")`, so a result is kept for up to 30 days. Each result carries tags (`src/lib/cache-tags.ts`):
 
 | Tag             | Entries                                                                                                        |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -220,6 +220,7 @@ The build reads the database to prerender the pages. The read functions in `src/
 | `post:<id>`     | One article: its page and its slugs, which feed its `hreflang` links                                           |
 | `taxonomy`      | The names, slugs, photos and order of seasons, rooms, categories and tags, and the articles that show them     |
 | `site-settings` | The site settings: every page, through its root layout's season                                                |
+| `season-themes` | The seasons' colors: every page, through the `<style>` in its root layout                                      |
 
 **One function refreshes an article: `revalidatePost(postId)`** (`src/lib/studio/revalidate.ts`). It expires `posts` and `post:<id>` at once, so the next visit, Any's own included, waits for fresh data instead of seeing the old page. Everything that changes what the site shows of an article calls it:
 
@@ -234,10 +235,11 @@ It expires the tags in one of two ways, depending on who calls it:
 - **From a Server Action:** `updateTag()`. It also renders the current studio page again, in the action's response, and clears the browser's cache of pages, so the list and the dashboard show the change.
 - **From a Route Handler**, such as the cron job: `revalidateTag(tag, { expire: 0 })`. `updateTag()` only works in Server Actions, and `{ expire: 0 }` expires the entries at once too. The default profile, `"max"`, would serve the old page once more: the home page without the new article, and "page not found" at its address.
 
-Two more functions in the same file refresh the rest. Both are only called from Server Actions, with `updateTag()`:
+Three more functions in the same file refresh the rest. They are only called from Server Actions, with `updateTag()`:
 
 - **`revalidateTaxonomy()`** expires `taxonomy` after any change in `/studio/taxonomy`, or a tag created from an article's settings. A single tag for every page that shows a term: the taxonomy changes seldom, and finer tags would cost more to keep right. Changing the focal point of a room's photo expires it too.
 - **`revalidateSiteSettings()`** expires `site-settings` when the settings are saved. Every page carries that tag, so every page renders again on its next visit.
+- **`revalidateSeasonThemes()`** expires `season-themes` when a season's colors are saved or restored. Every page carries that tag too.
 
 Roles and sessions are not on the site, so changing them refreshes nothing. After changing production data by hand, for example with `pnpm db:seed`, redeploy to see the change.
 
@@ -565,16 +567,16 @@ Update the texts and the date in the same change that:
 
 Besides articles and images, the studio manages what used to change only with the code. Each page and each Server Action checks the role itself.
 
-| Section            | Who                | What it changes                                                               |
-| ------------------ | ------------------ | ----------------------------------------------------------------------------- |
-| `/studio/taxonomy` | Editors and admins | Rooms, categories and tags: names, slugs, room photos and order               |
-| `/studio/settings` | Admins             | The active season, the language switcher, the featured video and social links |
-| `/studio/users`    | Admins             | Users' roles and sessions (see Managing users)                                |
+| Section            | Who                | What it changes                                                                                        |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `/studio/taxonomy` | Editors and admins | Rooms, categories and tags: names, slugs, room photos and order                                        |
+| `/studio/settings` | Admins             | The active season and each season's colors, the language switcher, the featured video and social links |
+| `/studio/users`    | Admins             | Users' roles and sessions (see Managing users)                                                         |
 
 What stays in the code:
 
 - **`siteConfig`** in `src/config/site.ts`: the site's name, the studio's language and the time zone.
-- **The four seasons** (`SEASONS` in the same file), with their colors in `src/app/globals.css`. Their names and slugs come from `pnpm db:seed`.
+- **The four seasons** (`SEASONS` in the same file) and their original colors (`defaultSeasonThemes`), see Season colors. Their names and slugs come from `pnpm db:seed`.
 - **The default site settings** (`defaultSiteSettings`), see below.
 - **The first admins,** in `ADMIN_EMAILS` (see Roles).
 
@@ -589,6 +591,15 @@ The settings are one row of the `site_settings` table. Its `id` is always 1: a c
   - the home page's featured video, pasted as a YouTube URL and stored as its id;
   - the YouTube, Instagram and Pinterest links of the footer, the About page and the video block. An empty link is hidden, and each one must be an `https` address on its network's own site.
 - **Every page reads them** with `getSiteSettings()` (`src/lib/site-settings.ts`), cached with the `site-settings` tag: the root layout needs the season for the accent color. Saving expires the tag (see Caching). The studio's form reads the row without the cache.
+
+### Season colors
+
+Each season has two colors: the accent (labels, highlighted words, links under the mouse, focus rings) and a softer one, which no public page uses yet. An admin changes them in `/studio/settings`, one season at a time, with a live preview.
+
+- **Where they live:** one row per season in `season_themes`. A season without a row uses `defaultSeasonThemes` (`src/config/site.ts`), so a new database needs no seed. "Restaurar colores originales" deletes the row.
+- **How the site gets them:** `SeasonStyles` (`src/components/layout/season-styles.tsx`) writes the four seasons as CSS in the `<head>` of both root layouts, from `getSeasonThemes()`. Any element with `data-season="winter"`, and everything inside it, takes winter's colors. No client JavaScript, and no flash.
+- **Only `#rrggbb`.** The colors go inside a `<style>`, where any other text could add CSS rules of its own. `hexColorSchema` checks them when they are saved and again when they are read: a bad value in the database falls back to the default color.
+- **Contrast.** The accent is used for small text, so it needs 4.5:1 on ivory and on linen (`src/lib/content/contrast.ts`). The form says so while the color is chosen, and the Server Action refuses it too. The soft color is never used with text, so it has no such rule: add one if that changes.
 
 ### Taxonomy
 
@@ -664,7 +675,7 @@ The EN · ES switcher in the header and the mobile menu is hidden until an admin
 | `src/app/studio/`        | Private panel for editors and admins, with its own root layout and styles                                                                 |
 | `src/components/`        | UI components, grouped by area; `ui/` holds the primitives                                                                                |
 | `src/components/studio/` | The studio's components; `ui/` holds its shadcn/ui primitives                                                                             |
-| `src/lib/`               | Server-only data access (`posts.ts`, `taxonomy.ts`, `site-settings.ts`) and helpers                                                       |
+| `src/lib/`               | Server-only data access (`posts.ts`, `taxonomy.ts`, `site-settings.ts`, `season-themes.ts`) and helpers                                   |
 | `src/lib/auth.ts`        | Better Auth configuration, see Authentication                                                                                             |
 | `src/lib/auth/`          | Roles, permissions and the server helper for the current user                                                                             |
 | `src/lib/studio/`        | The studio's queries, Server Actions and helpers: articles, publishing, scheduling, images, taxonomy, site settings, users, cache refresh |
