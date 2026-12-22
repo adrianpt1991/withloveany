@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { siteConfig, titleTemplate } from "@/config/site";
 import { routing } from "@/i18n/routing";
@@ -45,10 +45,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   // prerendered.
   const { activeSeason } = await getSiteSettings();
 
+  // What the provider holds is sent to the browser with every page, for the
+  // Client Components. None of them needs the studio's texts, which are most
+  // of the file, or the privacy policy, which only the server renders.
+  const messages = { ...(await getMessages()), Privacy: undefined, Studio: undefined };
+
   return (
     <html lang={locale} data-season={activeSeason} className={fontVariables}>
       <body className="antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -17,17 +17,17 @@ Referencias: Medium para la experiencia de lectura e interacción; las revistas 
 
 La fase de concepto cerró nueve decisiones; cada una fija una parte de la arquitectura.
 
-| Tema               | Decisión                                                                       | Consecuencia                                                     |
-| ------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Idioma             | Inglés al lanzar; español preparado desde el día 1                             | Rutas, textos de interfaz y contenido traducibles                |
-| Reacciones         | ♡ "Me encanta" + Guardar                                                       | Sin claps; cada lector arma su colección de guardados            |
-| Panel de edición   | Propio, con el editor Tiptap                                                   | Más trabajo y más valor de portafolio que un CMS                 |
-| Monetización       | Ninguna por ahora                                                              | El plan gratuito de Vercel sirve; Pro y dominio propio si escala |
-| Newsletter         | Resumen periódico, semanal o mensual                                           | Borrador automático que el admin revisa y envía                  |
-| Tipos de contenido | Solo artículos                                                                 | Un campo `type` deja sitio a formatos futuros                    |
-| Marca              | Withlove by Any (withloveany)                                                  | withloveany.vercel.app al inicio, withloveany.com después        |
-| Vídeo              | Insertado desde YouTube, nunca alojado                                         | Sin coste de vídeo; suma vistas al canal                         |
-| Dirección visual   | Paleta aprobada el 11 dic 2026; serif con caligrafía (opción A) el 12 dic 2026 | Detalle en Dirección visual e identidad                          |
+| Tema               | Decisión                                                                       | Consecuencia                                                       |
+| ------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Idioma             | Inglés al lanzar; español preparado desde el día 1                             | Rutas, textos de interfaz y contenido traducibles                  |
+| Reacciones         | ♡ "Me encanta" + Guardar                                                       | Sin claps; cada lector arma su colección de guardados              |
+| Panel de edición   | Propio, con el editor Tiptap                                                   | Más trabajo y más valor de portafolio que un CMS                   |
+| Monetización       | Ninguna por ahora                                                              | El plan gratuito de Vercel sirve; Pro y dominio propio si escala   |
+| Newsletter         | Una carta al mes, en inglés, con Buttondown                                    | No exige dominio propio; el borrador automático llegará con Resend |
+| Tipos de contenido | Solo artículos                                                                 | Un campo `type` deja sitio a formatos futuros                      |
+| Marca              | Withlove by Any (withloveany)                                                  | withloveany.vercel.app al inicio, withloveany.com después          |
+| Vídeo              | Insertado desde YouTube, nunca alojado                                         | Sin coste de vídeo; suma vistas al canal                           |
+| Dirección visual   | Paleta aprobada el 11 dic 2026; serif con caligrafía (opción A) el 12 dic 2026 | Detalle en Dirección visual e identidad                            |
 
 ## Alcance del MVP
 
@@ -103,8 +103,8 @@ El producto tiene cuatro bloques: lectura, interacción, newsletter y el panel /
 
 - Suscripción solo con email, sin necesidad de cuenta.
 - Doble confirmación por correo y baja en un clic.
-- Cada suscriptor guarda su idioma.
-- Resumen periódico: una tarea programada arma un borrador con los artículos nuevos, el admin lo revisa en /studio y lo envía con Resend.
+- Hoy, con Buttondown: guarda los suscriptores, con el idioma de la página en que se apuntaron, y se ocupa de la confirmación y de las bajas. El admin escribe y envía allí una carta al mes, en inglés; /studio/newsletter explica los pasos.
+- Cuando haya dominio propio, con Resend: una tarea programada arma un borrador con los artículos nuevos, y el admin lo revisa en /studio y lo envía. El README detalla el cambio.
 - Nombre por decidir: _Letters from Home_ o _The Sunday Letter_.
 
 **Panel /studio**
@@ -114,7 +114,7 @@ El producto tiene cuatro bloques: lectura, interacción, newsletter y el panel /
 - Pestañas por idioma (EN, ES) dentro de cada artículo, con SEO propio por idioma.
 - Vista previa, guardado automático y publicación programada.
 - Biblioteca de imágenes con texto alternativo obligatorio.
-- Moderación de comentarios, taxonomías, suscriptores y envíos, usuarios y roles.
+- Moderación de comentarios, taxonomías, newsletter, usuarios y roles.
 - Ajustes: temporada activa (cambia el color de acento del sitio), enlaces a redes, vídeo destacado de la portada y selector de idioma.
 
 ## Contenido y taxonomía
@@ -140,20 +140,21 @@ Todo es una sola app Next.js 16 en TypeScript, desplegada en Vercel, más cuatro
 
 Lectores y Any usan la misma app; las Server Actions hablan con la base de datos, el login, las imágenes y el correo. Los vídeos de YouTube e Instagram se cargan en el navegador, sin pasar por el servidor.
 
-| Pieza              | Elección                                         | Motivo                                                               |
-| ------------------ | ------------------------------------------------ | -------------------------------------------------------------------- |
-| Framework          | Next.js 16 (App Router) + TypeScript             | Frontend y backend en un solo proyecto y un solo lenguaje            |
-| Estilos            | Tailwind CSS; shadcn/ui solo en /studio          | La parte pública lleva diseño editorial propio                       |
-| Base de datos      | Postgres en Neon, desde el Marketplace de Vercel | Plan gratuito e integración directa con Vercel                       |
-| ORM                | Drizzle + drizzle-kit                            | Tipos de TypeScript desde la tabla hasta la interfaz                 |
-| Login              | Better Auth con Google y plugin de roles         | Librería dentro de la propia app, sin servicio externo de pago       |
-| Idiomas            | next-intl                                        | Rutas por idioma y traducciones en servidor y cliente                |
-| Editor             | Tiptap                                           | Editor de texto enriquecido para React con bloques propios           |
-| Imágenes           | Vercel Blob (almacenes públicos) + next/image    | El navegador sube directo a Blob; next/image redimensiona y optimiza |
-| Email              | Resend + React Email                             | Plantillas de correo escritas en React                               |
-| Antispam           | Cloudflare Turnstile + límite de frecuencia      | Protege comentarios y newsletter                                     |
-| Tareas programadas | Vercel Cron                                      | Arma el borrador del resumen                                         |
-| Tests              | Vitest + Playwright                              | Lógica y flujos clave                                                |
+| Pieza              | Elección                                         | Motivo                                                                                                  |
+| ------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Framework          | Next.js 16 (App Router) + TypeScript             | Frontend y backend en un solo proyecto y un solo lenguaje                                               |
+| Estilos            | Tailwind CSS; shadcn/ui solo en /studio          | La parte pública lleva diseño editorial propio                                                          |
+| Base de datos      | Postgres en Neon, desde el Marketplace de Vercel | Plan gratuito e integración directa con Vercel                                                          |
+| ORM                | Drizzle + drizzle-kit                            | Tipos de TypeScript desde la tabla hasta la interfaz                                                    |
+| Login              | Better Auth con Google y plugin de roles         | Librería dentro de la propia app, sin servicio externo de pago                                          |
+| Idiomas            | next-intl                                        | Rutas por idioma y traducciones en servidor y cliente                                                   |
+| Editor             | Tiptap                                           | Editor de texto enriquecido para React con bloques propios                                              |
+| Imágenes           | Vercel Blob (almacenes públicos) + next/image    | El navegador sube directo a Blob; next/image redimensiona y optimiza                                    |
+| Newsletter         | Buttondown                                       | Guarda los suscriptores, confirma, envía y da de baja; no exige dominio propio                          |
+| Email              | Resend + React Email, cuando haya dominio propio | Plantillas de correo escritas en React                                                                  |
+| Antispam           | Cloudflare Turnstile + límite de frecuencia      | Protege comentarios y newsletter                                                                        |
+| Tareas programadas | Vercel Cron                                      | Publica los artículos programados y borra sesiones antiguas; con Resend, armará el borrador del resumen |
+| Tests              | Vitest + Playwright                              | Lógica y flujos clave                                                                                   |
 
 ## Internacionalización
 
@@ -167,7 +168,7 @@ El sitio nace en inglés con la estructura bilingüe completa, así que añadir 
 - **Selector de idioma:** cada artículo traducido enlaza a su traducción bajo la cabecera ("Also available in Español"). Un selector global EN · ES en el header y el menú móvil lleva a la misma página en el otro idioma, o a su portada si no existe; queda oculto (el interruptor "Versión en español" de /studio/settings) hasta que haya contenido en español. Las etiquetas hreflang, solo con los idiomas en que existe cada página, le indican a Google qué versión mostrar.
 - **Interacción:** comentarios, ♡ y guardados son del artículo, compartidos entre idiomas. Cada comentario guarda el idioma en que se escribió.
 - **Formato:** fechas y números según el idioma del lector.
-- **Newsletter:** cada suscriptor recibe el resumen en su idioma.
+- **Newsletter:** solo en inglés por ahora; más adelante, cada suscriptor la recibirá en su idioma.
 
 La comunidad de YouTube habla sobre todo español: conviene traducir pronto los artículos con más visitas.
 
@@ -187,7 +188,7 @@ El sitio tiene dos zonas: la parte pública, traducible, y el panel /studio, sol
 | /categories/\[slug\]       | Categoría  | Artículos de esa categoría                                                                      |
 | /search                    | Búsqueda   | Resultados por texto (v1)                                                                       |
 | /about                     | Sobre Any  | Su historia y enlaces a redes                                                                   |
-| /newsletter                | Newsletter | Suscripción, confirmación y baja                                                                |
+| /newsletter/confirmed      | Newsletter | Gracias tras confirmar el correo; el alta está en la portada y la baja, en cada carta           |
 | /account                   | Cuenta     | Perfil, guardados y comentarios propios                                                         |
 | /sign-in                   | Entrar     | Login con Google                                                                                |
 | /privacy, /terms, /cookies | Legales    | Textos legales                                                                                  |
@@ -202,7 +203,7 @@ El sitio tiene dos zonas: la parte pública, traducible, y el panel /studio, sol
 | /studio/media        | Biblioteca de imágenes                                        | Editor, admin |
 | /studio/comments     | Moderación de comentarios                                     | Editor, admin |
 | /studio/taxonomy     | Temporadas, espacios, categorías y etiquetas                  | Editor, admin |
-| /studio/newsletter   | Suscriptores, borradores y envíos                             | Admin         |
+| /studio/newsletter   | Guía para escribir y enviar la carta en Buttondown            | Admin         |
 | /studio/users        | Usuarios y roles                                              | Admin         |
 | /studio/settings     | Temporada activa, redes, vídeo destacado y selector de idioma | Admin         |
 
@@ -221,9 +222,10 @@ Los datos viven en Postgres (Neon) y se definen con Drizzle; lo común de un art
 | comments                         | id, post\_id, user\_id, parent\_id, body, locale, status                                                                    | parent\_id permite un solo nivel; status = visible u hidden                          |
 | reactions                        | user\_id, post\_id, created\_at                                                                                             | Una por (user\_id, post\_id): el ♡                                                   |
 | bookmarks                        | user\_id, post\_id, created\_at                                                                                             | Una por (user\_id, post\_id): Guardar                                                |
-| subscribers                      | id, email, locale, status, confirm\_token, confirmed\_at                                                                    | Independiente de users; status = pending, active o unsubscribed                      |
-| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                                            | status = draft o sent                                                                |
+| newsletter\_issues               | id, locale, status, subject, post\_ids, sent\_at                                                                            | Aún no existe: llegará con Resend; status = draft o sent                             |
 | site\_settings                   | active\_season, active\_season\_year, youtube\_url, instagram\_url, pinterest\_url, featured\_video\_id, spanish\_published | Una sola fila (id = 1); sin fila, la web usa los valores por defecto del código      |
+
+Los suscriptores de la newsletter no tienen tabla: viven en el servicio que la envía, hoy Buttondown.
 
 Las migraciones se generan con drizzle-kit y viven en el repositorio, junto al código.
 
@@ -294,7 +296,7 @@ El proyecto cuesta 0 USD al mes mientras siga siendo personal y no comercial; el
 3. Al fusionar en main, Vercel despliega a producción automáticamente.
 4. GitHub Actions revisa tipos, lint y tests antes de fusionar.
 
-**Entornos:** local (una rama de desarrollo en Neon), vista previa y producción. Las claves (Google, Resend, base de datos) van como variables de entorno en Vercel, nunca en el repositorio.
+**Entornos:** local (una rama de desarrollo en Neon), vista previa y producción. Las claves (Google, Buttondown, Turnstile, base de datos) van como variables de entorno en Vercel, nunca en el repositorio.
 
 **Calidad:** TypeScript estricto, ESLint y Prettier; Vitest para la lógica y Playwright para los flujos clave (entrar, publicar, suscribirse).
 
@@ -302,7 +304,9 @@ El proyecto cuesta 0 USD al mes mientras siga siendo personal y no comercial; el
 | --------------------------------- | ------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Vercel                            | Hobby  | 0 USD                   | [Solo uso personal y no comercial](https://vercel.com/docs/plans/hobby); [tareas programadas como máximo 1 vez al día](https://vercel.com/docs/cron-jobs/usage-and-pricing)                           |
 | Neon (Postgres)                   | Free   | 0 USD                   | [1 GB y 100 CU-horas por proyecto](https://neon.com/faqs/free-plan-limits-and-quotas); las cuentas creadas desde Vercel siguen en un plan antiguo                                                     |
-| Resend                            | Free   | 0 USD                   | [3.000 correos al mes, 100 al día; newsletter hasta 1.000 contactos](https://resend.com/docs/knowledge-base/account-quotas-and-limits)                                                                |
+| Buttondown                        | Free   | 0 USD                   | 100 suscriptores activos; los metadatos, las etiquetas y el correo de confirmación propio son de pago                                                                                                 |
+| Cloudflare Turnstile              | Free   | 0 USD                   | Protege el formulario de la newsletter                                                                                                                                                                |
+| Resend                            | Futuro | 0 USD (plan Free)       | [3.000 correos al mes, 100 al día; newsletter hasta 1.000 contactos](https://resend.com/docs/knowledge-base/account-quotas-and-limits); necesita dominio propio                                       |
 | Vercel Blob                       | Hobby  | 0 USD                   | [1 GB, 10.000 operaciones simples, 2.000 avanzadas y 10 GB de transferencia al mes](https://vercel.com/docs/vercel-blob/usage-and-pricing); si se supera, Blob queda bloqueado 30 días                |
 | Optimización de imágenes (Vercel) | Hobby  | 0 USD                   | [5.000 transformaciones al mes](https://vercel.com/docs/image-optimization/limits-and-pricing); si se supera, las imágenes nuevas no se optimizan (error 402) y las ya optimizadas siguen funcionando |
 | Google (login)                    | —      | 0 USD                   | Configurar la pantalla de consentimiento de OAuth                                                                                                                                                     |
@@ -321,15 +325,15 @@ La fase 1 trabaja sin base de datos a propósito: así el aprendizaje de React l
 
 El mayor riesgo es el alcance del editor Tiptap; el resto se controla con límites claros y vigilando los planes gratuitos.
 
-| Riesgo                                         | Efecto                                 | Cómo se mitiga                                                          |
-| ---------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
-| Editor Tiptap más complejo de lo previsto      | Retrasa el MVP                         | Empezar con texto, títulos, imagen y vídeo; el resto de bloques después |
-| Curva de aprendizaje de React                  | Fases más lentas                       | Fase 0 dedicada a Next.js Learn y una fase 1 sin base de datos          |
-| Comunidad hispana, blog en inglés              | Menos tráfico desde YouTube            | Traducir pronto los artículos con más visitas                           |
-| Spam en comentarios y formularios              | Moderación constante                   | Login obligatorio, Turnstile y límite de frecuencia                     |
-| Una colaboración con marca lo vuelve comercial | Incumple el plan Hobby                 | Pasar a Vercel Pro antes de publicarla                                  |
-| Pico de suscripciones                          | Resend gratis envía 100 correos al día | Vigilar el uso; pasar a un plan de pago si se acerca al límite          |
-| Privacidad de lectores europeos                | Requisitos de RGPD                     | Política de privacidad, consentimiento y analíticas sin cookies         |
+| Riesgo                                         | Efecto                                           | Cómo se mitiga                                                             |
+| ---------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
+| Editor Tiptap más complejo de lo previsto      | Retrasa el MVP                                   | Empezar con texto, títulos, imagen y vídeo; el resto de bloques después    |
+| Curva de aprendizaje de React                  | Fases más lentas                                 | Fase 0 dedicada a Next.js Learn y una fase 1 sin base de datos             |
+| Comunidad hispana, blog en inglés              | Menos tráfico desde YouTube                      | Traducir pronto los artículos con más visitas                              |
+| Spam en comentarios y formularios              | Moderación constante                             | Login obligatorio, Turnstile y límite de frecuencia                        |
+| Una colaboración con marca lo vuelve comercial | Incumple el plan Hobby                           | Pasar a Vercel Pro antes de publicarla                                     |
+| Pico de suscripciones                          | Buttondown gratis cubre 100 suscriptores activos | Vigilar cuántos hay; pasar a un plan de pago, o a Resend si ya hay dominio |
+| Privacidad de lectores europeos                | Requisitos de RGPD                               | Política de privacidad, consentimiento y analíticas sin cookies            |
 
 **Temas abiertos**
 

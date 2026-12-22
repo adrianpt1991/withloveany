@@ -6,11 +6,11 @@ Live site: https://withloveany.vercel.app
 
 ## What works today
 
-The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both. Any writes, translates, schedules and publishes articles from `/studio`, where she also manages the rooms, categories and tags, the site's settings and its users.
+The public site is complete and reads its content from Postgres. Readers can sign in with Google, every user has a role, and each article can exist in English, Spanish or both. Any writes, translates, schedules and publishes articles from `/studio`, where she also manages the rooms, categories and tags, the site's settings and its users. Anyone can subscribe to her monthly newsletter, without an account.
 
 **Pages**
 
-- **Home:** a seasonal hero, the latest three stories, "Explore by room" tiles, a featured YouTube video and a newsletter teaser. Sign-ups are not open yet, so the button is disabled.
+- **Home:** a seasonal hero, the latest three stories, "Explore by room" tiles, a featured YouTube video and the newsletter's sign-up form (see Newsletter).
 - **Journal** (`/journal`): every story, filtered by season (pills) and by room and category (selects). The filters live in the URL, so a filtered view can be shared. A loading skeleton shows while results stream in.
 - **Article** (`/journal/[slug]`):
   - a cover image and reading time;
@@ -23,6 +23,8 @@ The public site is complete and reads its content from Postgres. Readers can sig
 - **About** (`/about`): Any's story, portrait and social links.
 - **Sign in** (`/sign-in`): "Continue with Google", then back to the page the reader came from. A failed or cancelled sign-in returns here with a message.
 - **Account** (`/account`): the reader's photo, name, email and role, a sign-out button, and their saved stories. Saving does not exist yet, so the list is an empty state.
+- **Subscription confirmed** (`/newsletter/confirmed`): where readers land after confirming their subscription by email.
+- **Privacy policy** (`/privacy`): what data the site handles, what for, who receives it and how to have it deleted (see Privacy).
 - **Studio** (`/studio`): Any's panel, in Spanish, for editors and admins. A sidebar with the sections (Newsletter, Users and Settings for admins only), which becomes a slide-in panel on small screens, and a header with the section's title, a link to the site and the user menu. Visitors without a session are sent to sign in; signed-in readers get the 404 page. Every studio page reads the database on each visit, without a cache.
   - **Dashboard:** the articles counted by status, and the five edited most recently.
   - **Articles** (`/studio/posts`): every article, with tabs by status, a search by title and pages of 20. The filters live in the URL.
@@ -31,7 +33,8 @@ The public site is complete and reads its content from Postgres. Readers can sig
   - **Taxonomy** (`/studio/taxonomy`): rooms, categories and tags, with their names, slugs, photos and order (see Managing the site).
   - **Users** (`/studio/users`), for admins: every user, with their role and sessions (see Managing users).
   - **Settings** (`/studio/settings`), for admins: the active season, the language switcher, the featured video and the social links (see Managing the site).
-  - Comments and Newsletter are placeholders that say "Próximamente".
+  - **Newsletter** (`/studio/newsletter`), for admins: how to write and send the monthly letter, with links to Buttondown (see Newsletter).
+  - Comments is a placeholder that says "Próximamente".
 - **Not found and error pages**, translated and inside the site layout, with a "Try again" button on errors.
 
 **Content and database**
@@ -81,12 +84,13 @@ See Languages.
 - **Mobile navigation:** a full-screen menu built on the native `<dialog>` element.
 - **Style guide** at `/styleguide`: an internal page, hidden from search engines, that shows the design tokens and components.
 
-The footer already links to Privacy and Terms; those pages come in later steps.
+The footer also links to Terms, a page that does not exist yet: the link leads to the not-found page.
 
 ## What comes next
 
-- The studio sections that are still placeholders: comments and newsletter.
-- Newsletter sign-ups with Resend, then comments, ♡, saved articles and sharing.
+- Comments, with their section in the studio, then ♡, saved articles and sharing.
+- The Terms page.
+- The newsletter with Resend instead of Buttondown, once the site has its own domain (see Newsletter).
 
 The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. The approved design is in [`docs/design/`](docs/design/README.md).
 
@@ -99,11 +103,12 @@ The full product plan is in [`docs/concept.md`](docs/concept.md), in Spanish. Th
 - Postgres on Neon, with Drizzle ORM
 - Better Auth for sign-in with Google, pinned to an exact version (see Authentication)
 - Tiptap 3 for the article editor; each translation's text is stored as Tiptap JSON
-- Zod 4, which validates on the server everything the studio sends
+- Zod 4, which validates on the server everything the studio and the newsletter form send
 - Vercel Blob for the image files (see Images)
+- Buttondown for the newsletter, and Cloudflare Turnstile to keep bots out of its form (see Newsletter)
 - ESLint and Prettier
 - Vitest for unit tests
-- Hosted on Vercel, with a daily Vercel Cron job that publishes scheduled articles (see Publishing)
+- Hosted on Vercel, with a daily Vercel Cron job that publishes scheduled articles and deletes old sessions (see Publishing)
 
 ## Getting started
 
@@ -128,7 +133,13 @@ Open http://localhost:3000. The Spanish site is at http://localhost:3000/es.
 These two are only read when they are used, so a build without them succeeds:
 
 - `BLOB_READ_WRITE_TOKEN` (see Images): uploading and deleting images in the library.
-- `CRON_SECRET` (see Publishing): the route of the cron job that publishes scheduled articles.
+- `CRON_SECRET` (see Publishing): the route of the daily cron job.
+
+The newsletter's three variables can stay empty locally and on previews, where sign-ups are simulated. A production build fails without them (see Newsletter):
+
+- `BUTTONDOWN_API_KEY`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `TURNSTILE_SECRET_KEY`
 
 ## Scripts
 
@@ -242,6 +253,7 @@ Readers sign in with Google through [Better Auth](https://better-auth.com). Ther
 | `src/lib/auth/session.ts`            | `getCurrentUser()`, `requireUser()` and `requireRole()`, server-only            |
 | `src/lib/auth/roles.ts`              | The three roles and the rules that compare them                                 |
 | `src/lib/auth/access-control.ts`     | The admin plugin's permissions; its HTTP endpoints are off (see Managing users) |
+| `src/lib/auth/session-cleanup.ts`    | Deletes old sessions; the daily cron job calls it                               |
 
 ### Roles
 
@@ -259,9 +271,18 @@ Roles come from Better Auth's admin plugin and are stored in `users.role`. Each 
 - **Only admins change roles,** in `/studio/users`, and never their own (see Managing users).
 - **The menus only show or hide links.** Access is always checked on the server.
 
+### Sessions
+
+A session lasts 7 days, Better Auth's default, and is renewed while the reader keeps visiting. Its row in `sessions` holds the browser's IP address and user agent, so it is not kept forever:
+
+- signing out deletes it, and so does an admin who closes the user's sessions;
+- the daily cron job deletes the ones that expired more than 30 days ago. They are not deleted as soon as they expire because "last seen" in `/studio/users` comes from them.
+
+The privacy policy states both periods: change them there too.
+
 ### Managing users
 
-`/studio/users`, for admins only, lists every user with their photo, name, email, role, the day they joined and when they were last seen. It has a search by name or email, tabs by role and pages of 20; on phones the table becomes cards. "Last seen" is the most recent `updated_at` of the user's sessions, which Better Auth refreshes at most once a day. It shows "—" once they have no session left.
+`/studio/users`, for admins only, lists every user with their photo, name, email, role, the day they joined and when they were last seen. It has a search by name or email, tabs by role and pages of 20; on phones the table becomes cards. "Last seen" is the most recent `updated_at` of the user's sessions, which Better Auth refreshes at most once a day. It shows "—" once they have no session left, as after about five weeks without a visit (see Sessions).
 
 Each row can change the user's role and close all their sessions, which deletes their rows in `sessions`. Both ask for a confirmation first. The Server Actions are in `src/lib/studio/user-actions.ts`. Whatever the page shows, they refuse on the server:
 
@@ -279,11 +300,27 @@ The rules are in `src/lib/studio/user-rules.ts`, with tests. The action checks t
 
 **Better Auth's admin endpoints are off.** The admin plugin serves `/api/auth/admin/set-role`, `impersonate-user` and others, which an admin could call with `fetch()` to skip these rules. `disabledPaths` in `src/lib/auth.ts` turns all of them off, so they answer 404, while the server can still call `auth.api`. The plugin stays: it adds the `role` field and gives every new user the reader role.
 
+### Deleting an account
+
+There is no button for it yet. Readers ask by email, as the privacy policy tells them, and the policy promises an answer within a month.
+
+1. Check that the request comes from the address of the account.
+2. In the Neon console, open the SQL editor on the `main` branch and run this, with the address in lowercase:
+
+   ```sql
+   DELETE FROM users WHERE email = 'reader@example.com';
+   ```
+
+3. Do the same in every live `preview/*` branch, or delete the branch: each one is a copy of `main`, with its users.
+4. If they also want to leave the newsletter, delete them in Buttondown (see Newsletter): the site does not know who subscribes.
+
+Their sessions and their link to Google are deleted with the row. The articles they wrote and the images they uploaded stay, without an author.
+
 ### Private pages
 
 Two checks, and both are needed:
 
-- **`src/proxy.ts` redirects early.** On `/studio` and `/account` (in any language) it only looks for the session cookie. Without one, the visitor goes to `/sign-in?callbackUrl=…` with a real redirect, before anything renders. It reads no database, so an expired or forged cookie gets through: this check protects nothing.
+- **`src/proxy.ts` redirects early.** On `/studio`, `/account` and `/preview` (the last two in any language) it only looks for the session cookie. Without one, the visitor goes to `/sign-in?callbackUrl=…` with a real redirect, before anything renders. It reads no database, so an expired or forged cookie gets through: this check protects nothing.
 - **The page protects.** Each private page calls `requireRole("editor", "/studio")` or `requireUser("/account")` from `src/lib/auth/session.ts`. These read the session from the database on every request:
   - without a session, they redirect to sign in, with the page as `callbackUrl`;
   - with a role that falls short, they answer 404, as if the page did not exist. A 403 would confirm that something is there.
@@ -351,10 +388,10 @@ The panel edits the alt texts, copies the URL and deletes the image.
   - inside an article's text;
   - as a room's photo.
 
-  The text is searched by URL, with JSONB containment (`content @> '{"content":[{"type":"image","attrs":{"src":…}}]}'`): Tiptap's image nodes hold the image's `src`, not its id.
+  The text is searched by the image's id, with JSONB containment (`content @> '{"content":[{"type":"image","attrs":{"mediaId":…}}]}'`): the image nodes of an article hold that id, not a URL.
 
 - **Deleting.** An image that is used anywhere cannot be deleted. The panel says where it is used, and the `deleteImage` action checks again. Deleting removes the row first, then the file in Blob. A file that fails to delete stays in the store, unused, but never linked. Deleting a sample image only removes its row: the file stays in `public/`, and the next seed brings the row back.
-- **Alt text.** Editing it changes every place the image is shown from its row: article covers, with their cache entries refreshed. Image nodes already inside an article's text keep their own alt.
+- **Alt text.** Editing it changes it everywhere, on covers and inside articles, because both read it from the image's row. The published articles that show the image are refreshed. The caption of an image inside an article belongs to the article, one per translation.
 - **Focal point.** `media.focal_x` and `media.focal_y` hold the spot every crop keeps in view, as percentages from the top left corner (50/50 by default). The detail panel sets it with a click, a drag or the arrow keys, and previews the site's crops:
   - 16:9, the article header on a computer;
   - 4:5, the cards, the home page cover and phones;
@@ -414,7 +451,8 @@ The job:
 - publishes every scheduled article whose day has begun, including any from a day the job missed;
 - checks each article's list again, and leaves an article that is missing something scheduled, with a warning in the logs;
 - refreshes the site with `revalidatePost` (see Caching);
-- answers with counts, which Vercel keeps in the logs: `{"published":1,"notReady":0,"failed":0}`.
+- then deletes the sessions that expired more than 30 days ago (see Sessions). If that fails, the articles are already published, and the next run tries again;
+- answers with counts, which Vercel keeps in the logs: `{"published":1,"notReady":0,"failed":0,"deletedSessions":3}`. `deletedSessions` is `null` if the clean-up failed.
 
 Running it twice does no harm: the second run finds nothing due. Which articles are due is decided by `duePosts()` in `src/lib/studio/schedule.ts`, which has tests for the day changes in the time zone, summer time included.
 
@@ -442,10 +480,86 @@ pnpm dev
 curl -i http://localhost:3000/api/cron/publish-scheduled
 # 401 {"error":"Unauthorized"}
 curl -i -H "Authorization: Bearer <your CRON_SECRET>" http://localhost:3000/api/cron/publish-scheduled
-# 200 {"published":0,"notReady":0,"failed":0}
+# 200 {"published":0,"notReady":0,"failed":0,"deletedSessions":0}
 ```
 
 To have something to publish, schedule a complete draft in the studio, then set its `scheduled_at` to a past date with `pnpm db:studio` and call the route again.
+
+## Newsletter
+
+One letter a month, in English. The site only takes the sign-ups: [Buttondown](https://buttondown.com) keeps the subscribers, sends the confirmation email and the letters, and handles the unsubscribe links. Our database never holds a subscriber's address.
+
+| File                                      | Purpose                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| `src/components/home/newsletter-form.tsx` | The form, on the home page                                          |
+| `src/lib/newsletter/signup-action.ts`     | The Server Action that checks a sign-up, from the cheapest check on |
+| `src/lib/turnstile.ts`                    | Asks Cloudflare whether the form's token is genuine                 |
+| `src/lib/newsletter/subscribe.ts`         | Adds the subscriber. The only file that talks to Buttondown's API   |
+| `src/components/studio/newsletter/`       | The guide in `/studio/newsletter`: how to write and send the letter |
+
+### How a sign-up works
+
+1. When the form is about to be used, it loads Turnstile, which gives the browser a token. Most visitors never get that far and download nothing from Cloudflare.
+2. The Server Action checks the email address, a hidden field that only bots fill in, and the token.
+3. `subscribe()` sends Buttondown the address, the language of the page and the visitor's IP address, which its spam filter needs.
+4. Buttondown emails a confirmation link. Nobody is subscribed until they follow it (double opt-in): the code never sends `type: "regular"`, which would skip that step.
+5. The link ends at `/newsletter/confirmed`. That page receives no data, and opening it by hand confirms nothing.
+
+Two rules to keep:
+
+- **The form never says that an address is already subscribed.** It would let anyone find out who reads the newsletter. The answer is the same as for a new one.
+- **No address or key in the logs.** They only name the step, the status and the error code. `next dev` prints the arguments of every Server Action, so `logging.serverFunctions` is off in `next.config.ts`.
+
+### Variables
+
+| Variable                         | Locally and on previews                           | Production                              |
+| -------------------------------- | ------------------------------------------------- | --------------------------------------- |
+| `BUTTONDOWN_API_KEY`             | Empty: sign-ups are simulated                     | Required                                |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Empty: Cloudflare's test key, which always passes | Required, and the test keys are refused |
+| `TURNSTILE_SECRET_KEY`           | Empty: Cloudflare's test key, which always passes | Required, and the test keys are refused |
+
+On Vercel, set `BUTTONDOWN_API_KEY` for Production only. Whether a deployment is production comes from `VERCEL_ENV`, not `NODE_ENV`. A production build without one of the three fails while it prerenders the home page.
+
+**Simulated sign-ups.** Without `BUTTONDOWN_API_KEY`, the form works as usual, but nothing reaches Buttondown and no email is sent. The server logs `Newsletter sign-up simulated`, without the address.
+
+- To see the form when the robot check fails, set `TURNSTILE_SECRET_KEY` to `2x0000000000000000000000000000000AA`.
+- With a key in `.env.local`, every sign-up is real. Use an address of your own, and empty the variable afterwards.
+- The unit tests replace `fetch`, so they never reach Buttondown or Cloudflare.
+
+### Setup in Buttondown
+
+- **Settings → Subscribing → Redirects:** "After confirming" is `https://withloveany.vercel.app/newsletter/confirmed`. Leave "After subscribing" empty: it adds the address to the URL.
+- **Open and click tracking:** off, because the privacy policy says that nobody measures them.
+
+### Limits
+
+- **The free plan covers 100 active subscribers.** Past that, Buttondown can stop taking sign-ups, and the form says that they are paused.
+- **Metadata is a paid feature.** The language of the page travels as metadata. If Buttondown refuses it, `subscribe()` signs the reader up without it.
+- **Deleting a subscriber may not erase the address.** Buttondown's own clean-up keeps deleted addresses hidden, so that an import does not bring them back. When someone asks to have theirs erased, delete them in Buttondown and ask its support to erase the address for good.
+
+### Moving to Resend
+
+The plan is to send the newsletter with [Resend](https://resend.com) and templates in React Email. It needs a domain of our own: until one is verified, Resend only sends to the address of the account's owner.
+
+The form, its Server Action and Turnstile stay as they are, because they only know `subscribe()` and its results. What changes:
+
+1. **Verify the domain** in Resend, with the DNS records it gives, and update `SITE_URL` and the Google redirect URIs if the site moves to it.
+2. **Rewrite `src/lib/newsletter/subscribe.ts`** with the same function and the same results. It sends our own confirmation email, with a signed link that expires.
+3. **Add the route that link opens.** Buttondown does this part today. The route checks the signature, adds the reader to Resend's contacts and redirects to `/newsletter/confirmed`. Subscribers still live outside our database.
+4. **Replace the variable** in `src/lib/env.ts`, `.env.example` and Vercel: `RESEND_API_KEY` instead of `BUTTONDOWN_API_KEY`, with the same simulated mode.
+5. **Move the subscribers.** Export them from Buttondown as CSV and import only the confirmed ones. Those who unsubscribed must not come back.
+6. **Send the letters** as Resend broadcasts, with `{{{RESEND_UNSUBSCRIBE_URL}}}` in the template: Resend turns it into each reader's own unsubscribe link.
+7. **Update what names Buttondown:** the guide in `/studio/newsletter`, the privacy policy with its date, and this section.
+
+## Privacy
+
+`/privacy` describes what the code does, in English and Spanish. The texts are in `Privacy`, in `messages/`; the date, the name of the person responsible and the contact address are at the top of `src/app/[locale]/(site)/privacy/page.tsx`.
+
+Update the texts and the date in the same change that:
+
+- stores or asks for new data, such as comments, ♡ or saved articles;
+- sets a cookie. Today a reader who is not signed in gets none, so there is no cookie banner;
+- adds a service that receives data, or loads something from another site.
 
 ## Managing the site
 
@@ -490,7 +604,7 @@ The settings are one row of the `site_settings` table. Its `id` is always 1: a c
 
 ## Languages
 
-[next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: neither the browser's language nor a cookie can change it (`localeDetection: false`). Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
+[next-intl](https://next-intl.dev) handles the routing and the UI text (`src/i18n/`). English is the default language and has no prefix; Spanish lives under `/es` (`localePrefix: "as-needed"`). The language comes only from the URL: the browser's language cannot change it (`localeDetection: false`), and next-intl's language cookie is off (`localeCookie: false`), since nothing would read it. Fixed route segments stay in English in every language: `/es/journal`, `/es/seasons/otono`.
 
 ### What is translated, and where
 
@@ -499,7 +613,9 @@ The settings are one row of the `site_settings` table. Its `id` is always 1: a c
 | UI text        | `messages/en.json` and `messages/es.json`. The message types come from `en.json`, and `src/i18n/messages.test.ts` fails if the two files do not have the same keys                                                  |
 | Articles       | One `post_translations` row per article and language: title, slug, excerpt, Tiptap content and SEO texts. Without a row, the article does not exist in that language                                                |
 | Taxonomy       | Name and slug per language in `season_translations`, `room_translations`, `category_translations` and `tag_translations`. Every season, room and category must exist in every language; a tag's Spanish is optional |
-| Image alt text | `alt_en` (required) and `alt_es` on each `media` row; Spanish falls back to English. Images inside an article carry their alt text and caption in the article's content                                             |
+| Image alt text | `alt_en` (required) and `alt_es` on each `media` row; Spanish falls back to English. The caption of an image inside an article is part of the article's content                                                     |
+
+Client Components get their texts through `NextIntlClientProvider`, which sends to the browser everything it holds. The public layout leaves out `Studio` and `Privacy`, the two largest groups, because only the server uses them there. A public Client Component that needed one of them would have to bring it back in `src/app/[locale]/layout.tsx`.
 
 ### Links between languages
 
@@ -552,11 +668,12 @@ The EN · ES switcher in the header and the mobile menu is hidden until an admin
 | `src/lib/auth.ts`        | Better Auth configuration, see Authentication                                                                                             |
 | `src/lib/auth/`          | Roles, permissions and the server helper for the current user                                                                             |
 | `src/lib/studio/`        | The studio's queries, Server Actions and helpers: articles, publishing, scheduling, images, taxonomy, site settings, users, cache refresh |
-| `src/lib/validation/`    | Zod schemas for everything the studio sends                                                                                               |
+| `src/lib/newsletter/`    | Newsletter sign-ups: the Server Action and the Buttondown client (see Newsletter)                                                         |
+| `src/lib/validation/`    | Zod schemas for everything the studio and the newsletter form send                                                                        |
 | `src/lib/media/`         | Image helpers: preparing an upload, upload rules, focal point                                                                             |
 | `src/app/api/auth/`      | Better Auth endpoints                                                                                                                     |
 | `src/app/api/studio/`    | The image library's page reads and upload tokens, for the studio                                                                          |
-| `src/app/api/cron/`      | The cron job that publishes scheduled articles (see Publishing)                                                                           |
+| `src/app/api/cron/`      | The daily cron job: scheduled articles and old sessions (see Publishing)                                                                  |
 | `src/i18n/`              | next-intl routing, navigation helpers and request config                                                                                  |
 | `src/lib/content/`       | Content types (posts, taxonomy, rich text) and pure helpers                                                                               |
 | `src/content/sample/`    | Sample posts and taxonomy, the source data of `pnpm db:seed`                                                                              |
@@ -571,4 +688,4 @@ Unit tests live next to the code they test, as `*.test.ts`.
 
 ## Status
 
-Work in progress. Phase 1, the public site, and phase 2, the database and sign-in, are done. Phase 3, the studio, is under way: Any can write, translate, schedule and publish articles, with the images of her library, and manage the taxonomy, the site's settings and its users.
+Work in progress. Phase 1, the public site, and phase 2, the database and sign-in, are done. Phase 3, the studio, is under way: Any can write, translate, schedule and publish articles, with the images of her library, and manage the taxonomy, the site's settings and its users, and readers can subscribe to the newsletter.

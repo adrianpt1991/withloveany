@@ -1,14 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  assertNewsletterEnv,
   getAdminEmails,
   getBetterAuthSecret,
   getBlobReadWriteToken,
+  getButtondownApiKey,
   getCronSecret,
   getDatabaseUrl,
   getGoogleClientId,
   getGoogleClientSecret,
   getNeonDevEndpointId,
   getSiteUrl,
+  getTurnstileSecretKey,
+  getTurnstileSiteKey,
 } from "./env";
 
 // A connection string carries a password, so errors must name the variable
@@ -200,6 +204,98 @@ describe("getBlobReadWriteToken", () => {
       'Environment variable BLOB_READ_WRITE_TOKEN must start with "vercel_blob_rw_".',
     );
     expect(error.message).not.toContain(PASSWORD);
+  });
+});
+
+describe("getButtondownApiKey", () => {
+  it("returns the key", () => {
+    vi.stubEnv("BUTTONDOWN_API_KEY", PASSWORD);
+
+    expect(getButtondownApiKey()).toBe(PASSWORD);
+  });
+
+  it.each([undefined, "development", "preview"])(
+    "is null when it is missing and VERCEL_ENV is %s",
+    (environment) => {
+      vi.stubEnv("VERCEL_ENV", environment);
+      vi.stubEnv("BUTTONDOWN_API_KEY", "");
+
+      expect(getButtondownApiKey()).toBeNull();
+    },
+  );
+
+  it("is required in production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("BUTTONDOWN_API_KEY", "");
+
+    expect(() => getButtondownApiKey()).toThrow("Missing environment variable BUTTONDOWN_API_KEY.");
+  });
+});
+
+describe.each([
+  {
+    name: "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+    read: getTurnstileSiteKey,
+    testKey: "1x00000000000000000000AA",
+  },
+  {
+    name: "TURNSTILE_SECRET_KEY",
+    read: getTurnstileSecretKey,
+    testKey: "1x0000000000000000000000000000000AA",
+  },
+])("$name", ({ name, read, testKey }) => {
+  it("returns the key", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv(name, `0x4AAA${PASSWORD}`);
+
+    expect(read()).toBe(`0x4AAA${PASSWORD}`);
+  });
+
+  it("becomes Cloudflare's test key when it is missing outside production", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv(name, "");
+
+    expect(read()).toBe(testKey);
+  });
+
+  it("is required in production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv(name, "");
+
+    expect(() => read()).toThrow(`Missing environment variable ${name}.`);
+  });
+
+  it("rejects a test key in production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv(name, testKey);
+
+    expect(() => read()).toThrow(`Environment variable ${name} is a Turnstile test key.`);
+  });
+});
+
+describe("assertNewsletterEnv", () => {
+  const VARIABLES = {
+    BUTTONDOWN_API_KEY: PASSWORD,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: `0x4AAA${PASSWORD}`,
+    TURNSTILE_SECRET_KEY: `0x4AAA${PASSWORD}`,
+  };
+
+  it("passes in production with the three variables", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    for (const [name, value] of Object.entries(VARIABLES)) {
+      vi.stubEnv(name, value);
+    }
+
+    expect(() => assertNewsletterEnv()).not.toThrow();
+  });
+
+  it.each(Object.keys(VARIABLES))("fails in production without %s", (missing) => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    for (const [name, value] of Object.entries(VARIABLES)) {
+      vi.stubEnv(name, name === missing ? "" : value);
+    }
+
+    expect(() => assertNewsletterEnv()).toThrow(`Missing environment variable ${missing}.`);
   });
 });
 

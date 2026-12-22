@@ -101,6 +101,39 @@ export function getCronSecret(): string {
   return value;
 }
 
+// The API key of the newsletter in Buttondown, which stores the subscribers.
+// Null when it is not set: sign-ups are then simulated, so that local work and
+// preview deployments never write to the real list. In production it is
+// required.
+export function getButtondownApiKey(): string | null {
+  if (isProduction()) {
+    return readRequired("BUTTONDOWN_API_KEY");
+  }
+  return process.env.BUTTONDOWN_API_KEY || null;
+}
+
+// Cloudflare Turnstile, which keeps bots out of the newsletter form: the site
+// key goes to the browser, in the page, and the secret key checks the result
+// on the server. Outside production, a missing key becomes Cloudflare's own
+// test key, which always passes, on any domain:
+// https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+export function getTurnstileSiteKey(): string {
+  return readTurnstileKey("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+}
+
+export function getTurnstileSecretKey(): string {
+  return readTurnstileKey("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA");
+}
+
+// Throws when a variable the newsletter form needs is missing. The home page
+// calls it while it is prerendered: a production build without them fails,
+// instead of publishing a form that cannot work.
+export function assertNewsletterEnv(): void {
+  getButtondownApiKey();
+  getTurnstileSiteKey();
+  getTurnstileSecretKey();
+}
+
 // Comma-separated emails that get the admin role when they sign in, e.g.
 // "any@example.com, dev@example.com". Returned trimmed and in lowercase, to
 // compare with the email Google returns.
@@ -120,6 +153,30 @@ export function getAdminEmails(): string[] {
     );
   }
   return emails;
+}
+
+// Whether this is the live site. Vercel sets VERCEL_ENV, during the build and
+// at runtime; it is missing everywhere else. NODE_ENV would not do: it is
+// "production" in preview deployments and in a local build too.
+function isProduction(): boolean {
+  return process.env.VERCEL_ENV === "production";
+}
+
+function readTurnstileKey(name: string, testKey: string): string {
+  if (!isProduction()) {
+    return process.env[name] || testKey;
+  }
+
+  const value = readRequired(name);
+  // Every test key starts with 1x, 2x or 3x and ten zeros. In production, the
+  // ones that always pass would let every bot in.
+  if (/^[123]x0{10}/.test(value)) {
+    throw new Error(
+      `Environment variable ${name} is a Turnstile test key. Production needs the real one, ` +
+        "from the Cloudflare dashboard → Turnstile.",
+    );
+  }
+  return value;
 }
 
 function readRequired(name: string): string {
