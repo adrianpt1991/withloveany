@@ -46,7 +46,19 @@
       "emailLabel": "Email address",
       "emailPlaceholder": "you@example.com",
       "subscribe": "Subscribe",
-      "comingSoon": "Sign-ups open soon."
+      "sending": "Sending…",
+      "honeypotLabel": "Leave this field empty",
+      "note": "One letter a month, written in English. Unsubscribe whenever you like. <privacy>Privacy policy</privacy>",
+      "success": "Check your inbox to confirm your subscription. If it isn't there in a few minutes, look in your spam folder.",
+      "errors": {
+        "emailRequired": "Please enter your email address.",
+        "emailInvalid": "That doesn't look like a valid email address. Please check it.",
+        "verification": "We couldn't check that you're not a robot. If you see a checkbox, tick it. Otherwise, wait a few seconds and try again.",
+        "rejected": "We couldn't sign up this address. Please try another one.",
+        "rateLimited": "Too many sign-ups right now. Please try again tomorrow.",
+        "closed": "Sign-ups are paused for now. Please come back soon.",
+        "unavailable": "Something went wrong on our side. Please try again in a few minutes."
+      }
     }
   },
   "Header": {

@@ -46,7 +46,19 @@
       "emailLabel": "Correo electrónico",
       "emailPlaceholder": "tu@ejemplo.com",
       "subscribe": "Suscribirme",
-      "comingSoon": "Las suscripciones abren muy pronto."
+      "sending": "Enviando…",
+      "honeypotLabel": "Deja este campo vacío",
+      "note": "Una carta al mes, escrita en inglés. Puedes darte de baja cuando quieras. <privacy>Política de privacidad</privacy>",
+      "success": "Revisa tu correo para confirmar la suscripción. Si no llega en unos minutos, mira en la carpeta de spam.",
+      "errors": {
+        "emailRequired": "Escribe tu correo electrónico.",
+        "emailInvalid": "Ese correo no parece válido. Revísalo, por favor.",
+        "verification": "No hemos podido comprobar que no eres un robot. Si ves una casilla, márcala; si no, espera unos segundos y vuelve a intentarlo.",
+        "rejected": "No hemos podido apuntar este correo. Prueba con otro, por favor.",
+        "rateLimited": "Hay demasiadas altas ahora mismo. Vuelve a intentarlo mañana.",
+        "closed": "Las suscripciones están en pausa por ahora. Vuelve pronto.",
+        "unavailable": "Algo ha fallado por nuestra parte. Vuelve a intentarlo en unos minutos."
+      }
     }
   },
   "Header": {

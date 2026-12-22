@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  logging: {
+    // In development, Next.js prints every Server Action call with its
+    // arguments, and the newsletter form's include the subscriber's address.
+    serverFunctions: false,
+  },
   images: {
     // YouTube thumbnails for the video embeds, and the profile photos Google
     // returns at sign-in. A URL pattern also rules out other ports and query
