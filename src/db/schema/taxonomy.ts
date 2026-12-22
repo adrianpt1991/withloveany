@@ -23,7 +23,8 @@ export const TAG_SLUG_UNIQUE = "tag_translations_locale_slug_unique";
 
 export const seasons = pgTable("seasons", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  // Fixed values: each season has its own accent color in globals.css.
+  // Fixed values: the code depends on them. Each season's colors are in
+  // defaultSeasonThemes (src/config/site.ts) and season_themes.
   key: seasonKeyEnum("key").notNull().unique(),
 });
 

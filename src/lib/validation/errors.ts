@@ -48,6 +48,10 @@ export const VALIDATION_ERRORS = [
   "urlInvalid",
   "urlWrongSite",
   "videoUrlInvalid",
+  // A season's color: not #rrggbb, or an accent too light to be read as text
+  // (src/lib/content/contrast.ts).
+  "colorInvalid",
+  "colorTooLight",
 ] as const;
 
 export type ValidationError = (typeof VALIDATION_ERRORS)[number];

@@ -1,10 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useActionState, useEffect, useId } from "react";
+import { useActionState, useEffect, useId } from "react";
 import { FieldError } from "@/components/studio/field-error";
 import { Button } from "@/components/studio/ui/button";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/studio/ui/card";
 import { Input } from "@/components/studio/ui/input";
 import { useToastManager } from "@/components/studio/ui/toast";
 import { SOCIAL_PLATFORMS } from "@/config/site";
@@ -12,6 +11,7 @@ import { saveSiteSettings } from "@/lib/studio/settings-actions";
 import { SOCIAL_FIELDS, type SiteSettingsValues } from "@/lib/validation/site-settings";
 import { FeaturedVideoField } from "./featured-video-field";
 import { type SeasonOption, SeasonField } from "./season-field";
+import { SettingsSection } from "./settings-section";
 
 type SiteSettingsFormProps = {
   // The saved settings, or the defaults while there are none.
@@ -138,25 +138,5 @@ export function SiteSettingsForm({ defaults, seasons }: SiteSettingsFormProps) {
         {pending ? t("pending") : t("save")}
       </Button>
     </form>
-  );
-}
-
-function SettingsSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-base">{title}</h2>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
   );
 }

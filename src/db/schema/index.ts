@@ -4,5 +4,6 @@ export * from "./auth";
 export * from "./enums";
 export * from "./media";
 export * from "./posts";
+export * from "./season-themes";
 export * from "./site-settings";
 export * from "./taxonomy";
